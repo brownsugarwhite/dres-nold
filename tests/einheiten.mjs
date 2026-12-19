@@ -27,6 +27,7 @@ await build({
       export * from './src/lib/zuschnitt.ts';
       export { pruefen, zusatzregeln, zusammenhangPruefen } from './src/content/schema.ts';
       export { anfangPasst, ENDUNGEN, erlaubteEndungen, nameBereinigen } from './functions/api/hochladen.ts';
+      export { githubFehler } from './src/server/github.ts';
     `,
     resolveDir: WURZEL,
     loader: 'ts',
@@ -173,6 +174,33 @@ test('Zuschnitt: das Schema nimmt Ausschnitte an und weist kaputte ab', async ()
   assert.ok(!m.pruefen('team', team).ok, 'leer');
   delete team.eintraege[0].foto_ausschnitt;
   assert.ok(!('foto_ausschnitt' in m.pruefen('team', team).daten.eintraege[0]), 'ohne Ausschnitt kein leeres Feld');
+});
+
+test('Meldungen: deutsch und verständlich (Dezember 2026)', async () => {
+  /* Pflichtfeld ohne eigenen Text: nicht mehr „Too small: expected string …" */
+  const team = await json('team');
+  team.eintraege[0].name = '';
+  const leer = m.pruefen('team', team);
+  assert.ok(!leer.ok);
+  assert.match(leer.fehler.join(' '), /eintraege\.0\.name: Darf nicht leer sein/);
+  const seite = await json('seite');
+  seite.praxis.email = 'keine-adresse';
+  assert.match(m.pruefen('seite', seite).fehler.join(' '), /Keine gültige E-Mail-Adresse/);
+  /* Eigene Texte an Feldern gehen vor */
+  const galerie = await json('galerie');
+  galerie.eintraege[0].alt = '';
+  assert.match(m.pruefen('galerie', galerie).fehler.join(' '), /Bildbeschreibung ist Pflicht/);
+  /* GitHub: was los ist, was zu tun ist, das Technische in Klammern */
+  const abgelaufen = m.githubFehler(401, 'Lesen des Stands').message;
+  assert.match(abgelaufen, /abgelaufen/);
+  assert.match(abgelaufen, /Betreuung/);
+  assert.match(abgelaufen, /\(Technisch: GitHub antwortete 401 beim Lesen des Stands\.\)$/);
+  assert.match(m.githubFehler(0, 'Lesen des Stands').message, /nicht erreichbar/);
+  assert.match(m.githubFehler(503, 'Anlegen des Commits').message, /nichts verloren/);
+  /* Eingefügter Text aus Word: Abhilfe statt „Element <span> …" */
+  const word = m.richtextPruefen('<p><span style="mso-x">Text</span></p>');
+  assert.equal(word.length, 1, word.join(' | '));
+  assert.match(word[0], /als reinen Text neu einfügen/);
 });
 
 test('Umzug ist wiederholbar: ein zweiter Lauf ändert nichts', () => {

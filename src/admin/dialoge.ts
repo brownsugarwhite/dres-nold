@@ -184,7 +184,7 @@ function dateiAuswahl(ordner: string, nehmen: (pfad: string) => void): HTMLEleme
     try {
       nehmen(await hochladen(f, ordner));
     } catch (e) {
-      status.textContent = e instanceof Error ? e.message : 'Hochladen fehlgeschlagen.';
+      status.textContent = `Nicht hochgeladen. ${e instanceof Error ? e.message : 'Bitte noch einmal versuchen.'}`;
       status.dataset.art = 'fehler';
     }
     eingabe.value = '';
@@ -205,7 +205,9 @@ function dateiAuswahl(ordner: string, nehmen: (pfad: string) => void): HTMLEleme
         vorhanden.append(k);
       }
     })
-    .catch((e) => { vorhanden.replaceChildren(el('p', { class: 'feld__hilfe', text: e instanceof Error ? e.message : 'Liste nicht lesbar' })); });
+    .catch((e) => {
+      vorhanden.replaceChildren(el('p', { class: 'feld__hilfe', 'data-art': 'fehler', text: `Die schon hochgeladenen Dateien lassen sich gerade nicht anzeigen. ${e instanceof Error ? e.message : ''}` }));
+    });
 
   return el('div', { class: 'dateiauswahl' }, [knopf, hinweis, status, el('h3', { class: 'zielliste__gruppe', text: 'Schon hochgeladen' }), vorhanden]);
 }

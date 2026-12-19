@@ -148,7 +148,7 @@ export async function onRequestPost({ request, env, data }: Kontext): Promise<Re
   const datei = form?.get('datei');
   const ordner = String(form?.get('ordner') || 'allgemein');
 
-  if (!(datei instanceof File)) return json({ ok: false, fehler: 'Keine Datei erhalten' }, 400);
+  if (!(datei instanceof File)) return json({ ok: false, fehler: 'Es ist keine Datei angekommen. Bitte die Datei noch einmal auswählen.' }, 400);
   if (!Object.hasOwn(ORDNER, ordner)) return json({ ok: false, fehler: 'Unbekannter Ordner' }, 400);
 
   const endung = (/\.([a-z0-9]+)$/i.exec(datei.name)?.[1] ?? '').toLowerCase();

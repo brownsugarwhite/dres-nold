@@ -382,6 +382,6 @@ Wenn Sie diese Seite mit einem KI-Assistenten erweitern wollen, geben Sie ihm di
 
 **Was regelmäßig zu tun ist** (ausführlich in `docs/betrieb.md`):
 - Alle paar Monate die Abhängigkeits-Aktualisierungen einspielen, die GitHub automatisch vorschlägt
-- Jährlich das GitHub-Zugriffs-Token in den Cloudflare-Einstellungen erneuern
+- Das GitHub-Zugriffs-Token in den Cloudflare-Einstellungen läuft seit Dezember 2026 nicht mehr ab — erneuern nur, wenn es gelöscht wurde oder das Repo umzieht; danach neu aufspielen (`docs/betrieb.md`)
 
 **Bei einem Domain- oder DNS-Eingriff:** Die MX-Einträge für E-Mail müssen unverändert bleiben, sonst ist die Praxis-E-Mail nicht mehr erreichbar. Vor jeder Änderung die bestehenden Einträge sichern.

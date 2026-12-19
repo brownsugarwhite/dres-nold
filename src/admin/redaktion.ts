@@ -15,7 +15,7 @@
  * die Zurück-Taste des Browsers zwischen ihnen springt und ein Neuladen
  * dieselbe Ansicht wieder öffnet.
  */
-import { dateien as DATEIEN, pruefen, zusatzregeln, zusammenhangPruefen, VERGEBEN, type Datei, type Seitenaufbau, type Bereich } from '../content/schema';
+import { dateien as DATEIEN, DATEI_TITEL, istDatei, pruefen, zusatzregeln, zusammenhangPruefen, VERGEBEN, type Datei, type Seitenaufbau, type Bereich } from '../content/schema';
 import { menueBauen, type Daten } from '../lib/aufbau';
 import { el, anfrage, angemeldet, alsJson, abweisungErklaeren, kennungAus, ansagen } from './werkzeug';
 import { formularBauen, feldBauen, type Umfeld, type Eintrag } from './felder';
@@ -373,14 +373,20 @@ async function loeschen(id: string, titel: string) {
 /* Veröffentlichen                                                     */
 /* ------------------------------------------------------------------ */
 
-const DATEINAMEN: Record<string, string> = {
-  hinweis: 'Hinweis', oeffnungszeiten: 'Sprechstunden', leistungen: 'Leistungen', team: 'Team', galerie: 'Bilderband',
-  stellen: 'Stellenangebote', startseite: 'Texte der Startseite', seite: 'Praxisangaben', seitenaufbau: 'Seitenplan und Menü', bereiche: 'Eigene Bereiche',
-};
+/** Die Dateien heißen in Meldungen wie in der Redaktion (schema.ts) */
+const DATEINAMEN: Record<string, string> = DATEI_TITEL;
 
+/** Die Felder heißen in Meldungen wie ihre Beschriftung im Formular */
 const FELDNAMEN: Record<string, string> = {
   titel: 'Überschrift', bild_alt: 'Bildbeschreibung', titelbild_alt: 'Bildbeschreibung', foto_alt: 'Bildbeschreibung', alt: 'Bildbeschreibung',
   ziel: 'Ziel', text: 'Text', datum: 'Datum', kacheln: 'Kacheln', knoepfe: 'Knöpfe', id: 'Kennung', email: 'E-Mail',
+  name: 'Name', funktion: 'Funktion', taetigkeiten: 'Tätigkeiten', tag: 'Tag', vormittag: 'Vormittag', nachmittag: 'Nachmittag',
+  zusatz: 'Zusatz', kurz: 'Kurztext', beschreibung: 'Beschreibung', einleitung: 'Einleitung', inhalt: 'Text', umfang: 'Umfang',
+  ansprechpartner: 'Ansprechperson', kicker: 'Kleine Zeile über der Überschrift', von: 'von', bis: 'bis',
+  mehr_erfahren_text: 'Beschriftung des Knopfs', mehr_erfahren_ziel: 'Ziel des Knopfs', bild: 'Bild', titelbild: 'Titelbild',
+  foto: 'Foto', icon: 'Symbol', symbol: 'Symbol', datei: 'Datei', pdf_datei: 'PDF-Datei', unterpunkte: 'Unterpunkte',
+  menue: 'Menüpunkt', strasse: 'Straße', plz: 'Postleitzahl', ort: 'Ort', telefon: 'Telefon', fax: 'Fax',
+  bild_ausschnitt: 'Ausschnitt', titelbild_ausschnitt: 'Ausschnitt', foto_ausschnitt: 'Ausschnitt',
 };
 
 /** „bereiche → eintraege.3.abschnitte.2.bild_alt: …" in Worten */
@@ -403,6 +409,16 @@ function fehlerLesbar(datei: Datei, roh: string): string {
     wert = naechster;
   }
   return `${orte.join(' › ')}: ${nachricht}`;
+}
+
+/** Prüfmeldungen des Servers („bereiche → eintraege.3.titel: …") in
+    denselben Worten wie die eigene Prüfung vor dem Senden */
+function serverFehlerLesbar(fehler: string): string {
+  const m = /^([a-z]+) → (.*)$/s.exec(fehler);
+  if (!m || !istDatei(m[1])) return fehler;
+  /* „eintraege.3.titel: …" ist eine Stelle im Inhalt; Sätze wie
+     „Kennung mehrfach vergeben: …" (zusatzregeln) bleiben, wie sie sind */
+  return /^[\w.]+: /.test(m[2]) ? fehlerLesbar(m[1], m[2]) : `${DATEINAMEN[m[1]]}: ${m[2]}`;
 }
 
 function vorabPruefen(liste: Datei[]): string[] {
@@ -462,13 +478,16 @@ knopf.addEventListener('click', async () => {
        im zweiten Tab genügt ein erneuter Druck auf den Knopf. */
     if (!angemeldet(antwort)) { sagen('fehler', abweisungErklaeren(antwort)); return; }
     const ergebnis = await alsJson<{ ok: boolean; commit?: string; fehler?: string[] }>(antwort);
-    if (!ergebnis.ok) { sagen('fehler', 'Nicht veröffentlicht:', ergebnis.fehler ?? ['Unbekannter Fehler']); return; }
+    if (!ergebnis.ok) {
+      sagen('fehler', 'Nicht veröffentlicht:', (ergebnis.fehler ?? ['Der Server hat keinen Grund genannt. Bitte noch einmal versuchen.']).map(serverFehlerLesbar));
+      return;
+    }
     for (const d of liste) { zustand.original[d] = JSON.stringify(zustand.dateien[d]); zustand.beruehrt.delete(d); }
     if (ergebnis.commit) zustand.stand = ergebnis.commit;
     sagen('arbeit', 'Gespeichert. Die Seite wird jetzt neu gebaut — in etwa einer Minute ist alles online.');
     standBeobachten(Date.now());
   } catch (e) {
-    sagen('fehler', e instanceof Error && e.message ? `${e.message} Ihre Eingaben stehen noch hier — bitte noch einmal versuchen.` : 'Keine Verbindung — bitte später noch einmal versuchen.');
+    sagen('fehler', e instanceof Error && e.message ? `${e.message} Ihre Eingaben stehen noch hier.` : 'Keine Verbindung — bitte später noch einmal versuchen. Ihre Eingaben stehen noch hier.');
   } finally {
     leisteZeigen();
   }
@@ -507,7 +526,7 @@ async function start() {
       zustand.original[d] = JSON.stringify(ergebnis.dateien[d]);
     }
   } catch (e) {
-    laden.textContent = `Der aktuelle Stand konnte nicht geladen werden: ${e instanceof Error ? e.message : ''}`;
+    laden.textContent = `Die Inhalte lassen sich gerade nicht laden. ${e instanceof Error ? e.message : ''}`;
     return;
   }
   laden.hidden = true;

@@ -3097,3 +3097,43 @@ mittig beschnitten — was zu sehen war, entschied der Zufall.
 - **Hochformat neben Text** steht so breit wie seine Spalte und ist dann
   entsprechend hoch (bei 1440 px rund 890 px). Wer das kleiner will,
   wählt „So hoch wie der Text" oder ein Querformat.
+
+## Verständliche Meldungen (19. Dezember 2026)
+
+Anlass: Am 19. Dezember lud die Redaktion nicht mehr und zeigte nur
+„GitHub: Stand des Zweigs nicht lesbar (401)" — das GitHub-Token war
+abgelaufen. Florian: „Gerne eine verständliche Meldung! Auch insgesamt
+nochmal schauen, ob alle eventuellen Meldungen verständlich sind."
+
+Grundsatz für jede Meldung der Redaktion: **Was ist los, was ist zu tun
+— in Sätzen für die Praxis.** Das Technische steht, wo es der Betreuung
+hilft, in Klammern dahinter („(Technisch: GitHub antwortete 401 beim
+Lesen des Stands.)").
+
+- **GitHub** (`githubFehler` in `src/server/github.ts`): eine Stelle für
+  alle Antworten. 401 = Zugang abgelaufen oder gelöscht → Betreuung, die
+  Seite läuft weiter; 403/429 = zu viele Anfragen → warten; 404 = Repo
+  nicht gefunden → Betreuung; 5xx oder nicht erreichbar → warten, nichts
+  geht verloren. Fehlende Einstellungen (`GITHUB_TOKEN`, `GITHUB_REPO`)
+  heißen „nicht fertig eingerichtet".
+- **Keine Verbindung** (`anfrage` in `src/admin/werkzeug.ts`): Statt der
+  englischen Browsermeldung („Failed to fetch") „Keine Verbindung zum
+  Server. Bitte die Internetverbindung prüfen …".
+- **Prüfung der Inhalte** (`schema.ts`): Zod meldet von sich aus Englisch
+  („Too small: expected string to have >=1 characters"). `z.config`
+  setzt deutsche Sätze („Darf nicht leer sein", „Keine gültige
+  E-Mail-Adresse"); eigene Texte an einem Feld gehen vor. Die Redaktion
+  nennt dazu die Stelle mit den Namen aus dem Formular („Team › Nr. 3 ›
+  Name"), jetzt für alle Felder — auch bei Meldungen, die erst der Server
+  findet.
+- **Eingefügter Text** (`richtext-pruefen.ts`): Statt „Element <span> ist
+  im Text nicht erlaubt" eine Meldung mit Abhilfe — als reinen Text neu
+  einfügen. Die Prüfung selbst ist unverändert streng.
+- **Kleinigkeiten:** Dateinamen in Meldungen so, wie die Redaktion sie
+  nennt („Eigene Bereiche" statt „bereiche", `DATEI_TITEL` in
+  `schema.ts`); „Bildbeschreibung" statt „Alternativtext"; „Bitte noch
+  einmal auf „Veröffentlichen" drücken" statt „speichern".
+- **Das Kontaktformular** der Seite war schon verständlich (immer mit
+  Ausweg: anrufen oder E-Mail) und bleibt, wie es ist.
+- **Das GitHub-Token läuft nicht mehr ab** („No expiration", Florian) —
+  siehe `docs/betrieb.md`, „GitHub-Token erneuern".

@@ -16,6 +16,35 @@
 import { z } from 'zod';
 import { richtextPruefen, VERWEIS } from '../lib/richtext-pruefen';
 
+/**
+ * Meldungen auf Deutsch (Dezember 2026). Zod spricht von sich aus
+ * Englisch („Too small: expected string to have >=1 characters"), und
+ * die Redaktion zeigt diese Sätze der Praxis. Ein eigener Text an einem
+ * Feld (`.min(1, 'Titel fehlt')`) geht weiterhin vor; vor dem Satz
+ * nennt die Redaktion die Stelle („Team › Nr. 3 › Name: …").
+ */
+z.config({
+  customError: (iss) => {
+    const einheit = iss.origin === 'string' ? ' Zeichen' : iss.origin === 'array' ? ' Einträge' : '';
+    switch (iss.code) {
+      case 'too_small':
+        if (iss.origin === 'string' && Number(iss.minimum) === 1) return 'Darf nicht leer sein';
+        if (iss.origin === 'array' && Number(iss.minimum) === 1) return 'Mindestens ein Eintrag';
+        return iss.inclusive === false ? `Muss mehr als ${iss.minimum} sein` : `Mindestens ${iss.minimum}${einheit}`;
+      case 'too_big':
+        return iss.inclusive === false ? `Muss weniger als ${iss.maximum} sein` : `Höchstens ${iss.maximum}${einheit}`;
+      case 'invalid_format':
+        return iss.format === 'email' ? 'Keine gültige E-Mail-Adresse' : 'Hat nicht die erwartete Form';
+      case 'invalid_type':
+        return iss.input === undefined ? 'Fehlt' : 'Hat die falsche Art';
+      case 'invalid_value':
+        return 'Ist keine der möglichen Angaben';
+      default:
+        return undefined;
+    }
+  },
+});
+
 /* ---------- Bausteine ---------- */
 
 /** JJJJ-MM-TT oder leer */
@@ -177,7 +206,7 @@ export const galerieSchema = z.object({
       id: kennung,
       ...basisEintrag,
       bild: pfad.min(1, 'Bild fehlt'),
-      alt: text.min(1, 'Alternativtext ist Pflicht (Barrierefreiheit)'),
+      alt: text.min(1, 'Bildbeschreibung ist Pflicht (Barrierefreiheit)'),
       bild_ausschnitt: ausschnitt.optional(),
     }),
   ),
@@ -457,6 +486,13 @@ export const schemata = {
 
 /** Name einer Inhaltsdatei (ohne .json) */
 export type Datei = keyof typeof schemata;
+
+/** Wie die Redaktion die Dateien nennt — in Meldungen statt „bereiche" */
+export const DATEI_TITEL: Record<Datei, string> = {
+  hinweis: 'Hinweis', oeffnungszeiten: 'Sprechstunden', leistungen: 'Leistungen', team: 'Team', galerie: 'Bilderband',
+  stellen: 'Stellenangebote', startseite: 'Texte der Startseite', seite: 'Praxisangaben', seitenaufbau: 'Seitenplan und Menü',
+  bereiche: 'Eigene Bereiche',
+};
 
 export const dateien = Object.keys(schemata) as Datei[];
 

@@ -30,17 +30,24 @@ const BILD = /^\/[a-z0-9._\-/]+$/i;
 
 /**
  * Liefert eine Liste lesbarer Probleme; leer heißt: alles erlaubt.
+ *
+ * Die Meldungen sind für die Praxis geschrieben (Dezember 2026): Meist
+ * stammt Unerlaubtes aus Text, der aus Word oder einer Website eingefügt
+ * wurde. Statt „Element <span> ist nicht erlaubt" steht deshalb da, was
+ * hilft — das Technische in Klammern für die Betreuung.
  */
 export function richtextPruefen(html: string): string[] {
   const probleme: string[] = [];
+  /** Was die Seite nicht übernimmt — gesammelt, eine Meldung genügt */
+  const fremd = new Set<string>();
   // Kommentare, Doctype, CDATA: kommen aus dem Editor nie
-  if (/<!/.test(html)) probleme.push('Kommentare oder Sonderblöcke sind im Text nicht erlaubt');
+  if (/<!/.test(html)) fremd.add('Kommentare');
 
   for (const treffer of html.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9]*)([^>]*)>/g)) {
     const tag = treffer[1].toLowerCase();
     const rest = treffer[2];
     if (!(tag in ERLAUBT)) {
-      probleme.push(`Element <${tag}> ist im Text nicht erlaubt`);
+      fremd.add(`<${tag}>`);
       continue;
     }
     if (treffer[0].startsWith('</')) continue;
@@ -48,13 +55,22 @@ export function richtextPruefen(html: string): string[] {
     // Attribute: name="wert", sonst nichts (ein / am Ende ist harmlos)
     const ohneAttribute = rest.replace(/\s+([a-zA-Z-]+)="([^"]*)"/g, (_, name: string, wert: string) => {
       const n = name.toLowerCase();
-      if (!ERLAUBT[tag].includes(n)) probleme.push(`Attribut „${n}“ an <${tag}> ist nicht erlaubt`);
+      if (!ERLAUBT[tag].includes(n)) fremd.add(`${n} an <${tag}>`);
       const w = wert.replace(/&amp;/g, '&');
-      if (n === 'href' && !VERWEIS.test(w)) probleme.push(`Verweisziel „${w}“ ist ungültig`);
-      if (n === 'src' && !BILD.test(w)) probleme.push(`Bildadresse „${w}“ muss auf dieser Seite liegen`);
+      if (n === 'href' && !VERWEIS.test(w)) {
+        probleme.push(`Ein Verweis im Text führt nirgendwohin („${w}“). Bitte den Verweis markieren und über „Verweis …" ein neues Ziel wählen.`);
+      }
+      if (n === 'src' && !BILD.test(w)) {
+        probleme.push(`Ein Bild im Text liegt auf einer anderen Website („${w}“). Bitte das Bild hier hochladen, statt es zu verlinken.`);
+      }
       return '';
     });
-    if (ohneAttribute.replace(/\s*\/?\s*$/, '') !== '') probleme.push(`Unerwartetes in <${tag}${rest}>`);
+    if (ohneAttribute.replace(/\s*\/?\s*$/, '') !== '') fremd.add(`<${tag}${rest}>`);
+  }
+  if (fremd.size) {
+    probleme.unshift('Der Text enthält Formatierungen aus einem anderen Programm, die die Seite nicht übernimmt. '
+      + 'Am einfachsten den Text als reinen Text neu einfügen (Mac: Cmd + Umschalt + V, Windows: Strg + Umschalt + V) '
+      + `und dann mit der Leiste über dem Feld gestalten. (Technisch: ${[...fremd].slice(0, 4).join(', ')}.)`);
   }
   return [...new Set(probleme)];
 }

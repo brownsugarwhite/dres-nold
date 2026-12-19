@@ -19,7 +19,7 @@
  * Wer die Redaktion noch in einem alten Fenster offen hat, bekommt eine
  * klare Meldung (410) statt eines halben Speicherns.
  */
-import { istDatei, pruefen, zusatzregeln, zusammenhangPruefen, type Bereich, type Seitenaufbau } from '../../src/content/schema';
+import { DATEI_TITEL, istDatei, pruefen, zusatzregeln, zusammenhangPruefen, type Bereich, type Seitenaufbau } from '../../src/content/schema';
 import { Konflikt, dateienSchreiben, geaenderteDateien, standLesen, textLesen, type GithubUmgebung } from '../../src/server/github';
 
 type Kontext = { request: Request; env: GithubUmgebung; data: { person?: string } };
@@ -37,14 +37,14 @@ export async function onRequestPost({ request, env, data }: Kontext): Promise<Re
   try {
     eingabe = (await request.json()) as typeof eingabe;
   } catch {
-    return json({ ok: false, fehler: ['Ungültige Anfrage'] }, 400);
+    return json({ ok: false, fehler: ['Die Änderungen kamen nicht vollständig an. Bitte noch einmal auf „Veröffentlichen" drücken.'] }, 400);
   }
 
   if (eingabe.bereich) {
     return json({ ok: false, fehler: ['Die Redaktion wurde erneuert. Bitte die Seite neu laden (Ihre Eingaben bitte vorher kopieren).'] }, 410);
   }
   const { basis, aenderungen } = eingabe;
-  if (!basis) return json({ ok: false, fehler: ['Stand fehlt — bitte neu laden'] }, 400);
+  if (!basis) return json({ ok: false, fehler: ['Bitte die Redaktion neu laden und es noch einmal versuchen (eigene Texte vorher kopieren).'] }, 400);
   if (!Array.isArray(aenderungen) || aenderungen.length === 0) return json({ ok: false, fehler: ['Nichts zu speichern'] }, 400);
 
   /* ---- Prüfen ---- */
@@ -88,7 +88,7 @@ export async function onRequestPost({ request, env, data }: Kontext): Promise<Re
       return json({
         ok: false,
         konflikt: true,
-        fehler: [`Inzwischen hat jemand anderes dasselbe geändert (${ueberschnitten.join(', ')}). Bitte die Seite neu laden und die Änderung noch einmal machen.`],
+        fehler: [`Inzwischen hat jemand anderes dasselbe geändert (${ueberschnitten.map((d) => DATEI_TITEL[d as keyof typeof DATEI_TITEL] ?? d).join(', ')}). Bitte die eigenen Texte kopieren, die Seite neu laden und die Änderung noch einmal machen.`],
       }, 409);
     }
 

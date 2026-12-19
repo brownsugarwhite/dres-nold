@@ -42,23 +42,39 @@ Alle liegen als „Secrets" in den jeweiligen Konten, nirgends im Code.
 |---|---|---|
 | GitHub → Settings → Secrets → Actions | `CLOUDFLARE_API_TOKEN` | erlaubt dem Workflow das Aufspielen |
 | GitHub → Settings → Secrets → Actions | `CLOUDFLARE_ACCOUNT_ID` | Konto-Kennung |
-| Cloudflare Pages → Settings → Variables and Secrets | `GITHUB_TOKEN` | erlaubt der Redaktion das Speichern ins Repo (**alle 1–2 Jahre erneuern**, siehe unten) |
+| Cloudflare Pages → Settings → Variables and Secrets | `GITHUB_TOKEN` | erlaubt der Redaktion das Lesen und Speichern im Repo (läuft nicht ab, siehe unten) |
 | Cloudflare Pages → Settings → Variables and Secrets | `RESEND_API_KEY` | Versand des Kontaktformulars |
 | Cloudflare Pages → Settings → Variables and Secrets | `ACCESS_AUD` | Kennung der Access-Anwendung (Zero Trust → Access → Applications → „Redaktion dres-nold" → Overview → Application Audience Tag) |
 | Cloudflare Pages → Settings → Variables and Secrets | `ACCESS_TEAM`, `GITHUB_REPO`, `GITHUB_BRANCH`, `KONTAKT_EMPFAENGER`, `KONTAKT_ABSENDER` | schlichte Einstellungen, stehen auch in `wrangler.toml` |
 
 ### GitHub-Token erneuern
 
-Das Token läuft nach höchstens einem Jahr ab (GitHub erlaubt nicht mehr).
-Dann funktioniert das Speichern in der Redaktion nicht mehr — die Seite
-selbst läuft weiter.
+Das erste Token (14. September 2026) lief nach 90 Tagen ab; die
+Redaktion meldete am 19. Dezember 2026 „GitHub: Stand des Zweigs nicht
+lesbar (401)" und lud nicht mehr. Seitdem ist das Token **ohne Ablauf**
+(„No expiration", Florian, 19. Dezember 2026): Es darf nur dieses eine
+Repo und nur dessen Inhalte, und ein Ablaufdatum hätte die Redaktion
+jedes Jahr ohne Vorwarnung stillgelegt.
+
+Erneuern also nur, wenn das Token gelöscht wurde, versehentlich
+herausgegeben wurde oder das Repo in ein anderes Konto umzieht. Die
+Redaktion meldet dann: „Der Zugang der Redaktion zu GitHub … ist
+abgelaufen oder wurde gelöscht" — die Seite selbst läuft weiter.
 
 1. GitHub → Settings → Developer settings → Personal access tokens →
-   **Fine-grained tokens** → Generate new token
-2. Repository access: **Only select repositories** → `dres-nold`
-3. Permissions → Repository permissions → **Contents: Read and write**
-4. Token kopieren, in Cloudflare Pages als Secret `GITHUB_TOKEN` einsetzen
-   (oder im Terminal: `npx wrangler pages secret put GITHUB_TOKEN --project-name dres-nold`)
+   **Fine-grained tokens** → beim Token „dres-nold Redaktion" auf
+   **Regenerate token** (behält Repo und Rechte) — oder neu: Generate new
+   token, Repository access **Only select repositories** → `dres-nold`,
+   Repository permissions → **Contents: Read and write**
+2. Laufzeit: **No expiration**
+3. Token kopieren (GitHub zeigt es nur einmal) und in Cloudflare Pages als
+   Secret `GITHUB_TOKEN` (Production) einsetzen — oder im Terminal:
+   `npx wrangler pages secret put GITHUB_TOKEN --project-name dres-nold`
+4. **Neu aufspielen**, sonst gilt noch das alte: GitHub → Actions →
+   „Veröffentlichen" → Run workflow (oder `gh workflow run veroeffentlichen.yml`).
+   Ein geändertes Secret gilt erst ab dem nächsten Aufspielen.
+5. Das Token nirgends sonst ablegen — kommt es heraus, bleibt es gültig,
+   bis jemand es löscht.
 
 ## Wer sich anmelden darf
 
@@ -82,7 +98,10 @@ Jede Änderung ist ein Commit im GitHub-Repo. Auf github.com unter
 | Redaktion meldet „Redaktion wurde erneuert – bitte neu laden" (410) | ein Tab mit der Redaktion von vor Oktober 2026 | Seite neu laden |
 | „Online ✓" kommt nicht, obwohl der Workflow grün ist | `/stand.json` wird zwischengespeichert | `public/_headers` muss für `/stand.json` `no-store` setzen |
 | Nach dem Anmelden wirft der erste Klick zurück auf den Anmeldebildschirm | Ein Verweis auf `/cdn-cgi/access/logout` wird vorgeholt und meldet dabei ab | Alle Verweise der Redaktion brauchen `data-astro-prefetch="false"` (siehe `src/layouts/Redaktion.astro`) |
-| Speichern schlägt mit „GitHub: … (401)" fehl | `GITHUB_TOKEN` abgelaufen | Token erneuern (oben) |
+| Redaktion meldet „Der Zugang der Redaktion zu GitHub … ist abgelaufen oder wurde gelöscht" (technisch: 401) | `GITHUB_TOKEN` abgelaufen oder gelöscht | Token erneuern (oben) |
+| „GitHub findet die Inhalte der Seite nicht" (404) | Repo umbenannt oder umgezogen, `GITHUB_REPO` stimmt nicht, oder das Token gilt nicht für das Repo | `GITHUB_REPO` in Cloudflare prüfen, sonst Token für das richtige Repo anlegen |
+| „GitHub … lässt die Redaktion gerade nicht zu" (403/429) oder „… nicht erreichbar oder gestört" (5xx) | zu viele Anfragen oder Störung bei GitHub | ein paar Minuten warten; Störungen meldet githubstatus.com |
+| „Die Redaktion ist nicht fertig eingerichtet: … fehlt …" | Secret oder Variable in Cloudflare fehlt | in Cloudflare Pages setzen, neu aufspielen |
 | Änderung nach 5 Minuten nicht online | Workflow fehlgeschlagen | GitHub → Actions → letzten Lauf öffnen; meist eine kaputte Inhaltsdatei (steht dort im Klartext) |
 | Kontaktformular: „Der Versand ist noch nicht eingerichtet" | `RESEND_API_KEY` fehlt | in Cloudflare Pages setzen |
 | Hinweis-Blase erscheint nicht am Stichtag | nächtlicher Neubau lief nicht | GitHub → Actions → „Veröffentlichen" → Run workflow |
@@ -91,8 +110,8 @@ Jede Änderung ist ein Commit im GitHub-Repo. Auf github.com unter
 
 - **Alle paar Monate:** Aktualisierungen einspielen, die GitHub
   (Dependabot) vorschlägt — Pull Request öffnen, prüfen, mergen.
-- **Jährlich:** GitHub-Token erneuern (siehe oben); Resend-Konto und
-  Domain-Rechnung im Blick behalten.
+- **Jährlich:** Resend-Konto und Domain-Rechnung im Blick behalten. Das
+  GitHub-Token läuft seit Dezember 2026 nicht mehr ab (siehe oben).
 
 ## Lokal arbeiten (für Technik-Helfer)
 

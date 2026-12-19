@@ -182,4 +182,8 @@ letzten. Im Seitenplan steht, ob er gerade an, geplant oder abgelaufen ist.
 | „Das Menü hat Platz für 7 Punkte" | Einen Menüpunkt ausschalten oder ihn als Unterpunkt eines anderen anlegen. |
 | „Dieses Ziel gibt es nicht (mehr)" | Ein Verweis zeigt auf etwas Gelöschtes. Neues Ziel wählen. |
 | „Das Bild lässt sich hier nicht laden" (beim Ausschnitt) | Das Bild ist hochgeladen, aber noch nicht online — die Redaktion wurde seither neu geladen. Erst veröffentlichen, etwa eine Minute warten, dann den Ausschnitt wählen. |
+| „Keine Verbindung zum Server" | Internetverbindung prüfen, dann noch einmal auf „Veröffentlichen" drücken. Die Eingaben stehen noch da. |
+| „Der Text enthält Formatierungen aus einem anderen Programm" | Der Text kam aus Word oder einer Website. Im genannten Feld den Text markieren, ausschneiden und als reinen Text wieder einfügen (Mac: Cmd + Umschalt + V, Windows: Strg + Umschalt + V), dann mit der Leiste gestalten. |
+| „GitHub … ist gerade nicht erreichbar oder gestört" | Ein paar Minuten warten, dann noch einmal versuchen. Es geht nichts verloren. |
+| „Der Zugang der Redaktion zu GitHub … ist abgelaufen" | Hier lässt sich nichts selbst tun — bitte die Betreuung anrufen. Die Seite läuft so lange normal weiter. |
 | Etwas anderes | Bitte die Meldung abfotografieren und an die Betreuung schicken. |

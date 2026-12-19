@@ -67,14 +67,13 @@ export const kopie = <T>(wert: T): T => JSON.parse(JSON.stringify(wert)) as T;
 export function abweisungErklaeren(antwort: Response): string {
   const weiter = ' Ihre Eingaben stehen noch hier — es geht nichts verloren.';
   if (antwort.status === 401) {
-    return 'Der Server hat die Anmeldung nicht anerkannt (401). Erneutes Anmelden '
-      + 'hilft hier nicht: In den Einstellungen der Seite stimmt die Kennung der '
-      + 'Anmelde-Anwendung nicht mehr (ACCESS_AUD / ACCESS_TEAM). Bitte an die '
-      + 'Betreuung der Seite wenden.' + weiter;
+    return 'Die Anmeldung wird gerade nicht anerkannt, und neu anmelden hilft hier nicht. '
+      + 'Bitte an die Betreuung der Seite wenden. (Technisch: 401 — ACCESS_AUD oder '
+      + 'ACCESS_TEAM in den Einstellungen bei Cloudflare passen nicht zur Access-Anwendung.)' + weiter;
   }
   if (antwort.status === 403) {
-    return 'Dieser Zugang darf die Redaktion nicht ändern (403). Bitte an die '
-      + 'Betreuung der Seite wenden.' + weiter;
+    return 'Mit dieser Anmeldung lässt sich die Redaktion nicht ändern. Bitte an die '
+      + 'Betreuung der Seite wenden. (Technisch: 403.)' + weiter;
   }
   return 'Die Anmeldung ist abgelaufen. Bitte in einem neuen Tab /login öffnen, '
     + 'anmelden — und dann hier noch einmal auf „Veröffentlichen" drücken.' + weiter;
@@ -91,8 +90,14 @@ export function abweisungErklaeren(antwort: Response): string {
  * 17. September 2026). Mit `redirect: 'manual'` kommt die Umleitung als
  * `opaqueredirect` zurück und ist erkennbar.
  */
-export function anfrage(pfad: string, optionen: RequestInit = {}): Promise<Response> {
-  return fetch(pfad, { redirect: 'manual', ...optionen });
+export async function anfrage(pfad: string, optionen: RequestInit = {}): Promise<Response> {
+  try {
+    return await fetch(pfad, { redirect: 'manual', ...optionen });
+  } catch {
+    /* Ohne Netz meldet der Browser nur „Failed to fetch" bzw. „Load
+       failed" — auf Englisch und ohne Hinweis, was zu tun ist */
+    throw new Error('Keine Verbindung zum Server. Bitte die Internetverbindung prüfen und es dann noch einmal versuchen.');
+  }
 }
 
 /** Steht die Anmeldung noch? */
@@ -109,7 +114,8 @@ export async function alsJson<T>(antwort: Response): Promise<T> {
   try {
     return JSON.parse(text) as T;
   } catch {
-    throw new Error(`Unerwartete Antwort vom Server (${antwort.status || 'keine Angabe'}).`);
+    throw new Error('Der Server hat nicht wie erwartet geantwortet. Bitte in ein paar Minuten noch einmal versuchen; '
+      + `bleibt es dabei, an die Betreuung der Seite wenden. (Technisch: Antwort ohne JSON, Status ${antwort.status || 'unbekannt'}.)`);
   }
 }
 
