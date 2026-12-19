@@ -115,7 +115,7 @@
           "art": "text",
           "id": "teil-1",
           "titel": "",
-          "im_menue": true,
+          "im_menue": false,
           "knoepfe_text": "Mehr zu den kieferorthopädischen Leistungen für Kinder, Jugendliche und Erwachsene:",
           "knoepfe": [
             {
@@ -139,7 +139,7 @@
       "typ": "seite",
       "id": "dentosophie",
       "aktiv": true,
-      "titel": "Atmung und Schlaf",
+      "titel": "Atmung & Schlaf",
       "kicker": "Ganzheitliche myofunktionelle Kieferorthopädie",
       "auf_startseite": true,
       "kurz": "Ein ganzheitlicher Ansatz, der Zahnmedizin, Kieferorthopädie und funktionelle Therapien verbindet und dabei das natürliche gesunde Wachstumspotenzial unterstützt und fördert.",
