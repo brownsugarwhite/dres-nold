@@ -115,7 +115,7 @@
           "art": "text",
           "id": "teil-1",
           "titel": "",
-          "im_menue": false,
+          "im_menue": true,
           "knoepfe_text": "Mehr zu den kieferorthopädischen Leistungen für Kinder, Jugendliche und Erwachsene:",
           "knoepfe": [
             {
