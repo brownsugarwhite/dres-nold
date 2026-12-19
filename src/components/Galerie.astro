@@ -26,16 +26,16 @@
  * Die Bilder werden doppelt ausgegeben, damit der Übergang nahtlos ist.
  */
 import galerie from '../content/galerie.json';
-import { zugeschnitten, type Ausschnitt } from '../lib/bilder';
+import { bildFuer, type Ausschnitt } from '../lib/bilder';
 
 const bilder = galerie.eintraege
   .filter((e) => e.aktiv)
   .sort((a, b) => a.position - b.position);
 
-/** Mit gewähltem Ausschnitt dessen Zuschnitt (3 : 2, auf Handys zeigt
-    der Rahmen die Mitte davon in 4 : 5), sonst das Original */
-const quelle = (b: { bild: string; bild_ausschnitt?: Ausschnitt }) =>
-  zugeschnitten(b.bild, b.bild_ausschnitt, 'galerie')?.src ?? b.bild;
+/** Die aufbereitete Fassung (lib/bilder.ts): mit gewähltem Ausschnitt
+    dessen Zuschnitt (3 : 2, auf Handys zeigt der Rahmen die Mitte davon
+    in 4 : 5), sonst das ganze Foto verkleinert */
+const quelle = (b: { bild: string; bild_ausschnitt?: Ausschnitt }) => bildFuer(b.bild, b.bild_ausschnitt, 'galerie').src;
 
 /** Zweistellig, damit der Zähler nicht springt */
 const zweistellig = (n: number) => String(n).padStart(2, '0');

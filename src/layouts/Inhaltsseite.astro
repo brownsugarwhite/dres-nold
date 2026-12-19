@@ -22,7 +22,7 @@ import Abschnitte from '../components/bausteine/Abschnitte.astro';
 import seite from '../content/seite.json';
 import { morphName } from '../lib/aufbau';
 import { trennenTitel } from '../lib/silben';
-import { zugeschnitten, type Ausschnitt } from '../lib/bilder';
+import { bildFuer, type Ausschnitt } from '../lib/bilder';
 import type { Abschnitt } from '../content/schema';
 
 interface Props {
@@ -46,11 +46,12 @@ interface Props {
 const { adresse, titel, beschreibung = '', datum = '', kicker = '', bild = '', bild_alt = '', bild_ausschnitt, abschnitte, dateien = [], zurueck, breit = false } = Astro.props;
 const name = morphName(adresse);
 
-/* Mit gewähltem Ausschnitt: dessen Zuschnitt im Format 2 : 1 — gleich
-   breit und mittig wie der 16 : 9-Zuschnitt der Karte, sonst passte der
-   Morph nicht (lib/zuschnitt.ts, `fuerFormat`). Ohne: das Original,
-   mittig beschnitten. */
-const titelbild = zugeschnitten(bild, bild_ausschnitt, breit ? 'titelBreit' : 'titel')?.src ?? bild;
+/* Die aufbereitete Fassung (lib/bilder.ts): mit gewähltem Ausschnitt
+   dessen Zuschnitt im Format 2 : 1 — gleich breit und mittig wie der
+   16 : 9-Zuschnitt der Karte, sonst passte der Morph nicht
+   (lib/zuschnitt.ts, `fuerFormat`). Ohne: das ganze Foto verkleinert,
+   mittig beschnitten wie bisher. */
+const titelbild = bild ? bildFuer(bild, bild_ausschnitt, breit ? 'titelBreit' : 'titel').src : '';
 
 const alsDatum = (iso: string) =>
   iso ? new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' }) : '';

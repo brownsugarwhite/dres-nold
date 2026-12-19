@@ -12,14 +12,18 @@
  * (Breite durch Höhe, 1,7778 = 16 : 9). Das Original bleibt unverändert;
  * der Ausschnitt lässt sich jederzeit neu wählen.
  *
- * Beim Bauen schneidet scripts/bilder-varianten.mjs jedes Bild mit
- * Ausschnitt für die Plätze zu, an denen es steht, und verkleinert es
- * dabei (aus 5 MB großen Handyfotos werden so einige hundert KB). Die
- * Komponenten holen sich die Adresse dieser Datei über
- * `zugeschnitten()` (lib/bilder.ts). **Ohne Ausschnitt bleibt alles wie
- * bisher:** Das Original steht im Rahmen und wird mittig beschnitten
- * (`object-fit: cover`) — genau das, was die Redaktion als Ausgangslage
- * zeigt (`mittig`).
+ * Beim Bauen bereitet scripts/bilder-varianten.mjs jedes Foto für jeden
+ * Platz auf, an dem es steht — eine eigene Datei unter /bilder/varianten/,
+ * so groß, wie der Platz es braucht, und als WebP (Dezember 2026; aus
+ * einem 5,7 MB großen Handyfoto werden so gut 100 KB):
+ *
+ *   mit Ausschnitt    genau dieser Ausschnitt im Format des Platzes
+ *   ohne Ausschnitt   das ganze Foto, nur verkleinert — der Rahmen auf
+ *                     der Seite beschneidet es wie bisher mittig
+ *                     (`object-fit: cover`), genau so, wie es die
+ *                     Redaktion als Ausgangslage zeigt (`mittig`)
+ *
+ * Die Komponenten holen sich die Adresse über `bildFuer()` (lib/bilder.ts).
  *
  * Diese Datei ist die eine Stelle für Plätze, Formate und Dateinamen.
  * Skript, Komponenten und Redaktion teilen sie — ändert sich ein Format
@@ -41,25 +45,34 @@ export interface Ausschnitt {
 
 /**
  * Die Plätze auf der Seite: welches Format dort steht und wie breit die
- * zugeschnittene Datei wird (etwa doppelt so breit wie gezeigt, für
+ * aufbereitete Datei wird (etwa doppelt so breit wie gezeigt, für
  * hochauflösende Bildschirme). `format: 0` heißt: das Format des
- * Ausschnitts selbst.
+ * Ausschnitts selbst — ohne Ausschnitt rechnet das Skript dort mit 4 : 3.
+ *
+ * `mittig`: Der Rahmen hat immer genau dieses Format und beschneidet mit
+ * `cover`. Ohne Ausschnitt schneidet das Skript das Foto dann gleich
+ * mittig auf dieses Format zu — Bild für Bild das, was die Seite ohnehin
+ * zeigt, nur ohne die abgeschnittenen Ränder in der Datei. Galerie (3 : 2,
+ * auf Handys 4 : 5), Text (Format oder „so hoch wie der Text") und Team
+ * (eigenes Format) bekommen das ganze Foto.
  */
 export const PLAETZE = {
   /** Beitragskarte einer Kartenreihe (BeitragKarte.astro) */
-  karte: { format: 16 / 9, breite: 600 },
+  karte: { format: 16 / 9, breite: 600, mittig: true },
   /** Breite Ankündigungskarte einer eigenen Seite (SeitenTeaser.astro) */
-  karteBreit: { format: 16 / 9, breite: 900 },
+  karteBreit: { format: 16 / 9, breite: 900, mittig: true },
   /** Titelbild eines Beitrags, höchstens 58 rem breit (Inhaltsseite.astro) */
-  titel: { format: 2, breite: 1800 },
+  titel: { format: 2, breite: 1800, mittig: true },
   /** Titelbild einer eigenen Seite, höchstens 72 rem breit */
-  titelBreit: { format: 2, breite: 2200 },
-  /** Bild neben einem Text — im Format des Ausschnitts (Abschnitte.astro) */
-  text: { format: 0, breite: 1200 },
+  titelBreit: { format: 2, breite: 2200, mittig: true },
+  /** Bild neben einem Text — im Format des Ausschnitts (Abschnitte.astro).
+      1500 statt der knappen Spaltenbreite mal zwei: Bei „So hoch wie der
+      Text" kann der Rahmen höher sein als das Format. */
+  text: { format: 0, breite: 1500, mittig: false },
   /** Praxisbilder im Band (Galerie.astro) */
-  galerie: { format: 3 / 2, breite: 1500 },
+  galerie: { format: 3 / 2, breite: 1500, mittig: false },
   /** Porträt im Team (Team.astro) */
-  team: { format: 3 / 4, breite: 820 },
+  team: { format: 3 / 4, breite: 820, mittig: false },
 } as const;
 
 export type Platz = keyof typeof PLAETZE;
@@ -175,31 +188,65 @@ function pruefsumme(text: string): string {
 }
 
 /**
+ * Stand der Aufbereitung. Ändert sich, WIE das Skript die Dateien macht
+ * (Qualität, Zuschnitt ohne Ausschnitt …), hier hochzählen: Dann haben
+ * alle Dateien neue Namen, das Skript erzeugt sie neu, und kein Browser
+ * zeigt aus seinem Zwischenspeicher die alten.
+ */
+export const AUFBEREITUNG = 2;
+
+/** Der Name einer aufbereiteten Datei: Name des Fotos, Prüfsumme, Breite */
+function variantenPfad(bild: string, schluessel: string, breite: number): string | null {
+  const m = /^(.*\/)?([^/]+?)\.(jpe?g|png|webp)$/i.exec(bild);
+  return m ? `/bilder/varianten/${m[2]}-${pruefsumme(`${schluessel}|${AUFBEREITUNG}`)}-${breite}.webp` : null;
+}
+
+/**
  * Die zugeschnittene Datei eines Bildes für einen Platz — Adresse und
  * Maße. `null`, wenn kein Ausschnitt gewählt ist.
  *
- * Die Dateien liegen unter /bilder/zuschnitt/ (in .gitignore, entstehen
- * bei jedem Build neu). Im Namen steckt eine Prüfsumme über Bild,
- * Ausschnitt und Platz: Ein neuer Ausschnitt ist eine neue Datei, und
- * kein Browser zeigt aus seinem Zwischenspeicher den alten.
- *
- * JPEG bleibt JPEG. PNG und WebP werden WebP — das hält Transparenz und
- * ist bei Fotos ein Bruchteil eines PNG.
+ * Im Namen steckt eine Prüfsumme über Bild, Ausschnitt und Platz: Ein
+ * neuer Ausschnitt ist eine neue Datei, und kein Browser zeigt aus seinem
+ * Zwischenspeicher den alten.
  */
 export function zuschnittBild(bild: string | undefined, a: Ausschnitt | undefined | null, platz: Platz):
   { src: string; breite: number; hoehe: number; ausschnitt: Ausschnitt } | null {
   if (!bild || !a) return null;
-  const m = /^(.*\/)?([^/]+?)\.(jpe?g|png|webp)$/i.exec(bild);
-  if (!m) return null;
   const p = PLAETZE[platz];
   const format = p.format || a.format;
   const ausschnitt = gerundet(fuerFormat(a, format));
-  const endung = /^jpe?g$/i.test(m[3]) ? 'jpg' : 'webp';
-  const schluessel = pruefsumme(`${bild}|${JSON.stringify(ausschnitt)}|${p.breite}`);
-  return {
-    src: `/bilder/zuschnitt/${m[2]}-${schluessel}-${p.breite}.${endung}`,
-    breite: p.breite,
-    hoehe: Math.round(p.breite / format),
-    ausschnitt,
-  };
+  const src = variantenPfad(bild, `${bild}|${JSON.stringify(ausschnitt)}|${p.breite}`, p.breite);
+  return src ? { src, breite: p.breite, hoehe: Math.round(p.breite / format), ausschnitt } : null;
+}
+
+/**
+ * Die aufbereitete Datei eines Bildes OHNE Ausschnitt: das ganze Foto,
+ * verkleinert. Wie groß genau, rechnet das Skript aus dem Foto selbst
+ * (`ganzBreite`); die Komponente braucht nur die Adresse.
+ */
+export function ganzesBild(bild: string | undefined, platz: Platz): { src: string } | null {
+  if (!bild) return null;
+  const src = variantenPfad(bild, `${bild}|ganz|${platz}|${PLAETZE[platz].breite}`, PLAETZE[platz].breite);
+  return src ? { src } : null;
+}
+
+/**
+ * Wie breit das ganze Foto für einen Platz sein muss. Der Rahmen
+ * beschneidet mit `cover`: Ist das Foto flacher als der Rahmen, füllt es
+ * ihn mit der Höhe und braucht entsprechend mehr Breite. Vergrößert wird
+ * nie (`bildBreite` ist die Breite des Originals).
+ */
+export function ganzBreite(bildBreite: number, bildFormat: number, platz: Platz): number {
+  const p = PLAETZE[platz];
+  const rahmen = p.format || 4 / 3;
+  return Math.min(bildBreite, Math.round(p.breite * Math.max(1, bildFormat / rahmen)));
+}
+
+/** Mit Ausschnitt der Zuschnitt, sonst das ganze Foto — die Datei für einen Platz */
+export function bildVariante(bild: string | undefined, a: Ausschnitt | undefined | null, platz: Platz):
+  { src: string; zuschnitt: { breite: number; hoehe: number } | null } | null {
+  const z = zuschnittBild(bild, a, platz);
+  if (z) return { src: z.src, zuschnitt: { breite: z.breite, hoehe: z.hoehe } };
+  const g = ganzesBild(bild, platz);
+  return g ? { src: g.src, zuschnitt: null } : null;
 }

@@ -128,7 +128,7 @@ async function api(pfad, anfrage, antwort) {
     ]);
     const dateien = [];
     for (const name of namen) {
-      if (/-(600|900)\.(jpe?g|png)$/i.test(name) || name.startsWith('.')) continue;
+      if (name.startsWith('.')) continue;
       const s = await stat(join(OEFFENTLICH, regeln.ORDNER[ordner], name)).catch(() => stat(join(WURZEL, 'public', regeln.ORDNER[ordner], name)));
       if (s.isFile()) dateien.push({ pfad: `/${regeln.ORDNER[ordner]}/${name}`, name, groesse: s.size });
     }

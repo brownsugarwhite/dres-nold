@@ -22,7 +22,7 @@
 import Knopfzeile from '../Knopfzeile.astro';
 import { trennenTitel } from '../../lib/silben';
 import { redaktionsHtml } from '../../lib/verweise';
-import { zugeschnitten } from '../../lib/bilder';
+import { bildFuer } from '../../lib/bilder';
 import type { Abschnitt } from '../../content/schema';
 
 interface Props {
@@ -52,15 +52,16 @@ const tag = (n: number) => `h${n}` as 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 const seite = (a: { bild?: string; bild_seite?: string }) =>
   a.bild ? (a.bild_seite === 'rechts' ? 'rechts' : 'links') : 'ohne';
 
-/** Das Bild neben dem Text: Hat die Redaktion einen Ausschnitt gewählt,
-    steht dessen Zuschnitt in seinem Format da (`--bildformat`, Dezember
-    2026); sonst das Original, mittig auf 4 : 3 beschnitten. */
+/** Das Bild neben dem Text, aufbereitet (lib/bilder.ts): Hat die
+    Redaktion einen Ausschnitt gewählt, steht dessen Zuschnitt in seinem
+    Format da (`--bildformat`, Dezember 2026); sonst das ganze Foto,
+    mittig auf 4 : 3 beschnitten. */
 const bilder = abschnitte.map((a) => {
   if (a.art !== 'text' || !a.bild) return null;
-  const z = zugeschnitten(a.bild, a.bild_ausschnitt, 'text');
+  const { src, zuschnitt: z } = bildFuer(a.bild, a.bild_ausschnitt, 'text');
   return z
-    ? { src: z.src, breite: z.breite, hoehe: z.hoehe, stil: `--bildformat: ${z.breite} / ${z.hoehe}` }
-    : { src: a.bild, breite: 900, hoehe: 675, stil: undefined };
+    ? { src, breite: z.breite, hoehe: z.hoehe, stil: `--bildformat: ${z.breite} / ${z.hoehe}` }
+    : { src, breite: 900, hoehe: 675, stil: undefined };
 });
 ---
 

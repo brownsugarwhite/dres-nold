@@ -19,10 +19,9 @@
  * Beim Scrollen wächst das Bild zusätzlich langsam — dieselbe Bewegung
  * wie das Gruppenfoto im Team-Abschnitt (Ablauf a-3, scripts/bildlauf.ts).
  */
-import { existsSync } from 'node:fs';
 import { trennen } from '../lib/silben';
 import { morphName } from '../lib/aufbau';
-import { zugeschnitten, type Ausschnitt } from '../lib/bilder';
+import { bildFuer, type Ausschnitt } from '../lib/bilder';
 
 interface Props {
   href: string;
@@ -46,19 +45,10 @@ const { href, bild = '', bild_alt = '', ausschnitt, datum = '', kicker = '', tit
 const Titel = ebene;
 const name = morphName(href);
 
-/* Die 600-px-Variante der Karte (scripts/bilder-varianten.mjs) — wenn
-   sie da ist; sonst das Original (etwa im Entwicklungsmodus vor dem
-   ersten Build). Die breite Karte nimmt die 900er. Hat die Redaktion
-   einen Ausschnitt gewählt, steht stattdessen dessen Zuschnitt hier —
-   ebenso klein, im Format der Karte. */
-const bildKlein = (pfad: string) => {
-  const z = zugeschnitten(pfad, ausschnitt, breit ? 'karteBreit' : 'karte');
-  if (z) return z.src;
-  const m = /^(.*)\.(jpe?g|png)$/i.exec(pfad);
-  if (!m) return pfad;
-  const variante = `${m[1]}-${breit ? 900 : 600}.${m[2]}`;
-  return existsSync(`public${variante}`) ? variante : pfad;
-};
+/* Die kleine Fassung der Karte (scripts/bilder-varianten.mjs): 600 px
+   breit, die breite Karte 900 px, als WebP — mit gewähltem Ausschnitt
+   dessen Zuschnitt im Format der Karte. Fehlt sie, das Original. */
+const bildKlein = (pfad: string) => bildFuer(pfad, ausschnitt, breit ? 'karteBreit' : 'karte').src;
 
 const alsDatum = (iso: string) =>
   iso ? new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' }) : '';

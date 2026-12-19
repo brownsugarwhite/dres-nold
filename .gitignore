@@ -28,9 +28,7 @@ Thumbs.db
 docs/referenz/*.zip
 docs/referenz/original/
 
-# Kleine Bildvarianten der Beitragskarten und die Zuschnitte der
-# Redaktion — entstehen vor jedem Build (scripts/bilder-varianten.mjs)
-public/bilder/**/*-600.*
-public/bilder/**/*-900.*
-public/bilder/zuschnitt/
+# Die aufbereiteten Bildfassungen (verkleinert, WebP, zugeschnitten) —
+# entstehen vor jedem Build (scripts/bilder-varianten.mjs)
+public/bilder/varianten/
 tests/aufnahmen/

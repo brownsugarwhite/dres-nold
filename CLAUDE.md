@@ -225,7 +225,7 @@ functions/      Cloudflare Pages Functions:
   api/hochladen.ts Bilder, Symbole und Dateien (Endung und Dateianfang geprüft, [skip ci])
   api/dateien.ts   listet Hochgeladenes zur Wiederverwendung
   api/kontakt.ts   nimmt das Kontaktformular entgegen (Resend)
-scripts/        Prüf- und Vorbereitungsskripte für den Build (kleine Bildvarianten und die Zuschnitte der Redaktion als `prebuild`/`predev`, stand.json als `postbuild`,
+scripts/        Prüf- und Vorbereitungsskripte für den Build (Bildfassungen — jedes Foto je Platz verkleinert, als WebP, ggf. zugeschnitten — als `prebuild`/`predev`, stand.json als `postbuild`,
                 tote Verweise: pruefe-aufbau.mjs), redaktion-lokal.mjs (Redaktion ohne GitHub ausprobieren)
 tests/          Playwright (nur Chromium): verhalten.mjs, redaktion.mjs, Vergleichsaufnahmen; einheiten.mjs = `npm test`
 .github/workflows/veroeffentlichen.yml   Bauen und Aufspielen, täglich 03:00 UTC

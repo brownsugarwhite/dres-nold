@@ -146,19 +146,36 @@ test('Zuschnitt: Titelbild 2 : 1 ist der mittlere Streifen der 16 : 9-Karte (Mor
   nah(hoch.links + hoch.breite / 2, 0.5, 'Mitte');
 });
 
+test('Bildfassungen: groß genug für den Platz, nie größer als das Original', () => {
+  /* Titelbild 2 : 1: ein 4 : 3-Foto füllt den Rahmen mit der Breite */
+  assert.equal(m.ganzBreite(5712, 4 / 3, 'titel'), 1800);
+  /* ein Panorama 3 : 1 füllt ihn mit der Höhe — braucht mehr Breite */
+  assert.equal(m.ganzBreite(6000, 3, 'titel'), 2700);
+  /* kleine Fotos werden nicht vergrößert */
+  assert.equal(m.ganzBreite(820, 0.75, 'team'), 820);
+  assert.equal(m.ganzBreite(500, 1.5, 'karte'), 500);
+});
+
 test('Zuschnitt: Dateiname hängt an Bild, Ausschnitt und Platz', () => {
   const a = { links: 0.1, oben: 0.2, breite: 0.6, hoehe: 0.45, format: 1.7778 };
   const karte = m.zuschnittBild('/bilder/bereiche/foto.jpg', a, 'karte');
-  assert.match(karte.src, /^\/bilder\/zuschnitt\/foto-[a-z0-9]+-600\.jpg$/);
+  assert.match(karte.src, /^\/bilder\/varianten\/foto-[a-z0-9]+-600\.webp$/);
   assert.equal(karte.hoehe, 338);
   assert.equal(m.zuschnittBild('/bilder/bereiche/foto.jpg', { ...a }, 'karte').src, karte.src, 'gleich bleibt gleich');
   assert.notEqual(m.zuschnittBild('/bilder/bereiche/foto.jpg', { ...a, links: 0.2 }, 'karte').src, karte.src, 'neuer Ausschnitt');
   assert.notEqual(m.zuschnittBild('/bilder/bereiche/foto.jpg', a, 'titel').src, karte.src, 'anderer Platz');
-  assert.match(m.zuschnittBild('/bilder/bereiche/bild.png', a, 'titel').src, /-1800\.webp$/, 'PNG wird WebP');
+  assert.match(m.zuschnittBild('/bilder/bereiche/bild.png', a, 'titel').src, /-1800\.webp$/, 'immer WebP');
   assert.equal(m.zuschnittBild('/bilder/bereiche/foto.jpg', undefined, 'karte'), null, 'ohne Ausschnitt');
   assert.equal(m.zuschnittBild('/icons/x.svg', a, 'karte'), null, 'SVG nicht');
   /* Bild neben dem Text: im Format des Ausschnitts */
-  assert.equal(m.zuschnittBild('/bilder/a.jpg', { links: 0, oben: 0, breite: 0.5, hoehe: 1, format: 0.75 }, 'text').hoehe, 1600);
+  assert.equal(m.zuschnittBild('/bilder/a.jpg', { links: 0, oben: 0, breite: 0.5, hoehe: 1, format: 0.75 }, 'text').hoehe, 2000);
+  /* Ohne Ausschnitt: das ganze Foto, eigene Datei je Platz */
+  const ganz = m.bildVariante('/bilder/bereiche/foto.jpg', undefined, 'titel');
+  assert.equal(ganz.zuschnitt, null);
+  assert.match(ganz.src, /^\/bilder\/varianten\/foto-[a-z0-9]+-1800\.webp$/);
+  assert.notEqual(ganz.src, m.bildVariante('/bilder/bereiche/foto.jpg', undefined, 'karte').src);
+  assert.notEqual(ganz.src, m.bildVariante('/bilder/bereiche/foto.jpg', a, 'titel').src, 'mit Ausschnitt eine andere Datei');
+  assert.equal(m.bildVariante('/bilder/team/platzhalter.svg', undefined, 'team'), null, 'SVG bleibt');
 });
 
 test('Zuschnitt: das Schema nimmt Ausschnitte an und weist kaputte ab', async () => {

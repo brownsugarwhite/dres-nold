@@ -3072,7 +3072,7 @@ mittig beschnitten — was zu sehen war, entschied der Zufall.
   `scripts/bilder-varianten.mjs` (läuft als `prebuild` und jetzt auch als
   `predev`) schneidet jedes Bild mit Ausschnitt für jeden seiner Plätze
   zu und verkleinert es — aus dem 5,6-MB-Handyfoto wird ein Titelbild von
-  rund 240 KB. Die Dateien liegen unter `public/bilder/zuschnitt/`, stehen
+  rund 240 KB. Die Dateien liegen unter `public/bilder/zuschnitt/` (seit dem Abend `varianten/`, siehe unten), stehen
   in `.gitignore`, und ihr Name trägt eine Prüfsumme über Bild, Ausschnitt
   und Platz: Ein neuer Ausschnitt ist eine neue Datei, kein Browser zeigt
   den alten aus dem Zwischenspeicher. Nicht mehr gebrauchte räumt das
@@ -3081,7 +3081,7 @@ mittig beschnitten — was zu sehen war, entschied der Zufall.
 - **EXIF-Drehung:** Das Skript dreht jedes Foto erst so, wie die Kamera es
   meint (`sharp().rotate()`), denn die Anteile beziehen sich auf das Bild,
   wie der Browser es zeigt.
-- **Dateiformat:** JPEG bleibt JPEG; PNG und WebP werden WebP (hält
+- **Dateiformat (überholt, siehe unten — jetzt immer WebP):** JPEG bleibt JPEG; PNG und WebP werden WebP (hält
   Transparenz, bei Fotos ein Bruchteil eines PNG).
 - **Der Dialog** (`src/admin/zuschnitt.ts`): das ganze Foto, darüber der
   Rahmen mit Drittel-Linien; außen abgedunkelt. Ziehen verschiebt, die
@@ -3137,3 +3137,54 @@ Lesen des Stands.)").
   Ausweg: anrufen oder E-Mail) und bleibt, wie es ist.
 - **Das GitHub-Token läuft nicht mehr ab** („No expiration", Florian) —
   siehe `docs/betrieb.md`, „GitHub-Token erneuern".
+
+## Jedes Foto verkleinert und als WebP (19. Dezember 2026)
+
+Florian: „Verkleinern und wenn es geht auch direkt ins optimale Format
+umwandeln/komprimieren (wenn das ohne große Verluste geht)." Anlass: Ohne
+Ausschnitt lieferte die Seite die Originale aus — die Startseite lud
+6,2 MB Fotos, der Jubiläumsbeitrag ein Handyfoto von 5,7 MB, die „kleine"
+900er-Variante der Ankündigungskarte war als PNG 2,0 MB groß.
+
+**Überholt** damit aus dem Abschnitt „Bilder selbst zuschneiden" oben und
+vom 27. September: „Ohne Ausschnitt bleibt alles wie bisher" (die
+Gestalt bleibt, die Datei nicht), „JPEG bleibt JPEG", der Ordner
+`bilder/zuschnitt/` und die 600/900er-Kartenvarianten neben den
+Originalen.
+
+- **Jedes Foto aus der Redaktion** bekommt für jeden Platz, an dem es
+  steht, eine eigene Fassung unter `public/bilder/varianten/`
+  (`scripts/bilder-varianten.mjs`, Plätze und Größen in
+  `src/lib/zuschnitt.ts`, `PLAETZE`). Die Komponenten holen sie über
+  `bildFuer()` (`src/lib/bilder.ts`).
+- **Immer WebP, Qualität 82.** Im Vergleich mit einer verlustfreien
+  Referenz (Gesichter, Stoffmuster, 100 %) kein sichtbarer Unterschied,
+  mittlere Farbwerte gleich auf eine Zehntelstufe. AVIF wäre noch
+  kleiner, kodiert aber langsam, dekodiert auf Handys schwerer und
+  bräuchte `<picture>` mit Rückfall — der Gewinn lohnt das nicht.
+- **Größe:** etwa doppelt so breit, wie der Platz zeigt, nie größer als
+  das Original. Feste Rahmen, die mit `cover` mittig beschneiden (Karten
+  16 : 9, Titelbilder 2 : 1, `mittig: true`), bekommen das Foto ohne
+  Ausschnitt gleich mittig auf ihr Format geschnitten — Bild für Bild,
+  was die Seite ohnehin zeigt. Galerie, Text und Team bekommen das ganze
+  Foto, weil ihr Rahmen nicht fest ist (Handy 4 : 5 statt 3 : 2, „so hoch
+  wie der Text", Porträts im eigenen Format). Das Bild neben einem Text
+  ist dafür 1500 statt 1200 px breit.
+- **Die Kartenvarianten** (600/900 px, gegen das Weiß-Blitzen in Safari,
+  27. September) sind darin aufgegangen: gleiche Breite, jetzt WebP.
+  Auf dem iPhone noch einmal den Morph Karte → Beitrag ansehen.
+- **`AUFBEREITUNG`** in `zuschnitt.ts` steckt in jedem Dateinamen. Wer
+  ändert, wie das Skript arbeitet (Qualität, Zuschnitt), zählt sie hoch —
+  dann entstehen alle Dateien neu, und kein Browser zeigt alte.
+- **Gemessen** (lokal gebaut gegen die laufende Seite):
+
+  | Seite | vorher | jetzt |
+  |---|---|---|
+  | Startseite, 24 Fotos | 6 171 KB | 979 KB |
+  | Jubiläumsbeitrag | 5 694 KB | 270 KB |
+  | Atmung und Schlaf | 2 445 KB | 103 KB |
+
+  25 Originale (12,2 MB) ergeben 31 Fassungen mit zusammen 1,5 MB; das
+  Skript braucht dafür gut 3 Sekunden.
+- **Nicht angefasst:** die festen Gestaltungsbilder (Verlauf, Punktlinie,
+  Ärzteteam als WebP) — klein und nicht aus der Redaktion.

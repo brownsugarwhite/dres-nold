@@ -104,8 +104,10 @@ das ein Fall für die Betreuung (Blockart „Menüpunkt").
 „Bild wählen …" bzw. „Datei wählen …": neu hochladen oder etwas schon
 Hochgeladenes nehmen.
 
-- **Bilder:** JPG, PNG, WebP bis 8 MB. Ist ein Ausschnitt gewählt (siehe
-  unten), bringt die Seite das Bild beim Bauen auf die passende Größe.
+- **Bilder:** JPG, PNG, WebP bis 8 MB. Fotos direkt vom Handy sind kein
+  Problem: Die Seite verkleinert jedes Bild beim Bauen auf die Größe, die
+  es braucht, und speichert es in einem sparsamen Format (WebP) — ohne
+  sichtbaren Unterschied, aber ein Vielfaches schneller geladen.
 - **Dateien zum Herunterladen:** meist PDF; auch Word, Excel, PowerPoint,
   OpenOffice, Text, CSV und Bilder — bis 15 MB. Gibt es den Namen schon,
   bekommt die neue Datei eine Nummer; überschrieben wird nichts.
