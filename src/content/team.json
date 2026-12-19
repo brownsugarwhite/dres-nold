@@ -108,10 +108,10 @@
       "foto": "/bilder/team/elif.webp",
       "foto_alt": "",
       "foto_ausschnitt": {
-        "links": 0.0947,
-        "oben": 0.1754,
-        "breite": 0.8439,
-        "hoehe": 0.8246,
+        "links": 0.0848,
+        "oben": 0.1156,
+        "breite": 0.8552,
+        "hoehe": 0.8356,
         "format": 0.75
       }
     },
@@ -158,10 +158,10 @@
       "foto": "/bilder/team/karolin.webp",
       "foto_alt": "",
       "foto_ausschnitt": {
-        "links": 0.0503,
-        "oben": 0.14,
-        "breite": 0.8757,
-        "hoehe": 0.8535,
+        "links": 0.0304,
+        "oben": 0.0515,
+        "breite": 0.9489,
+        "hoehe": 0.9248,
         "format": 0.75
       }
     },
