@@ -3289,6 +3289,17 @@ Redaktion direkt verlinkt."
   und 13:55 UTC statt 03:00) — die Anleitung rät deshalb, den Vortag als
   Beginn einzutragen, wenn der Hinweis sicher ab dem frühen Morgen stehen
   soll.
+- **Nachtrag (abends):** Online öffnete der Link die Redaktion statt der
+  Anleitung.
+  - Ursache: Die Umleitung `/admin/:bereich/ → /admin/` in
+    `public/_redirects`, gedacht für alte Lesezeichen aus der Zeit vor
+    Oktober, passte auch auf `/admin/anleitung/`.
+  - Sie ist jetzt durch die elf alten Adressen ersetzt (`/admin/hinweis/`
+    … `/admin/navigation/`).
+  - `scripts/pruefe-aufbau.mjs` (`npm run pruefen`) bricht ab, wenn eine
+    Umleitung eine gebaute Seite verdeckt.
+  - Die lokalen Testserver kennen `_redirects` nicht. Wer Umleitungen
+    ändert, prüft mit `npx wrangler pages dev dist`.
 
 ## Sicherheitsprüfung vor der Übergabe (19. Dezember 2026, abends)
 
@@ -3403,12 +3414,17 @@ unabhängige Durchsicht des Server-Codes.
     die Einzeladressen der Fassungen.
   - Die Actions-Minuten reichen auch privat: im letzten Monat ≈ 54 von
     2 000 freien.
-- **Ältere Fassungen:** Ihre Einzeladressen
+- **Ältere Fassungen — erledigt am selben Abend:** Ihre Einzeladressen
   (`<kennung>.dres-nold.pages.dev`) laufen mit der alten Middleware und
-  dem Token weiter, das sie beim Aufspielen bekamen. Nach dem Aufspielen
-  der Korrektur deshalb ein neues GitHub-Token eintragen, neu aufspielen
-  und das alte bei GitHub löschen (`docs/betrieb.md`, „GitHub-Token
-  erneuern").
+  dem Token weiter, das sie beim Aufspielen bekamen.
+  - Nach dem Aufspielen der Korrektur (`4e08362`) hat Florian das
+    GitHub-Token neu erzeugt („Regenerate token") und in Cloudflare
+    eingetragen; danach wurde neu aufgespielt.
+  - Geprüft: Eine alte Fassung beantwortet `/api/ALLES` jetzt mit
+    „Zugang … abgelaufen oder gelöscht" (502) statt mit den Inhalten.
+  - **Merke:** Jede Fassung behält die Secrets ihres Aufspielens. Wer
+    eine Lücke in den Functions schließt, erneuert danach das Token
+    (`docs/betrieb.md`, „GitHub-Token erneuern").
 - **Dependabot-Warnungen** sind für das Repo aus.
 - **Nach dem Umzug auf dres-nold.de:**
   - eine Rate-Limit-Regel für `/api/kontakt` (geht erst mit eigener

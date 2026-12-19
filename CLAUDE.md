@@ -351,7 +351,7 @@ npm run preview   # Build lokal prüfen
 ### Vor jedem Commit
 
 1. `npm run build` läuft ohne Fehler und `npm test` ist grün
-2. `npm run pruefen` meldet keine fremden Ressourcen und keine toten internen Verweise
+2. `npm run pruefen` meldet keine fremden Ressourcen, keine toten internen Verweise und keine Umleitung, die eine Seite verdeckt
    — bei Änderungen an Menü, Startseite oder Redaktion zusätzlich `node tests/verhalten.mjs` und `node tests/redaktion.mjs`
 3. Optik gegen die Referenz in `docs/referenz/` geprüft
 4. Tastaturbedienung des geänderten Bereichs getestet

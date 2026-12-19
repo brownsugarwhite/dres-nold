@@ -346,7 +346,7 @@ const anhang = z.object({
  * und die Sprungmarken der eingebauten Abschnitte der Startseite.
  */
 export const VERGEBEN = [
-  'admin', 'api', 'login', 'leistungen', 'impressum', 'datenschutz', 'bilder', 'dokumente',
+  'admin', 'api', 'login', '404', 'leistungen', 'impressum', 'datenschutz', 'bilder', 'dokumente',
   'icons', 'fonts', 'lottie', '_astro', 'cdn-cgi', 'stand', 'sitemap-index', 'sitemap-0',
   'start', 'oz_anchor', 'inhalt', 'praxis', 'galerie', 'team', 'stellen', 'contact', 'kontakt',
   'information', 'willkommen', 'sprechstunden', 'abschnitte',

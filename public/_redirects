@@ -2,5 +2,18 @@
 /login  /admin/  302
 /login/ /admin/  302
 # Die Redaktion hat seit Oktober 2026 nur noch eine Adresse; alte
-# Lesezeichen auf einzelne Bereiche führen dorthin
-/admin/:bereich/  /admin/  302
+# Lesezeichen auf ihre früheren Bereiche führen dorthin. Einzeln
+# aufgeführt: Die allgemeine Regel /admin/:bereich/ hat auch die
+# Anleitung unter /admin/anleitung/ zur Redaktion umgeleitet (Dezember
+# 2026). scripts/pruefe-aufbau.mjs meldet jede Regel, die eine Seite verdeckt.
+/admin/hinweis/           /admin/  302
+/admin/oeffnungszeiten/   /admin/  302
+/admin/neuigkeiten/       /admin/  302
+/admin/leistungen/        /admin/  302
+/admin/team/              /admin/  302
+/admin/galerie/           /admin/  302
+/admin/abschnitte/        /admin/  302
+/admin/stellen/           /admin/  302
+/admin/startseite/        /admin/  302
+/admin/seite/             /admin/  302
+/admin/navigation/        /admin/  302

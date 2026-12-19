@@ -31,9 +31,11 @@ const adresseVon = (datei) => '/' + relative(DIST, datei).replace(/index\.html$/
 
 const seiten = new Map(); // Adresse → Menge der ids
 const verweise = []; // [von, href]
+const alleAdressen = []; // auch die der Redaktion — für die Umleitungen unten
 for await (const datei of htmlDateien(DIST)) {
   const html = await readFile(datei, 'utf8');
   const adresse = adresseVon(datei);
+  alleAdressen.push(adresse);
   if (adresse.startsWith('/admin')) continue;
   seiten.set(adresse, new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
   for (const m of html.matchAll(/\shref="([^"]+)"/g)) verweise.push([adresse, m[1]]);
@@ -70,3 +72,27 @@ if (eindeutig.length) {
 } else {
   console.log(`Alle internen Verweise führen ins Ziel (${seiten.size} Seiten).`);
 }
+
+/* Umleitungen (public/_redirects) wertet Pages vor den Dateien aus: Eine
+   Regel, die auf eine gebaute Seite passt, macht sie unerreichbar. So hat
+   die Regel /admin/:bereich/ im Dezember 2026 die Anleitung unter
+   /admin/anleitung/ zur Redaktion umgeleitet — lokal fiel das nicht auf,
+   weil die Testserver _redirects nicht auswerten. Das entsteht nur beim
+   Programmieren, nie in der Redaktion; deshalb bricht es immer ab. */
+const quellen = (await readFile(new URL('../public/_redirects', import.meta.url), 'utf8'))
+  .split('\n')
+  .map((zeile) => zeile.trim())
+  .filter((zeile) => zeile && !zeile.startsWith('#'))
+  .map((zeile) => zeile.split(/\s+/)[0]);
+/** /admin/:bereich/ → ^/admin/[^/]+/$ ;  /alt/* → ^/alt/.*$ */
+const alsMuster = (quelle) =>
+  new RegExp('^' + quelle.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/:[a-z_]+/gi, '[^/]+') + '$', 'i');
+const verdeckt = quellen.flatMap((quelle) =>
+  alleAdressen.filter((adresse) => alsMuster(quelle).test(adresse)).map((adresse) => `${quelle} verdeckt ${adresse}`),
+);
+if (verdeckt.length) {
+  console.log(`Umleitungen verdecken Seiten (${verdeckt.length}):`);
+  for (const v of verdeckt) console.log('  ' + v);
+  process.exit(1);
+}
+console.log(`Keine Umleitung verdeckt eine Seite (${quellen.length} Regeln).`);
