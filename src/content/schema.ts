@@ -34,6 +34,23 @@ export const kennung = z
   .min(1)
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Nur Kleinbuchstaben, Ziffern und Bindestriche');
 
+/**
+ * Der Ausschnitt, den die Seite von einem Bild zeigt — von der Redaktion
+ * gewählt (src/lib/zuschnitt.ts). Anteile des Originals von 0 bis 1,
+ * `format` ist Breite durch Höhe in Bildpunkten. Fehlt er, zeigt die
+ * Seite das Bild mittig beschnitten wie bisher.
+ */
+const anteil = z.number().min(0).max(1);
+export const ausschnitt = z
+  .object({
+    links: anteil,
+    oben: anteil,
+    breite: anteil.gt(0),
+    hoehe: anteil.gt(0),
+    format: z.number().gt(0.1).lt(10),
+  })
+  .refine((a) => a.links + a.breite <= 1.001 && a.oben + a.hoehe <= 1.001, 'Der Ausschnitt ragt über das Bild hinaus');
+
 /** Freier Text, auch leer */
 const text = z.string();
 
@@ -148,6 +165,7 @@ export const teamSchema = z.object({
       taetigkeiten: z.array(text),
       foto: pfad,
       foto_alt: text,
+      foto_ausschnitt: ausschnitt.optional(),
     }),
   ),
 });
@@ -160,6 +178,7 @@ export const galerieSchema = z.object({
       ...basisEintrag,
       bild: pfad.min(1, 'Bild fehlt'),
       alt: text.min(1, 'Alternativtext ist Pflicht (Barrierefreiheit)'),
+      bild_ausschnitt: ausschnitt.optional(),
     }),
   ),
 });
@@ -245,6 +264,8 @@ const textAbschnitt = z.object({
       womöglich kürzer als der Text daneben. `voll`: Es füllt die
       ganze Höhe des Abschnitts und wird dafür beschnitten. */
   bild_hoehe: z.enum(['format', 'voll']).default('format'),
+  /** Ausschnitt und Format des Bildes; ohne: 4 : 3, mittig */
+  bild_ausschnitt: ausschnitt.optional(),
 });
 
 /** Eine Kachel: Symbol (freiwillig), Titel, Text, Ziel (freiwillig) */
@@ -317,6 +338,7 @@ const seiteBereich = z.object({
   kurz: text.default(''),
   titelbild: pfad.default(''),
   titelbild_alt: text.default(''),
+  titelbild_ausschnitt: ausschnitt.optional(),
   abschnitte,
   dateien: z.array(anhang).default([]),
 });
@@ -329,6 +351,7 @@ export const beitragSchema = z.object({
   kurz: text.default(''),
   bild: pfad.default(''),
   bild_alt: text.default(''),
+  bild_ausschnitt: ausschnitt.optional(),
   abschnitte,
   dateien: z.array(anhang).default([]),
 });

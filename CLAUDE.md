@@ -193,6 +193,7 @@ Downloads (PDF, Word, Excel, PowerPoint, OpenOffice, RTF, Text, CSV, Bilder) hä
 - Jeder Eintrag hat `position: <Zahl>` für die Reihenfolge — außer in `seitenaufbau.json` und bei Abschnitten, Kacheln und Knöpfen: dort zählt die Reihenfolge der Liste
 - Datumsangaben im Format `JJJJ-MM-TT`
 - Bildpfade relativ zu `public/`, z. B. `/bilder/team/paul.jpg`
+- Bilder können einen **Ausschnitt** haben, den die Redaktion wählt: `<feld>_ausschnitt` neben dem Bild (`bild_ausschnitt`, `titelbild_ausschnitt`, `foto_ausschnitt`; Anteile des Originals, `src/lib/zuschnitt.ts`). Ohne ihn wird mittig beschnitten wie bisher; das Format bestimmt der Platz, nur beim Bild neben einem Text ist es wählbar (Dezember 2026)
 - Bei Änderungen am Schema: `src/content/schema.ts` mitziehen, sonst schlägt der Build fehl — das ist Absicht. Neue Felder außerdem in `src/admin/formulare.ts` (bzw. `felder.ts` für Abschnitte) eintragen, sonst sieht die Redaktion sie nicht
 
 ---
@@ -205,9 +206,9 @@ src/
   components/   Wiederverwendbare Bausteine (eine Datei pro Abschnitt)
   layouts/      Seitenrahmen (Basis, Textseite, Redaktion)
   pages/        Seiten und Routen; pages/admin/ = Redaktionsoberfläche
-  admin/        Die Redaktion: Seitenplan (plan.ts), Formulare je Block (formulare.ts, felder.ts), Ziel-Dialog, Texteditor
+  admin/        Die Redaktion: Seitenplan (plan.ts), Formulare je Block (formulare.ts, felder.ts), Ziel-Dialog, Zuschneide-Dialog (zuschnitt.ts), Texteditor
   server/       Gemeinsamer Code der Functions (GitHub-API, Access-Prüfung)
-  lib/          Gemeinsame Logik: Seitenaufbau und Menü (aufbau.ts), Verweise, Textprüfung, Silbentrennung
+  lib/          Gemeinsame Logik: Seitenaufbau und Menü (aufbau.ts), Verweise, Textprüfung, Silbentrennung, Plätze und Formate der Bilder (zuschnitt.ts)
   styles/       tokens.css (Gestaltungswerte) + globale Stile + Übergänge
   scripts/      Animationen, Übergänge, sanftes Scrollen, Bildlauf — ohne Bibliotheken
 public/
@@ -224,7 +225,7 @@ functions/      Cloudflare Pages Functions:
   api/hochladen.ts Bilder, Symbole und Dateien (Endung und Dateianfang geprüft, [skip ci])
   api/dateien.ts   listet Hochgeladenes zur Wiederverwendung
   api/kontakt.ts   nimmt das Kontaktformular entgegen (Resend)
-scripts/        Prüf- und Vorbereitungsskripte für den Build (kleine Bildvarianten als `prebuild`, stand.json als `postbuild`,
+scripts/        Prüf- und Vorbereitungsskripte für den Build (kleine Bildvarianten und die Zuschnitte der Redaktion als `prebuild`/`predev`, stand.json als `postbuild`,
                 tote Verweise: pruefe-aufbau.mjs), redaktion-lokal.mjs (Redaktion ohne GitHub ausprobieren)
 tests/          Playwright (nur Chromium): verhalten.mjs, redaktion.mjs, Vergleichsaufnahmen; einheiten.mjs = `npm test`
 .github/workflows/veroeffentlichen.yml   Bauen und Aufspielen, täglich 03:00 UTC

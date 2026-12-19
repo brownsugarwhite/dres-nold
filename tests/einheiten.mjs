@@ -24,6 +24,7 @@ await build({
       export * from './src/lib/richtext-pruefen.ts';
       export * from './src/lib/aufbau.ts';
       export * from './src/lib/verweise.ts';
+      export * from './src/lib/zuschnitt.ts';
       export { pruefen, zusatzregeln, zusammenhangPruefen } from './src/content/schema.ts';
       export { anfangPasst, ENDUNGEN, erlaubteEndungen, nameBereinigen } from './functions/api/hochladen.ts';
     `,
@@ -112,6 +113,66 @@ test('Verweise: Art des Ziels', () => {
   assert.equal(m.verweisArt('https://example.org'), 'extern');
   assert.equal(m.verweisArt('tel:072457171'), 'kontakt');
   assert.match(m.verweiseAufbereiten('<a href="https://x.de">x</a>'), /target="_blank"/);
+});
+
+const nah = (a, b, text) => assert.ok(Math.abs(a - b) < 1e-9, `${text}: ${a} ≠ ${b}`);
+
+test('Zuschnitt: „mittig" ist das, was object-fit: cover zeigt', () => {
+  /* 4 : 3-Foto in 16 : 9 — volle Breite, oben und unten je ein Achtel weg */
+  const a = m.mittig(4 / 3, 16 / 9);
+  nah(a.breite, 1, 'Breite');
+  nah(a.hoehe, 0.75, 'Höhe');
+  nah(a.oben, 0.125, 'oben');
+  /* 16 : 9-Foto hochkant 3 : 4 — volle Höhe, mittig */
+  const b = m.mittig(16 / 9, 3 / 4);
+  nah(b.hoehe, 1, 'Höhe');
+  nah(b.links + b.breite / 2, 0.5, 'Mitte');
+  /* „Wie das Foto": alles */
+  assert.deepEqual(m.mittig(1.5, 0), { links: 0, oben: 0, breite: 1, hoehe: 1, format: 1.5 });
+});
+
+test('Zuschnitt: Titelbild 2 : 1 ist der mittlere Streifen der 16 : 9-Karte (Morph)', () => {
+  const karte = { links: 0.1, oben: 0.2, breite: 0.6, hoehe: 0.45, format: 16 / 9 };
+  const titel = m.fuerFormat(karte, 2);
+  nah(titel.links, karte.links, 'gleich weit links');
+  nah(titel.breite, karte.breite, 'gleich breit');
+  nah(titel.oben + titel.hoehe / 2, karte.oben + karte.hoehe / 2, 'gleiche Mitte');
+  nah(titel.hoehe, (karte.hoehe * (16 / 9)) / 2, 'flacher');
+  /* Schmaler (Galerie auf Handys, 4 : 5 aus 3 : 2): gleiche Höhe, gleiche Mitte */
+  const band = { links: 0, oben: 0.05, breite: 1, hoehe: 0.889, format: 3 / 2 };
+  const hoch = m.fuerFormat(band, 4 / 5);
+  nah(hoch.hoehe, band.hoehe, 'gleich hoch');
+  nah(hoch.links + hoch.breite / 2, 0.5, 'Mitte');
+});
+
+test('Zuschnitt: Dateiname hängt an Bild, Ausschnitt und Platz', () => {
+  const a = { links: 0.1, oben: 0.2, breite: 0.6, hoehe: 0.45, format: 1.7778 };
+  const karte = m.zuschnittBild('/bilder/bereiche/foto.jpg', a, 'karte');
+  assert.match(karte.src, /^\/bilder\/zuschnitt\/foto-[a-z0-9]+-600\.jpg$/);
+  assert.equal(karte.hoehe, 338);
+  assert.equal(m.zuschnittBild('/bilder/bereiche/foto.jpg', { ...a }, 'karte').src, karte.src, 'gleich bleibt gleich');
+  assert.notEqual(m.zuschnittBild('/bilder/bereiche/foto.jpg', { ...a, links: 0.2 }, 'karte').src, karte.src, 'neuer Ausschnitt');
+  assert.notEqual(m.zuschnittBild('/bilder/bereiche/foto.jpg', a, 'titel').src, karte.src, 'anderer Platz');
+  assert.match(m.zuschnittBild('/bilder/bereiche/bild.png', a, 'titel').src, /-1800\.webp$/, 'PNG wird WebP');
+  assert.equal(m.zuschnittBild('/bilder/bereiche/foto.jpg', undefined, 'karte'), null, 'ohne Ausschnitt');
+  assert.equal(m.zuschnittBild('/icons/x.svg', a, 'karte'), null, 'SVG nicht');
+  /* Bild neben dem Text: im Format des Ausschnitts */
+  assert.equal(m.zuschnittBild('/bilder/a.jpg', { links: 0, oben: 0, breite: 0.5, hoehe: 1, format: 0.75 }, 'text').hoehe, 1600);
+});
+
+test('Zuschnitt: das Schema nimmt Ausschnitte an und weist kaputte ab', async () => {
+  const team = await json('team');
+  const ausschnitt = { links: 0.1, oben: 0, breite: 0.6, hoehe: 0.8, format: 0.75 };
+  team.eintraege[0].foto_ausschnitt = ausschnitt;
+  const e = m.pruefen('team', team);
+  assert.ok(e.ok, e.fehler?.join('; '));
+  assert.deepEqual(e.daten.eintraege[0].foto_ausschnitt, ausschnitt, 'bleibt beim Speichern erhalten');
+  team.eintraege[0].foto_ausschnitt = { ...ausschnitt, links: 0.6 };
+  assert.ok(!m.pruefen('team', team).ok, 'ragt über den Rand');
+  team.eintraege[0].foto_ausschnitt = { ...ausschnitt, breite: 0 };
+  assert.ok(!m.pruefen('team', team).ok, 'leer');
+  delete team.eintraege[0].foto_ausschnitt;
+  assert.ok(!('foto_ausschnitt' in m.pruefen('team', team).daten.eintraege[0]), 'ohne Ausschnitt kein leeres Feld');
 });
 
 test('Umzug ist wiederholbar: ein zweiter Lauf ändert nichts', () => {

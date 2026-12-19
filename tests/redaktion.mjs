@@ -67,6 +67,20 @@ await seite.locator('.plan__block[data-id="team"] a').click();
 await seite.locator('.plan__block[data-id="dentosophie"] a').click();
 await seite.waitForSelector('.teil');
 pruefen((await kicker().inputValue()) === 'Ganzheitlich', 'Änderung auf einer eigenen Seite bleibt erhalten', await kicker().inputValue());
+
+// Titelbild zuschneiden (Dezember 2026): Dialog, Tastatur, Vorschau —
+// gespeichert wird mit dem Veröffentlichen weiter unten
+await seite.getByRole('button', { name: 'Ausschnitt wählen …' }).first().click();
+await seite.waitForSelector('dialog[open] .zuschnitt__rahmen');
+await foto('redaktion-zuschnitt');
+const rahmenLage = () => seite.$eval('.zuschnitt__rahmen', (r) => r.getAttribute('style'));
+const lageVorher = await rahmenLage();
+pruefen(await seite.$eval('.zuschnitt__rahmen', (r) => r === document.activeElement), 'Der Rahmen hat den Fokus');
+for (const taste of ['-', '-', 'ArrowRight', 'ArrowDown']) await seite.keyboard.press(taste);
+pruefen((await rahmenLage()) !== lageVorher, 'Rahmen folgt der Tastatur', await rahmenLage());
+await seite.locator('dialog .knopf--haupt', { hasText: 'Übernehmen' }).click();
+await seite.waitForTimeout(600);
+pruefen(await seite.getByRole('button', { name: 'Ausschnitt ändern …' }).count() > 0, 'Ausschnitt übernommen, Knopf heißt jetzt „ändern"');
 const zungenlage = seite.locator('.eintrag', { hasText: 'Zungenlage und Kieferentwicklung' }).first();
 await zungenlage.locator('.eintrag__kopf').first().click();
 const leer = zungenlage.locator('.richtext__inhalt').first();
@@ -135,6 +149,9 @@ pruefen(await seite.$eval('[data-knopf]', (k) => k.disabled), 'Danach gibt es ni
 await seite.reload({ waitUntil: 'networkidle' });
 await seite.waitForSelector('.plan__block');
 pruefen((await reihe()).includes('unser-labor'), 'Nach dem Neuladen ist der neue Bereich da');
+const ausschnitt = await seite.evaluate(async () =>
+  (await (await fetch('/api/alles')).json()).dateien.bereiche.eintraege.find((b) => b.id === 'dentosophie').titelbild_ausschnitt);
+pruefen(!!ausschnitt && Math.abs(ausschnitt.format - 16 / 9) < 0.001 && ausschnitt.breite < 1, 'Ausschnitt des Titelbilds ist gespeichert', JSON.stringify(ausschnitt));
 
 pruefen(meldungen.length === 0, 'Keine Fehler in der Konsole', meldungen.join(' | '));
 await browser.close();

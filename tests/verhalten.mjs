@@ -142,7 +142,9 @@ const markenLage = (seite, id) =>
   const sichtbar = await seite.$$eval('.mobilmenue__zeile', (zeilen) =>
     zeilen.filter((z) => z.getBoundingClientRect().height > 4).map((z) => z.textContent.replace(/\s+/g, ' ').trim()),
   );
-  pruefen(sichtbar.length === 5 && sichtbar[1].startsWith('Dentosophie – Übersicht'), 'Ebene Dentosophie: Zurück, Übersicht, drei Unterpunkte', sichtbar.join(' | '));
+  /* Den Titel der Seite pflegt die Praxis (im November aus „Dentosophie"
+     „Atmung und Schlaf") — geprüft wird nur der Aufbau der Ebene */
+  pruefen(sichtbar.length === 5 && / – Übersicht$/.test(sichtbar[1]), 'Ebene Dentosophie: Zurück, Übersicht, drei Unterpunkte', sichtbar.join(' | '));
   const breite = await seite.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   pruefen(breite <= 0, 'Kein waagerechtes Scrollen', `${breite} px`);
   await seite.keyboard.press('Escape');

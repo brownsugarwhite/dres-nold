@@ -117,20 +117,67 @@ export async function alsJson<T>(antwort: Response): Promise<T> {
  * Lädt eine Datei hoch (functions/api/hochladen.ts) und liefert ihren
  * Pfad. Bis die Seite neu gebaut ist, gibt es die Datei unter diesem
  * Pfad noch nicht — die Vorschau nimmt so lange die Datei aus dem
- * Browser (`vorschauVon`).
+ * Browser (`vorschauVon`), auch im Zuschneide-Dialog.
  */
 const lokaleVorschau = new Map<string, string>();
+const lokaleMasse = new Map<string, { breite: number; hoehe: number }>();
 export const vorschauVon = (pfad: string) => lokaleVorschau.get(pfad) ?? pfad;
+/** Breite und Höhe des Originals eines eben hochgeladenen Bildes — die Vorschau ist verkleinert */
+export const masseVon = (pfad: string) => lokaleMasse.get(pfad);
+
+/** Eine Datei als data:-Adresse */
+const alsDataUrl = (datei: Blob) => new Promise<string>((fertig, fehler) => {
+  const leser = new FileReader();
+  leser.onload = () => fertig(String(leser.result));
+  leser.onerror = () => fehler(leser.error);
+  leser.readAsDataURL(datei);
+});
+
+/**
+ * Die Vorschau eines Bildes, das gerade hochgeladen wird: als
+ * data:-Adresse und höchstens 2 000 Bildpunkte groß.
+ *
+ * Nicht als blob:-Adresse — die Sicherheitsregeln der Seite
+ * (public/_headers, `img-src 'self' data:`) lassen für Bilder nur eigene
+ * Dateien und data: zu; eine blob:-Vorschau blieb deshalb leer
+ * (Dezember 2026). Verkleinert, weil ein Handyfoto sonst als Text von
+ * gut 7 MB im Speicher läge.
+ */
+async function bildVorschau(datei: File): Promise<{ url: string; breite: number; hoehe: number } | null> {
+  if (!/^image\/(jpeg|png|webp|svg\+xml)$/.test(datei.type)) return null;
+  const roh = await alsDataUrl(datei);
+  if (datei.type === 'image/svg+xml') return { url: roh, breite: 0, hoehe: 0 };
+  const bild = new Image();
+  bild.src = roh;
+  await bild.decode();
+  const breite = bild.naturalWidth;
+  const hoehe = bild.naturalHeight;
+  const faktor = Math.min(1, 2000 / Math.max(breite, hoehe));
+  if (faktor === 1 && datei.size < 1.5e6) return { url: roh, breite, hoehe };
+  const leinwand = document.createElement('canvas');
+  leinwand.width = Math.round(breite * faktor);
+  leinwand.height = Math.round(hoehe * faktor);
+  leinwand.getContext('2d')?.drawImage(bild, 0, 0, leinwand.width, leinwand.height);
+  /* JPEG bleibt JPEG; PNG und WebP werden WebP, das hält die Transparenz */
+  const url = datei.type === 'image/jpeg' ? leinwand.toDataURL('image/jpeg', 0.88) : leinwand.toDataURL('image/webp', 0.9);
+  return { url, breite, hoehe };
+}
 
 export async function hochladen(datei: File, ordner: string): Promise<string> {
   const form = new FormData();
   form.append('datei', datei);
   form.append('ordner', ordner);
-  const antwort = await anfrage('/api/hochladen', { method: 'POST', body: form });
+  const [antwort, vorschau] = await Promise.all([
+    anfrage('/api/hochladen', { method: 'POST', body: form }),
+    bildVorschau(datei).catch(() => null),
+  ]);
   if (!angemeldet(antwort)) throw new Error(abweisungErklaeren(antwort));
   const ergebnis = await alsJson<{ ok: boolean; pfad?: string; fehler?: string }>(antwort);
   if (!ergebnis.ok || !ergebnis.pfad) throw new Error(ergebnis.fehler || 'Hochladen fehlgeschlagen.');
-  lokaleVorschau.set(ergebnis.pfad, URL.createObjectURL(datei));
+  if (vorschau) {
+    lokaleVorschau.set(ergebnis.pfad, vorschau.url);
+    if (vorschau.breite) lokaleMasse.set(ergebnis.pfad, { breite: vorschau.breite, hoehe: vorschau.hoehe });
+  }
   return ergebnis.pfad;
 }
 

@@ -207,7 +207,7 @@ function eingebaut(art: string, inhalte: () => Inhalte): Ansicht {
         felder: [{
           typ: 'eintraege', name: 'eintraege', label: 'Bilder im Band', einzahl: 'Bild', geschlecht: 's', standard: true, titelfeld: 'alt',
           hilfe: 'Laufen endlos von rechts nach links durch.',
-          felder: [{ typ: 'bild', name: 'bild', label: 'Bild', ordner: 'galerie', altName: 'alt' }],
+          felder: [{ typ: 'bild', name: 'bild', label: 'Bild', ordner: 'galerie', altName: 'alt', zuschnitt: { name: 'bild_ausschnitt', art: 'galerie' } }],
           neu: () => ({ bild: '', alt: '' }),
         }],
       }], '/#galerie');
@@ -266,7 +266,7 @@ function eingebaut(art: string, inhalte: () => Inhalte): Ansicht {
               { typ: 'segment', name: 'gruppe', label: 'Gruppe', optionen: [{ wert: 'aerzte', label: 'Ärztinnen und Ärzte' }, { wert: 'team', label: 'Praxisteam' }] },
               { typ: 'text', name: 'funktion', label: 'Funktion' },
               { typ: 'liste', name: 'taetigkeiten', label: 'Tätigkeiten', hilfe: 'Je Zeile eine. Klappen auf der Seite beim Klick auf den Namen auf.' },
-              { typ: 'bild', name: 'foto', label: 'Foto', ordner: 'team', altName: 'foto_alt', hilfe: 'Hochformat vor weißem Hintergrund, wie die vorhandenen.' },
+              { typ: 'bild', name: 'foto', label: 'Foto', ordner: 'team', altName: 'foto_alt', hilfe: 'Hochformat vor weißem Hintergrund, wie die vorhandenen.', zuschnitt: { name: 'foto_ausschnitt', art: 'team' } },
             ],
             neu: () => ({ name: '', gruppe: 'team', funktion: '', taetigkeiten: [], foto: '', foto_alt: '' }),
           }],
@@ -336,7 +336,7 @@ function eigenerBereich(id: string, typ: string, inhalte: () => Inhalte): Ansich
     typ === 'seite' ? [
       { typ: 'schalter', name: 'aktiv', label: 'Seite ist online', hilfe: 'Aus = die Seite ist nicht erreichbar, auch nicht über Verweise.' },
       ...kopf,
-      { typ: 'bild', name: 'titelbild', label: 'Titelbild', ordner: 'bereiche', altName: 'titelbild_alt', hilfe: 'Steht oben auf der Seite und auf der Ankündigungskarte.' },
+      { typ: 'bild', name: 'titelbild', label: 'Titelbild', ordner: 'bereiche', altName: 'titelbild_alt', hilfe: 'Steht oben auf der Seite und auf der Ankündigungskarte.', zuschnitt: { name: 'titelbild_ausschnitt', art: 'titelbild' } },
       { typ: 'abschnitte', name: 'abschnitte', label: 'Abschnitte der Seite', hilfe: 'Untereinander, von oben nach unten.' },
       anhaenge,
     ]
@@ -352,7 +352,7 @@ function eigenerBereich(id: string, typ: string, inhalte: () => Inhalte): Ansich
             { typ: 'text', name: 'titel', label: 'Überschrift' },
             { typ: 'datum', name: 'datum', label: 'Datum' },
             { typ: 'mehrzeilig', name: 'kurz', label: 'Anrisstext auf der Karte' },
-            { typ: 'bild', name: 'bild', label: 'Titelbild', ordner: 'bereiche', altName: 'bild_alt' },
+            { typ: 'bild', name: 'bild', label: 'Titelbild', ordner: 'bereiche', altName: 'bild_alt', zuschnitt: { name: 'bild_ausschnitt', art: 'titelbild' } },
             { typ: 'abschnitte', name: 'abschnitte', label: 'Inhalt des Beitrags' },
             anhaenge,
           ],

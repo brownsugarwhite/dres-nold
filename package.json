@@ -5,6 +5,7 @@
   "description": "Website der Zahnarzt- und Kieferorthopädie-Praxis Dres. Nold, Bietigheim",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/bilder-varianten.mjs",
     "dev": "astro dev",
     "prebuild": "node scripts/bilder-varianten.mjs",
     "build": "astro build",

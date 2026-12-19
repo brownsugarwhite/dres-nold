@@ -22,6 +22,7 @@
 import Knopfzeile from '../Knopfzeile.astro';
 import { trennenTitel } from '../../lib/silben';
 import { redaktionsHtml } from '../../lib/verweise';
+import { zugeschnitten } from '../../lib/bilder';
 import type { Abschnitt } from '../../content/schema';
 
 interface Props {
@@ -50,6 +51,17 @@ const tag = (n: number) => `h${n}` as 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 /** Ohne Bild steht der Text allein — dann braucht es keine zwei Spalten. */
 const seite = (a: { bild?: string; bild_seite?: string }) =>
   a.bild ? (a.bild_seite === 'rechts' ? 'rechts' : 'links') : 'ohne';
+
+/** Das Bild neben dem Text: Hat die Redaktion einen Ausschnitt gewählt,
+    steht dessen Zuschnitt in seinem Format da (`--bildformat`, Dezember
+    2026); sonst das Original, mittig auf 4 : 3 beschnitten. */
+const bilder = abschnitte.map((a) => {
+  if (a.art !== 'text' || !a.bild) return null;
+  const z = zugeschnitten(a.bild, a.bild_ausschnitt, 'text');
+  return z
+    ? { src: z.src, breite: z.breite, hoehe: z.hoehe, stil: `--bildformat: ${z.breite} / ${z.hoehe}` }
+    : { src: a.bild, breite: 900, hoehe: 675, stil: undefined };
+});
 ---
 
 {abschnitte.map((a, i) => {
@@ -70,7 +82,7 @@ const seite = (a: { bild?: string; bild_seite?: string }) =>
               {/* Der Läufer wächst über den Scrollweg (scripts/bildlauf.ts),
                   der Rahmen darum schneidet ab — wie die Beitragsbilder */}
               <span class="block__lauf" data-bildlauf>
-                <img src={a.bild} alt={a.bild_alt} width="900" height="675" loading="lazy" />
+                <img src={bilder[i]!.src} alt={a.bild_alt} width={bilder[i]!.breite} height={bilder[i]!.hoehe} style={bilder[i]!.stil} loading="lazy" />
               </span>
             </div>
           )}
@@ -183,10 +195,11 @@ const seite = (a: { bild?: string; bild_seite?: string }) =>
     transform: scale(var(--bild-groesse, 1));
   }
 
+  /* 4 : 3, solange die Redaktion kein eigenes Format gewählt hat */
   .block__bild img {
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: var(--bildformat, 4 / 3);
     object-fit: cover;
   }
 

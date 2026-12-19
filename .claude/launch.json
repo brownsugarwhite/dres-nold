@@ -24,6 +24,15 @@
       "port": 4330
     },
     {
+      "name": "dres-nold-redaktion",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/redaktion-lokal.mjs",
+        "--kopie"
+      ],
+      "port": 4400
+    },
+    {
       "name": "dres-nold-functions",
       "runtimeExecutable": "npx",
       "runtimeArgs": [

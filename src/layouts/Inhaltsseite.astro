@@ -22,6 +22,7 @@ import Abschnitte from '../components/bausteine/Abschnitte.astro';
 import seite from '../content/seite.json';
 import { morphName } from '../lib/aufbau';
 import { trennenTitel } from '../lib/silben';
+import { zugeschnitten, type Ausschnitt } from '../lib/bilder';
 import type { Abschnitt } from '../content/schema';
 
 interface Props {
@@ -33,6 +34,8 @@ interface Props {
   kicker?: string;
   bild?: string;
   bild_alt?: string;
+  /** Der Ausschnitt, den die Redaktion gewählt hat (lib/zuschnitt.ts) */
+  bild_ausschnitt?: Ausschnitt;
   abschnitte: Abschnitt[];
   dateien?: { datei: string; titel: string; beschreibung: string }[];
   /** „Alle Neuigkeiten" oder „Zur Startseite" */
@@ -40,8 +43,14 @@ interface Props {
   breit?: boolean;
 }
 
-const { adresse, titel, beschreibung = '', datum = '', kicker = '', bild = '', bild_alt = '', abschnitte, dateien = [], zurueck, breit = false } = Astro.props;
+const { adresse, titel, beschreibung = '', datum = '', kicker = '', bild = '', bild_alt = '', bild_ausschnitt, abschnitte, dateien = [], zurueck, breit = false } = Astro.props;
 const name = morphName(adresse);
+
+/* Mit gewähltem Ausschnitt: dessen Zuschnitt im Format 2 : 1 — gleich
+   breit und mittig wie der 16 : 9-Zuschnitt der Karte, sonst passte der
+   Morph nicht (lib/zuschnitt.ts, `fuerFormat`). Ohne: das Original,
+   mittig beschnitten. */
+const titelbild = zugeschnitten(bild, bild_ausschnitt, breit ? 'titelBreit' : 'titel')?.src ?? bild;
 
 const alsDatum = (iso: string) =>
   iso ? new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
@@ -87,7 +96,7 @@ const anhaenge = dateien.filter((d) => d.datei);
           wird es wie jeder andere Inhalt gezeichnet. */}
       {bild && (
         <span class="beitrag__ausschnitt" transition:name={`beitrag-bild-${name}`}>
-          <img class="beitrag__bild" src={bild} alt={bild_alt} width="900" height="500" decoding="sync" fetchpriority="high" />
+          <img class="beitrag__bild" src={titelbild} alt={bild_alt} width="900" height="500" decoding="sync" fetchpriority="high" />
         </span>
       )}
 

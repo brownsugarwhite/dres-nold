@@ -30,7 +30,7 @@ const einleitung = bereich.typ === 'blog' ? bereich.einleitung : '';
 
     <div class="blog__liste">
       {beitraege.map((b) => (
-        <BeitragKarte href={beitragAdresse(bereich, b)} bild={b.bild} bild_alt={b.bild_alt} datum={b.datum} titel={b.titel} kurz={b.kurz} />
+        <BeitragKarte href={beitragAdresse(bereich, b)} bild={b.bild} bild_alt={b.bild_alt} ausschnitt={b.bild_ausschnitt} datum={b.datum} titel={b.titel} kurz={b.kurz} />
       ))}
     </div>
   </div>

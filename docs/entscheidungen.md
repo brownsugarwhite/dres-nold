@@ -3035,3 +3035,65 @@ Symbolen ist entfallen.
       kleiner.
     - **Gemessen:** erstes und letztes Bild des Übergangs gegen das
       Standbild, 1–2 px Versatz.
+
+## Bilder selbst zuschneiden (19. Dezember 2026)
+
+Florians Wunsch vor der Übergabe: Die Praxis soll **Format und
+Ausschnitt** ihrer Bilder in der Redaktion selbst einstellen können.
+Anlass: Die ersten eigenen Bilder der Praxis (ein quadratisches Titelbild,
+5,6 MB große Handyfotos im 4 : 3-Format) standen auf der Seite einfach
+mittig beschnitten — was zu sehen war, entschied der Zufall.
+
+- **Das Original bleibt unverändert.** Gespeichert wird nur der
+  Ausschnitt, als Anteile des Fotos neben dem Bild:
+  `bild_ausschnitt`, `titelbild_ausschnitt`, `foto_ausschnitt`
+  (`{ links, oben, breite, hoehe, format }`, Schema in `schema.ts`).
+  Damit lässt er sich jederzeit neu wählen; ein neues Foto beginnt ohne.
+- **Ohne Ausschnitt bleibt alles wie bisher** — das Original, mittig
+  beschnitten (`object-fit: cover`). Bestehende Inhalte ändern sich nicht.
+- **Das Format gehört zum Platz**, nicht zum Foto — sonst bräche das
+  gleichmäßige Raster der Karten, des Teams und des Bands:
+
+  | Platz | Format im Dialog | Gestrichelt |
+  |---|---|---|
+  | Titelbild (Beitrag, Seite) | 16 : 9 (Karte) | 2 : 1 — der Streifen oben auf der Seite |
+  | Bild neben einem Text | **wählbar:** quer 4 : 3 (wie bisher), quer 3 : 2, Quadrat, hoch 3 : 4, wie das Foto | — |
+  | Praxisbilder im Band | 3 : 2 | 4 : 5 — was Handys zeigen |
+  | Porträt im Team | hoch 3 : 4 | — |
+
+  Das Vorschaubild beim Teilen (`seite.json`) hat keinen Zuschnitt: Es
+  wird auf der Seite derzeit nirgends ausgegeben.
+- **Karte und Titelbild bleiben ein Paar:** Das 2 : 1-Titelbild ist der
+  mittlere Streifen des 16 : 9-Ausschnitts der Karte — gleich breit,
+  gleiche Mitte (`fuerFormat` in `src/lib/zuschnitt.ts`). Genau davon lebt
+  der Morph zwischen beiden (Nachtrag vom 17. Oktober, „Titelbild im
+  Morph"). Ein Einzeltest sichert das ab.
+- **Zugeschnitten wird beim Bauen**, nicht im Browser:
+  `scripts/bilder-varianten.mjs` (läuft als `prebuild` und jetzt auch als
+  `predev`) schneidet jedes Bild mit Ausschnitt für jeden seiner Plätze
+  zu und verkleinert es — aus dem 5,6-MB-Handyfoto wird ein Titelbild von
+  rund 240 KB. Die Dateien liegen unter `public/bilder/zuschnitt/`, stehen
+  in `.gitignore`, und ihr Name trägt eine Prüfsumme über Bild, Ausschnitt
+  und Platz: Ein neuer Ausschnitt ist eine neue Datei, kein Browser zeigt
+  den alten aus dem Zwischenspeicher. Nicht mehr gebrauchte räumt das
+  Skript weg. Fehlt eine Datei trotzdem, zeigt die Seite das Original wie
+  ohne Ausschnitt (`zugeschnitten()` in `src/lib/bilder.ts`).
+- **EXIF-Drehung:** Das Skript dreht jedes Foto erst so, wie die Kamera es
+  meint (`sharp().rotate()`), denn die Anteile beziehen sich auf das Bild,
+  wie der Browser es zeigt.
+- **Dateiformat:** JPEG bleibt JPEG; PNG und WebP werden WebP (hält
+  Transparenz, bei Fotos ein Bruchteil eines PNG).
+- **Der Dialog** (`src/admin/zuschnitt.ts`): das ganze Foto, darüber der
+  Rahmen mit Drittel-Linien; außen abgedunkelt. Ziehen verschiebt, die
+  Ecken und der Regler „Größe" ändern die Größe bei festem Format, ein
+  Klick neben den Rahmen holt ihn her. Tastatur: Pfeiltasten (mit
+  Umschalt in großen Schritten), Plus und Minus; Vorleseprogramme hören
+  die Lage. Ist der Ausschnitt im Original schmaler als die Hälfte der
+  Breite, die die Seite zeigt, warnt er rot (unscharf).
+- **Vorschau frisch hochgeladener Bilder als `data:`**, nicht mehr als
+  `blob:` — die Sicherheitsregeln (`img-src 'self' data:` in
+  `public/_headers`) ließen eine `blob:`-Vorschau leer. Verkleinert auf
+  höchstens 2 000 Bildpunkte (`werkzeug.ts`, `bildVorschau`).
+- **Hochformat neben Text** steht so breit wie seine Spalte und ist dann
+  entsprechend hoch (bei 1440 px rund 890 px). Wer das kleiner will,
+  wählt „So hoch wie der Text" oder ein Querformat.

@@ -104,8 +104,8 @@ das ein Fall für die Betreuung (Blockart „Menüpunkt").
 „Bild wählen …" bzw. „Datei wählen …": neu hochladen oder etwas schon
 Hochgeladenes nehmen.
 
-- **Bilder:** JPG, PNG, WebP bis 8 MB. Sie werden beim Bauen der Seite
-  automatisch verkleinert.
+- **Bilder:** JPG, PNG, WebP bis 8 MB. Ist ein Ausschnitt gewählt (siehe
+  unten), bringt die Seite das Bild beim Bauen auf die passende Größe.
 - **Dateien zum Herunterladen:** meist PDF; auch Word, Excel, PowerPoint,
   OpenOffice, Text, CSV und Bilder — bis 15 MB. Gibt es den Namen schon,
   bekommt die neue Datei eine Nummer; überschrieben wird nichts.
@@ -116,6 +116,41 @@ Hochgeladenes nehmen.
 Menschen vorgelesen, die das Bild nicht sehen, und hilft auch Google.
 
 Hochgeladenes ist erst nach dem Veröffentlichen online.
+
+### Den Ausschnitt wählen
+
+Jedes Foto steht auf der Seite in einem festen Format: Karten breit
+(16 : 9), das Titelbild oben auf einer Seite noch flacher (2 : 1),
+Porträts im Team hochkant (3 : 4), die Praxisbilder im Band quer (3 : 2).
+Passt das Foto nicht genau, schneidet die Seite etwas ab — von sich aus
+gleichmäßig an beiden Rändern. Was zu sehen sein soll, bestimmen Sie mit
+**„Ausschnitt wählen …"** unter dem Bild:
+
+1. Den Rahmen mit der Maus oder dem Finger an die gewünschte Stelle
+   ziehen. Ein Klick neben den Rahmen holt ihn dorthin.
+2. Größer oder kleiner: an einer Ecke ziehen oder den Regler „Größe"
+   verschieben. Das Format bleibt dabei gleich.
+3. „Übernehmen" — die kleine Vorschau zeigt jetzt genau diesen
+   Ausschnitt. Online ist er nach dem Veröffentlichen.
+
+Beim **Bild neben einem Text** wählen Sie oben im Fenster außerdem das
+Format: quer, quadratisch, hochkant oder so, wie das Foto ist.
+
+Die **gestrichelte Linie** zeigt, was ein zweiter Platz davon zeigt: beim
+Titelbild den Streifen, der oben auf der Seite selbst steht (die Karte
+auf der Startseite zeigt den ganzen Rahmen), bei den Praxisbildern den
+Teil, den Handys zeigen.
+
+Gut zu wissen:
+
+- Das Foto selbst bleibt unverändert. Der Ausschnitt lässt sich jederzeit
+  ändern; „Zurücksetzen" stellt ihn wieder mittig auf die ganze Größe.
+- Ein anderes Foto beginnt wieder ohne Ausschnitt.
+- Ein roter Hinweis heißt: Der Ausschnitt ist so klein, dass er auf großen
+  Bildschirmen unscharf wirken würde. Dann etwas größer wählen.
+- Mit der Tastatur: Beim Öffnen steht der Fokus auf dem Rahmen. Die
+  Pfeiltasten verschieben ihn (mit Umschalt in großen Schritten), Plus
+  und Minus ändern die Größe.
 
 ## Text mit Gestaltung
 
@@ -146,4 +181,5 @@ letzten. Im Seitenplan steht, ob er gerade an, geplant oder abgelaufen ist.
 | „Inzwischen hat jemand anderes dasselbe geändert" | Jemand hat gleichzeitig gearbeitet. Die eigenen Texte kopieren, Seite neu laden, Änderung noch einmal machen. |
 | „Das Menü hat Platz für 7 Punkte" | Einen Menüpunkt ausschalten oder ihn als Unterpunkt eines anderen anlegen. |
 | „Dieses Ziel gibt es nicht (mehr)" | Ein Verweis zeigt auf etwas Gelöschtes. Neues Ziel wählen. |
+| „Das Bild lässt sich hier nicht laden" (beim Ausschnitt) | Das Bild ist hochgeladen, aber noch nicht online — die Redaktion wurde seither neu geladen. Erst veröffentlichen, etwa eine Minute warten, dann den Ausschnitt wählen. |
 | Etwas anderes | Bitte die Meldung abfotografieren und an die Betreuung schicken. |

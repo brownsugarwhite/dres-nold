@@ -42,6 +42,7 @@
 import Haken from './Haken.astro';
 import team from '../content/team.json';
 import startseite from '../content/startseite.json';
+import { zugeschnitten, type Ausschnitt } from '../lib/bilder';
 
 const texte = startseite.team;
 
@@ -51,8 +52,10 @@ const personen = team.eintraege
 const aerzte = personen.filter((e) => e.gruppe === 'aerzte');
 const mitarbeitende = personen.filter((e) => e.gruppe === 'team');
 
-/** Ohne Foto: neutraler Platzhalter, damit die Karte nicht leer bleibt */
-const foto = (p: { foto?: string }) => p.foto || '/bilder/team/platzhalter.svg';
+/** Ohne Foto: neutraler Platzhalter, damit die Karte nicht leer bleibt.
+    Mit gewähltem Ausschnitt dessen Zuschnitt (3 : 4, Dezember 2026). */
+const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
+  zugeschnitten(p.foto, p.foto_ausschnitt, 'team')?.src ?? (p.foto || '/bilder/team/platzhalter.svg');
 ---
 
 <section class="team" id="team">

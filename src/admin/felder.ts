@@ -17,6 +17,8 @@ import { zielWaehlen, symbolWaehlen, dateiWaehlen, kartenWaehlen, bestaetigen } 
 import { zielBeschreiben, type ZielDaten } from './ziele';
 import { sortierbar, schieben } from './sortieren';
 import { SKIZZEN } from './skizzen';
+import { ausschnittWaehlen, ausschnittZeigen } from './zuschnitt';
+import { ZUSCHNITTE, type Ausschnitt } from '../lib/zuschnitt';
 
 export type Wert = unknown;
 export type Eintrag = Record<string, Wert>;
@@ -41,7 +43,12 @@ export type Feld =
   | (Basis & { typ: 'auswahl'; optionen: { wert: string; label: string }[] | ((umgebung: Eintrag) => { wert: string; label: string }[]) })
   | (Basis & { typ: 'segment'; optionen: { wert: string; label: string; skizze?: string }[] })
   | (Basis & { typ: 'richtext'; ohneBild?: boolean; ohneTabelle?: boolean; ordner?: string; klein?: boolean })
-  | (Basis & { typ: 'bild'; ordner: string; altName?: string })
+  | (Basis & {
+      typ: 'bild'; ordner: string; altName?: string;
+      /** Ausschnitt wählbar: unter welchem Namen er steht und welche
+          Formate der Platz hat (src/lib/zuschnitt.ts, ZUSCHNITTE) */
+      zuschnitt?: { name: string; art: keyof typeof ZUSCHNITTE };
+    })
   | (Basis & { typ: 'datei' })
   | (Basis & { typ: 'ziel'; ohneDatei?: boolean })
   | (Basis & { typ: 'symbol' })
@@ -176,11 +183,21 @@ function kennungFeld(feld: Extract<Feld, { typ: 'kennung' }>, wert: Wert, neu: b
 /* Bilder, Dateien, Ziele, Symbole                                     */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Ein Bild: wählen oder hochladen, Bildbeschreibung — und, wo das Feld
+ * es vorsieht, den Ausschnitt (zuschnitt.ts). Die Vorschau zeigt das
+ * Bild im Format seines Platzes, so wie die Seite es zeigen wird. Ein
+ * neues Bild beginnt ohne Ausschnitt: Der alte gehörte zum alten Foto.
+ */
 function bildFeld(feld: Extract<Feld, { typ: 'bild' }>, wert: Wert, umgebung: Eintrag): Baustein {
   let pfad = wert == null ? '' : String(wert);
+  const art = feld.zuschnitt ? ZUSCHNITTE[feld.zuschnitt.art] : null;
+  let ausschnitt = feld.zuschnitt ? (umgebung[feld.zuschnitt.name] as Ausschnitt | undefined) : undefined;
   const vorschau = el('img', { class: 'bild__vorschau', alt: '' });
   const leer = el('span', { class: 'bild__leer', text: 'Kein Bild' });
+  const bildRahmen = el('div', { class: 'bild__rahmen' }, [vorschau, leer]);
   const waehlen = el('button', { class: 'knopf', type: 'button' });
+  const zuschneiden = el('button', { class: 'knopf', type: 'button', hidden: true });
   const entfernen = el('button', { class: 'knopf knopf--leise', type: 'button', text: 'Bild entfernen' });
   const altId = neueId();
   const alt = el('input', { class: 'feld__eingabe', id: altId, type: 'text', value: String(umgebung[feld.altName ?? ''] ?? ''), placeholder: 'z. B. „Behandlungszimmer mit großem Fenster"' });
@@ -197,22 +214,41 @@ function bildFeld(feld: Extract<Feld, { typ: 'bild' }>, wert: Wert, umgebung: Ei
     waehlen.textContent = pfad ? 'Anderes Bild …' : 'Bild wählen …';
     entfernen.hidden = !pfad;
     if (altFeld) altFeld.hidden = !pfad;
+    if (art) {
+      /* Das Format des Platzes — „Wie das Foto" (0) hat ohne Ausschnitt keines */
+      const format = ausschnitt?.format ?? art.formate[0].format;
+      if (pfad && format) bildRahmen.style.setProperty('--format', String(format));
+      else bildRahmen.style.removeProperty('--format');
+      bildRahmen.toggleAttribute('data-zuschnitt', !!pfad);
+      ausschnittZeigen(vorschau, ausschnitt);
+      zuschneiden.hidden = !pfad;
+      zuschneiden.textContent = ausschnitt ? 'Ausschnitt ändern …' : 'Ausschnitt wählen …';
+    }
   };
   waehlen.addEventListener('click', async () => {
     const neu = await dateiWaehlen(feld.ordner);
-    if (neu) { pfad = neu; zeigen(); melden(waehlen); }
+    if (neu) { pfad = neu; ausschnitt = undefined; zeigen(); melden(waehlen); }
   });
-  entfernen.addEventListener('click', () => { pfad = ''; zeigen(); melden(entfernen); });
+  zuschneiden.addEventListener('click', async () => {
+    if (!art) return;
+    const neu = await ausschnittWaehlen(pfad, ausschnitt, art);
+    if (neu) { ausschnitt = neu; zeigen(); melden(zuschneiden); }
+  });
+  entfernen.addEventListener('click', () => { pfad = ''; ausschnitt = undefined; zeigen(); melden(entfernen); });
   zeigen();
   return {
     el: el('div', { class: 'feld' }, [
       el('span', { class: 'feld__label', text: feld.label }),
-      el('div', { class: 'bild' }, [el('div', { class: 'bild__rahmen' }, [vorschau, leer]), el('div', { class: 'bild__knoepfe' }, [waehlen, entfernen])]),
+      el('div', { class: 'bild' }, [bildRahmen, el('div', { class: 'bild__knoepfe' }, [waehlen, art ? zuschneiden : null, entfernen])]),
       feld.hilfe ? el('p', { class: 'feld__hilfe', text: feld.hilfe }) : null,
       altFeld,
     ]),
     lesen: () => pfad,
-    mehr: () => (feld.altName ? { [feld.altName]: pfad ? alt.value.trim() : '' } : {}),
+    mehr: () => ({
+      ...(feld.altName ? { [feld.altName]: pfad ? alt.value.trim() : '' } : {}),
+      /* `undefined` fällt beim Speichern weg — ohne Ausschnitt steht das Feld nicht in der Datei */
+      ...(feld.zuschnitt ? { [feld.zuschnitt.name]: pfad ? ausschnitt : undefined } : {}),
+    }),
   };
 }
 
@@ -567,7 +603,7 @@ export function abschnittFelder(art: string, ordner: string): Feld[] {
   return [
     { typ: 'text', name: 'titel', label: 'Überschrift (freiwillig)' },
     { typ: 'richtext', name: 'text', label: 'Text', ohneBild: true, ordner },
-    { typ: 'bild', name: 'bild', label: 'Bild neben dem Text (freiwillig)', ordner, altName: 'bild_alt' },
+    { typ: 'bild', name: 'bild', label: 'Bild neben dem Text (freiwillig)', ordner, altName: 'bild_alt', zuschnitt: { name: 'bild_ausschnitt', art: 'text' } },
     {
       typ: 'segment', name: 'bild_seite', label: 'Wo steht das Bild?',
       optionen: [{ wert: 'links', label: 'Links', skizze: SKIZZEN.text }, { wert: 'rechts', label: 'Rechts', skizze: SKIZZEN.text.replace('<svg class="skizze"', '<svg class="skizze skizze--gespiegelt"') }],

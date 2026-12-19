@@ -22,11 +22,14 @@
 import { existsSync } from 'node:fs';
 import { trennen } from '../lib/silben';
 import { morphName } from '../lib/aufbau';
+import { zugeschnitten, type Ausschnitt } from '../lib/bilder';
 
 interface Props {
   href: string;
   bild?: string;
   bild_alt?: string;
+  /** Der Ausschnitt, den die Redaktion gewählt hat (lib/zuschnitt.ts) */
+  ausschnitt?: Ausschnitt;
   /** Datum (JJJJ-MM-TT) — erscheint als kleine Zeile über dem Titel */
   datum?: string;
   /** Statt eines Datums: eine kleine Zeile über dem Titel */
@@ -39,14 +42,18 @@ interface Props {
   breit?: boolean;
 }
 
-const { href, bild = '', bild_alt = '', datum = '', kicker = '', titel, kurz = '', mehr = 'Beitrag lesen', ebene = 'h3', breit = false } = Astro.props;
+const { href, bild = '', bild_alt = '', ausschnitt, datum = '', kicker = '', titel, kurz = '', mehr = 'Beitrag lesen', ebene = 'h3', breit = false } = Astro.props;
 const Titel = ebene;
 const name = morphName(href);
 
 /* Die 600-px-Variante der Karte (scripts/bilder-varianten.mjs) — wenn
    sie da ist; sonst das Original (etwa im Entwicklungsmodus vor dem
-   ersten Build). Die breite Karte nimmt die 900er. */
+   ersten Build). Die breite Karte nimmt die 900er. Hat die Redaktion
+   einen Ausschnitt gewählt, steht stattdessen dessen Zuschnitt hier —
+   ebenso klein, im Format der Karte. */
 const bildKlein = (pfad: string) => {
+  const z = zugeschnitten(pfad, ausschnitt, breit ? 'karteBreit' : 'karte');
+  if (z) return z.src;
   const m = /^(.*)\.(jpe?g|png)$/i.exec(pfad);
   if (!m) return pfad;
   const variante = `${m[1]}-${breit ? 900 : 600}.${m[2]}`;

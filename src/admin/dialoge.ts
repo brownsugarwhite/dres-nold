@@ -8,6 +8,8 @@
  *   dateiWaehlen   ein Bild oder Dokument: hochladen oder ein vorhandenes nehmen
  *   kartenWaehlen  eine Auswahl aus bebilderten Karten (Art eines neuen
  *                  Bereichs oder Abschnitts)
+ *
+ * Der Zuschneide-Dialog für Bilder steht für sich in zuschnitt.ts.
  */
 import { el, hochladen, dateienLesen, groesseText, vorschauVon } from './werkzeug';
 import { zieleSammeln, type ZielDaten } from './ziele';
@@ -16,14 +18,15 @@ import { zieleSammeln, type ZielDaten } from './ziele';
 /* Grundgerüst                                                         */
 /* ------------------------------------------------------------------ */
 
-interface Rahmen {
+export interface Rahmen {
   dialog: HTMLDialogElement;
   koerper: HTMLElement;
   fuss: HTMLElement;
   schliessen: () => void;
 }
 
-function rahmen(titel: string, beimSchliessen: () => void, breit = false): Rahmen {
+/** Ein Dialog mit Kopf, Körper und Fuß — auch der Zuschneide-Dialog (zuschnitt.ts) baut darauf */
+export function rahmen(titel: string, beimSchliessen: () => void, breit = false): Rahmen {
   const koerper = el('div', { class: 'dialog__koerper' });
   const fuss = el('div', { class: 'dialog__fuss' });
   const zu = el('button', { class: 'dialog__zu', type: 'button', 'aria-label': 'Schließen' }, ['×']);
