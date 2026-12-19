@@ -1,0 +1,202 @@
+---
+/**
+ * Die Anleitung der Redaktion, zum Nachlesen im Browser (19. Dezember
+ * 2026) — oben in der Redaktion verlinkt („Anleitung", öffnet in einem
+ * neuen Tab, damit Ungespeichertes in der Redaktion stehen bleibt).
+ *
+ * Der Text steht in docs/anleitung/redaktion.md und nur dort: Diese Seite
+ * stellt ihn dar und baut das Inhaltsverzeichnis aus seinen Überschriften
+ * (Kapitel und Abschnitte). Wer die Anleitung ändert, ändert die
+ * Markdown-Datei — Bilder liegen daneben in docs/anleitung/bilder/.
+ *
+ * Unter /admin/: nur angemeldet zu sehen (Cloudflare Access und
+ * functions/_middleware.ts), nicht in der Sitemap, nicht bei Google.
+ */
+import Redaktion from '../../layouts/Redaktion.astro';
+import { Content, getHeadings } from '../../../docs/anleitung/redaktion.md';
+
+/** Kapitel (##) mit ihren Abschnitten (###) */
+const kapitel: { slug: string; text: string; unter: { slug: string; text: string }[] }[] = [];
+for (const h of getHeadings()) {
+  if (h.depth === 2) kapitel.push({ slug: h.slug, text: h.text, unter: [] });
+  else if (h.depth === 3) kapitel.at(-1)?.unter.push({ slug: h.slug, text: h.text });
+}
+---
+
+<Redaktion titel="Anleitung">
+  <div class="anleitung">
+    <nav class="anleitung__verzeichnis" aria-labelledby="anleitung-verzeichnis">
+      <h2 class="anleitung__verzeichnistitel" id="anleitung-verzeichnis">Inhalt</h2>
+      <ol class="anleitung__kapitel">
+        {kapitel.map((k) => (
+          <li>
+            <a href={`#${k.slug}`} data-astro-prefetch="false">{k.text}</a>
+            {k.unter.length > 0 && (
+              <ol>
+                {k.unter.map((u) => <li><a href={`#${u.slug}`} data-astro-prefetch="false">{u.text}</a></li>)}
+              </ol>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <article class="anleitung__text">
+      <Content />
+      <p class="anleitung__ende"><a href="#" data-astro-prefetch="false">Nach oben</a></p>
+    </article>
+  </div>
+</Redaktion>
+
+<style>
+  /* Auf breiten Schirmen das Verzeichnis links, klebend; schmal darüber */
+  .anleitung {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--abstand-l);
+    max-width: 72rem;
+    margin: var(--abstand-m) auto var(--abstand-2xl);
+  }
+
+  @media (min-width: 1000px) {
+    .anleitung { grid-template-columns: 17rem minmax(0, 46rem); justify-content: center; }
+    .anleitung__verzeichnis {
+      position: sticky;
+      top: 96px;
+      align-self: start;
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+    }
+  }
+
+  .anleitung__verzeichnis {
+    padding: var(--abstand-s) var(--abstand-m);
+    border: 1px solid var(--farbe-linie);
+    border-radius: var(--radius-m);
+    background: var(--farbe-flaeche);
+    font-size: var(--text-s);
+  }
+
+  .anleitung__verzeichnistitel {
+    margin: 0 0 var(--abstand-xs);
+    color: var(--farbe-text-gedeckt);
+    font-size: var(--text-kicker);
+    font-weight: var(--gewicht-halbfett);
+    letter-spacing: var(--sperrung-kicker-klein);
+    text-transform: uppercase;
+  }
+
+  .anleitung__kapitel,
+  .anleitung__kapitel ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .anleitung__kapitel > li { margin-top: var(--abstand-xs); }
+  .anleitung__kapitel > li > a { color: var(--farbe-primaer); font-weight: var(--gewicht-halbfett); }
+  .anleitung__kapitel ol { margin-top: var(--abstand-3xs); padding-left: var(--abstand-xs); border-left: 1px solid var(--farbe-linie); }
+  .anleitung__kapitel ol li { margin: 2px 0; }
+  .anleitung__kapitel a { display: block; padding: 2px 0; color: var(--farbe-text); text-decoration: none; line-height: 1.35; }
+  .anleitung__kapitel a:hover,
+  .anleitung__kapitel a:focus-visible { color: var(--farbe-primaer); text-decoration: underline; }
+
+  /* ---------- Der Text aus der Markdown-Datei ---------- */
+  .anleitung__text {
+    color: var(--farbe-text);
+    font-size: var(--text-m);
+    line-height: var(--zeilenhoehe-lese);
+  }
+
+  /* Sprungziele unter der klebenden Kopfleiste der Redaktion */
+  .anleitung__text :global(:is(h1, h2, h3)) { scroll-margin-top: 100px; }
+
+  .anleitung__text :global(h1) {
+    margin: 0 0 var(--abstand-m);
+    color: var(--farbe-primaer);
+    font-size: var(--text-titel);
+    font-weight: var(--gewicht-titel);
+    line-height: 1.12;
+  }
+
+  .anleitung__text :global(h2) {
+    margin: var(--abstand-xl) 0 var(--abstand-s);
+    padding-top: var(--abstand-m);
+    border-top: 1px solid var(--farbe-linie);
+    color: var(--farbe-primaer);
+    font-size: var(--text-xl);
+    font-weight: var(--gewicht-titel);
+    line-height: 1.2;
+  }
+
+  .anleitung__text :global(h3) {
+    margin: var(--abstand-l) 0 var(--abstand-xs);
+    color: var(--farbe-primaer);
+    font-size: var(--text-l);
+    font-weight: var(--gewicht-titel);
+    line-height: 1.25;
+  }
+
+  .anleitung__text :global(p) { max-width: none; margin: 0 0 var(--abstand-s); }
+  .anleitung__text :global(:is(ul, ol)) { margin: 0 0 var(--abstand-s); padding-left: 1.4em; }
+  .anleitung__text :global(li) { margin-bottom: var(--abstand-3xs); }
+  .anleitung__text :global(li > p) { margin: 0; }
+  .anleitung__text :global(ol > li::marker) { color: var(--farbe-primaer); font-weight: var(--gewicht-halbfett); }
+  .anleitung__text :global(strong) { font-weight: var(--gewicht-halbfett); }
+  .anleitung__text :global(a) { color: var(--farbe-primaer); }
+
+  /* Hinweise („Das Wichtigste in Kürze", „Tipp", „Gut zu wissen") */
+  .anleitung__text :global(blockquote) {
+    margin: var(--abstand-m) 0;
+    padding: var(--abstand-s) var(--abstand-m);
+    border-left: 3px solid var(--farbe-primaer);
+    border-radius: 0 var(--radius-m) var(--radius-m) 0;
+    background: var(--farbe-flaeche-hell);
+  }
+
+  .anleitung__text :global(blockquote > :last-child) { margin-bottom: 0; }
+
+  .anleitung__text :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: var(--abstand-m) 0;
+    border: 1px solid var(--farbe-linie);
+    border-radius: var(--radius-m);
+    box-shadow: 0 12px 32px -18px rgb(60 10 40 / 35%);
+  }
+
+  .anleitung__text :global(table) {
+    width: 100%;
+    margin: var(--abstand-m) 0;
+    border-collapse: collapse;
+    font-size: var(--text-s);
+  }
+
+  .anleitung__text :global(:is(th, td)) {
+    padding: var(--abstand-2xs) var(--abstand-xs);
+    border-bottom: 1px solid var(--farbe-linie);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .anleitung__text :global(th) {
+    color: var(--farbe-text-gedeckt);
+    font-size: var(--text-xs);
+    font-weight: var(--gewicht-halbfett);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .anleitung__ende { margin-top: var(--abstand-xl); font-size: var(--text-s); }
+
+  /* Ausgedruckt: nur der Text */
+  @media print {
+    :global(.redaktion__kopf) { display: none; }
+    .anleitung { display: block; margin: 0; }
+    .anleitung__verzeichnis,
+    .anleitung__ende { display: none; }
+    .anleitung__text :global(img) { box-shadow: none; break-inside: avoid; }
+    .anleitung__text :global(:is(h2, h3)) { break-after: avoid; }
+  }
+</style>

@@ -1,203 +1,405 @@
-# Anleitung: Inhalte pflegen
+# Anleitung für die Redaktion
 
-## Anmelden
+Mit der Redaktion pflegen Sie die Inhalte der Praxis-Website selbst — von
+der Urlaubsnachricht bis zur neuen Seite. Diese Anleitung ist zum
+Nachschlagen gedacht: Zuerst die ersten Schritte, dann die häufigsten
+Aufgaben Schritt für Schritt, danach die Werkzeuge im Einzelnen und am
+Ende, was bei Meldungen zu tun ist.
 
-1. **dres-nold.de/login** aufrufen.
-2. E-Mail-Adresse eingeben (eine der freigeschalteten Praxis-Adressen).
-3. Den Zahlencode aus der E-Mail eintippen. Fertig — kein Passwort.
+> **Das Wichtigste in Kürze**
+>
+> - Änderungen sind erst online, wenn Sie unten auf **„Veröffentlichen"**
+>   drücken — etwa eine Minute später.
+> - Bis dahin können Sie in Ruhe ausprobieren. **„Verwerfen"** nimmt alles
+>   zurück.
+> - Lieber **ausblenden** als löschen — so bleibt alles erhalten.
+> - Jedes Bild braucht eine kurze **Bildbeschreibung**.
 
-Die Anmeldung gilt 24 Stunden. „Abmelden" steht oben rechts.
+## Erste Schritte
 
-## So ist die Redaktion aufgebaut
+### Anmelden
 
-| Wo | Was |
+1. Im Browser **dres-nold.de/login** öffnen.
+   Solange die neue Website zur Probe läuft: **dres-nold.pages.dev/login**.
+2. Die eigene E-Mail-Adresse eingeben. Es funktionieren nur die
+   freigeschalteten Praxis-Adressen.
+3. Den Zahlencode aus der E-Mail eintippen. Ein Passwort gibt es nicht.
+
+Die Anmeldung gilt 24 Stunden. Oben rechts stehen **„Anleitung"** (diese
+Seite), **„Seite ansehen"** und **„Abmelden"**.
+
+### So ist die Redaktion aufgebaut
+
+![Die Redaktion: links der Seitenplan mit dem Menü darüber, rechts das Formular des geöffneten Blocks, unten die Leiste mit „Veröffentlichen"](./bilder/ueberblick.webp)
+
+| Bereich | Was er zeigt |
 |---|---|
-| **Links: der Seitenplan** | Die Startseite von oben nach unten, jeder Block als kleine Skizze. Ein Klick öffnet ihn. |
-| **Darüber: das Menü** | So sieht das Menü gerade aus. Es folgt der Reihenfolge im Plan. |
-| **Rechts: das Formular** | Alles, was sich im geöffneten Block ändern lässt. |
-| **Unten: Veröffentlichen** | Erst damit geht etwas online — alle Änderungen auf einmal, etwa eine Minute später. |
+| **Links: der Seitenplan** | Die Startseite von oben nach unten, jeder Block als kleine Skizze. Ein Klick öffnet ihn. Darüber steht, wie das Menü gerade aussieht; ganz oben der **Hinweis**, ganz unten der **Fußbereich**. |
+| **Rechts: das Formular** | Alles, was sich im geöffneten Block ändern lässt, in Teilen untereinander. **„Online ansehen"** oben rechts öffnet genau diese Stelle der Website. |
+| **Unten: die Leiste** | **„Veröffentlichen"** und **„Verwerfen"**, dazu der Stand: „Alles veröffentlicht" oder „Ungespeicherte Änderungen". |
 
-Solange nicht veröffentlicht ist, steht unten „Ungespeicherte Änderungen".
-Man kann in Ruhe zwischen den Blöcken wechseln; nichts geht verloren.
-„Verwerfen" setzt alles auf den letzten veröffentlichten Stand zurück.
+### Änderungen veröffentlichen
 
-Nach dem Veröffentlichen meldet die Redaktion „Online ✓", sobald die
-Seite neu gebaut ist.
+1. Ändern Sie, was Sie möchten — gern in mehreren Blöcken nacheinander.
+   Beim Wechseln zwischen den Blöcken geht nichts verloren.
+2. Unten auf **„Veröffentlichen"** drücken.
+3. Die Leiste meldet „Gespeichert" und etwa eine Minute später
+   **„Online ✓"**. Erst dann sehen alle die Änderung.
 
-## Die Reihenfolge der Startseite ändern
+Fehlt noch etwas, etwa eine Bildbeschreibung, nennt die Leiste die genaue
+Stelle. Ergänzen und noch einmal veröffentlichen.
 
-- **Ziehen:** Einen Block am Griff **⠿** links fassen und an die neue
-  Stelle ziehen — mit der Maus oder dem Finger.
-- **Oder Schritt für Schritt:** mit **▲** und **▼** rechts am Block.
+> **Tipp:** Die Redaktion in einem Tab offen lassen und die Website mit
+> „Seite ansehen" in einem zweiten Tab prüfen. Nach „Online ✓" die
+> Website dort neu laden.
 
-Startbereich (Logo), Sprechstunden und Fußbereich stehen fest (Schloss).
-Das Menü ordnet sich von selbst mit um; die Sprechstunden stehen darin
-immer vorn, weil die Karte das Erste auf der Seite ist.
+### Etwas rückgängig machen
 
-## Etwas Neues anlegen: „+ Neuer Bereich"
+- **Noch nicht veröffentlicht:** **„Verwerfen"** setzt alles auf den
+  letzten veröffentlichten Stand zurück.
+- **Schon veröffentlicht:** einfach wieder ändern und erneut
+  veröffentlichen.
+- **Ein älterer Stand wird gebraucht:** Jede Veröffentlichung wird
+  aufbewahrt. Die Betreuung der Website kann jeden früheren Stand
+  zurückholen.
 
-Unten im Seitenplan. Zur Wahl stehen drei Arten:
+## Häufige Aufgaben
 
-| Art | Wofür | Auf der Seite |
-|---|---|---|
-| **Eigene Seite** | Ein Thema mit eigener Adresse, z. B. dres-nold.de/dentosophie | Eine Karte auf der Startseite kündigt sie an; ein Klick öffnet die Seite |
-| **Beiträge (Blog)** | Mehrere Beiträge mit Datum, wie die Neuigkeiten | Eine Kartenreihe; jeder Beitrag öffnet als eigene Seite |
-| **Abschnitt auf der Startseite** | Text und Bilder direkt auf der Startseite | Ein Abschnitt an der gewählten Stelle |
+### Urlaub oder Vertretung ankündigen
 
-Danach: Überschrift eingeben (die Adresse zeigt sich darunter), den Platz
-auf der Startseite wählen und entscheiden, ob es einen eigenen Menüpunkt
-bekommt. Das Menü hat Platz für **sieben** Punkte.
+Der **Hinweis** erscheint als Fenster, sobald jemand die Website öffnet —
+für Urlaub, Vertretung oder kurzfristige Änderungen.
 
-## Abschnitte: Text, Kacheln, Kapitel
+1. Im Seitenplan ganz oben **„Hinweis"** anklicken.
+2. **„Überschrift"** und **„Text"** eintragen, zum Beispiel „Praxis im
+   Urlaub" und die Vertretung mit Telefonnummer.
+3. **„Sichtbar ab"** und **„Sichtbar bis einschließlich"** wählen.
+4. **„Hinweis eingeschaltet"** anhaken und **„Veröffentlichen"**.
 
-Seiten, Beiträge und Startseiten-Abschnitte bestehen aus Abschnitten.
-„+ Neuer Abschnitt" fragt, welche Art:
+Der Hinweis erscheint im gewählten Zeitraum von selbst und verschwindet
+danach wieder — niemand muss daran denken. Im Seitenplan steht beim
+Hinweis, wie es um ihn steht: **„aus"**, **„ab …"** (geplant),
+**„an bis …"** oder **„abgelaufen"**.
 
-- **Text** — wahlweise mit einem Bild links oder rechts daneben.
-- **Kacheln** — mehrere kurze Texte nebeneinander, mit oder ohne Symbol
-  (z. B. „Atmen · Kauen · Schlucken" auf der Dentosophie-Seite).
-- **Kapitel** — eine große Überschrift mit Linie, die ein neues Kapitel
-  beginnt (z. B. „Mundatmung und ihre Folgen").
+> **Gut zu wissen:** Die Website wechselt jede Nacht, der Wechsel kann sich
+> aber bis in den Vormittag ziehen. Soll der Hinweis sicher ab dem frühen
+> Morgen zu sehen sein, den Vortag als Beginn eintragen.
 
-Jeder Abschnitt kann **Knöpfe** bekommen (bis zu drei) und — wenn er eine
-Überschrift hat — **als Unterpunkt im Menü** erscheinen. Ein Klick auf den
-Unterpunkt führt genau zu diesem Abschnitt.
+Auf Wunsch bekommt der Hinweis einen Knopf: **„Knopf: Beschriftung"** und
+**„Knopf: führt zu"**, etwa zur Website der Vertretung.
 
-Reihenfolge der Abschnitte: wie im Seitenplan — am Griff ziehen oder ▲ ▼.
+### Sprechzeiten ändern
 
-## Wohin soll das führen? (Knöpfe, Verweise, Menüpunkte)
+1. Im Seitenplan **„Sprechstunden"** anklicken.
+2. Im Teil **„Zeiten"** die passende Liste aufklappen: „Zahnärztliche
+   Sprechstunde", „Kieferorthopädische Sprechstunde" oder „Telefonische
+   Erreichbarkeit".
+3. Beim Wochentag **„Erste Zeitspanne"** und **„Zweite Zeitspanne"**
+   ändern, zum Beispiel „8.00 - 12.00 Uhr". Gibt es nur eine Zeitspanne,
+   das zweite Feld leer lassen.
+4. **„Veröffentlichen"**.
 
-Überall, wo ein Ziel nötig ist, öffnet „Ziel wählen …" dasselbe Fenster:
+Ein Tag ganz ohne Zeiten wird auf der Website ausgeblendet. Unter jeder
+Liste steht eine **„Fußnote"**, etwa „…und nach Vereinbarung".
 
-- **Auf dieser Website** — alle Seiten und Abschnitte zum Anklicken, mit Suche.
-- **Datei** — ein Dokument hochladen oder ein schon hochgeladenes wählen.
-- **Andere Website**, **E-Mail**, **Telefon**.
+### Eine Neuigkeit schreiben
 
-Ob die Seite beim Klick hinscrollt oder umblättert, entscheidet sie selbst.
+1. Im Seitenplan **„Neuigkeiten"** anklicken.
+2. Unter **„Beiträge"** auf **„+ Neuer Beitrag"**.
+3. **„Überschrift"**, **„Datum"** und den **„Anrisstext auf der Karte"**
+   eintragen — ein bis zwei Sätze, die neugierig machen.
+4. Ein **„Titelbild"** wählen, beschreiben und bei Bedarf den Ausschnitt
+   festlegen (siehe [Bilder](#bilder)).
+5. Unter **„Inhalt des Beitrags"** mit **„+ Neuer Abschnitt"** den
+   eigentlichen Text schreiben (siehe [Abschnitte](#abschnitte)).
+6. Auf Wunsch Dateien unter **„Zum Herunterladen"** anhängen.
+7. **„Veröffentlichen"**.
 
-**Verweis im Text:** Wörter markieren, „Verweis …" drücken, Ziel wählen.
-Steht der Cursor in einem Verweis, zeigt die Zeile unter dem Feld, wohin
-er führt; „Verweis entfernen" nimmt ihn wieder heraus.
+Die Beiträge stehen nach Datum, der neueste zuerst. Ist nur ein Beitrag
+eingeschaltet, steht er breit da — Bild links, Text rechts; ab zwei
+Beiträgen stehen sie als Karten nebeneinander. Einen alten Beitrag
+schalten Sie mit **„Auf der Seite zeigen"** aus, statt ihn zu löschen.
 
-## Das Menü
+### Eine Person ins Team aufnehmen
 
-Jeder Block kann einen Menüpunkt haben: im Block unten **„Im Menü zeigen"**
-einschalten, Bezeichnung und Symbol wählen. Nur Hauptpunkte haben ein
-Symbol. **Unterpunkte** entstehen von selbst (die Gruppen der Leistungen,
-Abschnitte mit „Als Unterpunkt im Menü zeigen"); weitere lassen sich mit
-„+ Neuer Unterpunkt" auf ein beliebiges Ziel legen.
+1. Im Seitenplan **„Team"** anklicken.
+2. Unter **„Personen"** auf **„+ Neue Person"**.
+3. **„Name"** eintragen und die **„Gruppe"** wählen: „Ärztinnen und Ärzte"
+   oder „Praxisteam".
+4. **„Funktion"** eintragen — je Zeile eine. Auf der Website stehen sie
+   untereinander.
+5. Auf Wunsch die Liste, die unter dem Namen aufklappt. Das Feld heißt
+   wie der Knopf auf der Website, meist **„Tätigkeiten"**. Je Zeile ein
+   Punkt.
+6. **„Foto"** wählen und beschreiben — am besten hochkant vor weißem
+   Hintergrund, wie die vorhandenen.
+7. Mit **▲** und **▼** oder am Griff **⠿** an die richtige Stelle
+   schieben, dann **„Veröffentlichen"**.
 
-Soll ein Menüpunkt irgendwohin führen, der kein Block der Seite ist, ist
-das ein Fall für die Betreuung (Blockart „Menüpunkt").
+**Jemand verlässt die Praxis:** bei der Person **„Auf der Seite zeigen"**
+ausschalten. Foto und Angaben bleiben erhalten, falls sie zurückkommt.
 
-## Einträge (Personen, Beiträge, Leistungen …)
+**Den Knopf umbenennen** („Tätigkeiten", „Schwerpunkte" …): im Formular
+„Team" im Teil **„Knopf zum Aufklappen"**, für Ärztinnen und Ärzte und
+das Praxisteam getrennt. Leer heißt er „Tätigkeiten".
 
-- **Aufklappen:** auf den Namen des Eintrags klicken.
-- **Reihenfolge:** am Griff ⠿ ziehen — die anderen Einträge machen beim
-  Ziehen sichtbar Platz — oder „▲ nach oben" / „▼ nach unten".
-- **Ausblenden statt löschen:** „Auf der Seite zeigen" ausschalten. Der
-  Eintrag bleibt erhalten — praktisch, wenn jemand zurückkommt.
-- **Kennung:** wird beim ersten Speichern aus dem Titel gebildet und ist
-  danach fest (sie steht in der Adresse).
-- **Team:** Bei der **Funktion** je Zeile eine — sie stehen auf der Seite
-  untereinander. Die **Tätigkeiten** klappen unter Name und Funktion auf,
-  bei Ärztinnen und Ärzten wie beim Praxisteam. Wie der Knopf dafür heißt
-  („Tätigkeiten", „Schwerpunkte" …), legen Sie im Formular „Team" im Teil
-  **„Knopf zum Aufklappen"** fest, für beide Gruppen getrennt. Das Feld bei
-  jeder Person trägt dann denselben Namen.
-- **Neuigkeiten:** Ist nur ein Beitrag eingeschaltet, steht er breit da —
-  Bild links, Text rechts. Ab zwei Beiträgen stehen sie als Karten
-  nebeneinander.
+### Ein Praxisbild in den Bilderband aufnehmen
 
-## Bilder und Dateien
+1. Im Seitenplan **„Bilderband"** anklicken.
+2. **„+ Neues Bild"**, dann **„Bild wählen …"** und das Bild hochladen.
+3. Beschreiben, was zu sehen ist, und bei Bedarf den Ausschnitt wählen.
+4. **„Veröffentlichen"**.
 
-„Bild wählen …" bzw. „Datei wählen …": neu hochladen oder etwas schon
-Hochgeladenes nehmen.
+Die Bilder laufen in der Reihenfolge der Liste durch. Ein Bild lässt sich
+ausblenden, ohne es zu löschen.
 
-- **Bilder:** JPG, PNG, WebP bis 8 MB. Fotos direkt vom Handy sind kein
-  Problem: Die Seite verkleinert jedes Bild beim Bauen auf die Größe, die
-  es braucht, und speichert es in einem sparsamen Format (WebP) — ohne
-  sichtbaren Unterschied, aber ein Vielfaches schneller geladen.
-- **Dateien zum Herunterladen:** meist PDF; auch Word, Excel, PowerPoint,
-  OpenOffice, Text, CSV und Bilder — bis 15 MB. Gibt es den Namen schon,
-  bekommt die neue Datei eine Nummer; überschrieben wird nichts.
-- **Symbole:** am besten SVG in der Hausfarbe. Eine SVG mit Skripten oder
-  Verweisen auf fremde Server wird abgelehnt.
+### Ein Stellenangebot veröffentlichen
 
-**Was ist auf dem Bild zu sehen?** — diese Zeile ist Pflicht. Sie wird
-Menschen vorgelesen, die das Bild nicht sehen, und hilft auch Google.
+1. Im Seitenplan **„Stellenangebote"** anklicken.
+2. **„+ Neue Stelle"**: **„Bezeichnung"** (etwa „Zahnmedizinische
+   Fachangestellte (m/w/d)"), **„Umfang"**, **„Beschreibung"** und
+   **„Ansprechperson"** eintragen.
+3. Auf Wunsch eine ausführliche Anzeige als PDF anhängen.
+4. **„Veröffentlichen"**.
 
-Hochgeladenes ist erst nach dem Veröffentlichen online. In der Redaktion
-ist die Vorschau trotzdem sofort zu sehen — sie kommt bis dahin direkt
-aus dem Speicher der Inhalte.
+Ist die Stelle besetzt: **„Auf der Seite zeigen"** ausschalten. Ist keine
+Stelle eingeschaltet, verschwindet der ganze Bereich von selbst von der
+Website.
 
-### Den Ausschnitt wählen
+### Eine Leistung bearbeiten
 
-Jedes Foto steht auf der Seite in einem festen Format: Karten breit
-(16 : 9), das Titelbild oben auf einer Seite noch flacher (2 : 1),
-Porträts im Team hochkant (3 : 4), die Praxisbilder im Band quer (3 : 2).
-Passt das Foto nicht genau, schneidet die Seite etwas ab — von sich aus
-gleichmäßig an beiden Rändern. Was zu sehen sein soll, bestimmen Sie mit
-**„Ausschnitt wählen …"** unter dem Bild:
+1. Im Seitenplan **„Leistungen"** anklicken.
+2. Die Leistung in der Liste aufklappen.
+3. **„Kurztext auf der Kachel"** (ein bis zwei Sätze) und **„Text der
+   Seite"** bearbeiten — jede Leistung hat eine eigene Seite.
+4. Auf Wunsch **„Knöpfe unter dem Text"** anlegen, zum Beispiel „Termin
+   vereinbaren".
+5. **„Veröffentlichen"**.
+
+Eine neue Leistung legen Sie mit **„+ Neue Leistung"** an und ordnen sie
+mit **„Gruppe"** zu. Die Gruppen selbst, mit ihrem Erklärtext, stehen
+weiter unten im selben Formular unter **„Gruppen"**.
+
+### Eine eigene Seite anlegen
+
+Für ein Thema mit eigener Adresse, wie „Atmung und Schlaf". Eine Karte auf
+der Startseite kündigt die Seite an.
+
+![Die Auswahl nach „+ Neuer Bereich": Eigene Seite, Beiträge (Blog) oder Abschnitt auf der Startseite](./bilder/neuer-bereich.webp)
+
+1. Im Seitenplan unten auf **„+ Neuer Bereich"** und **„Eigene Seite"**
+   wählen.
+2. **„Überschrift"** eintragen. Darunter steht die künftige Adresse — sie
+   bleibt danach fest.
+3. Wählen, wo die **Ankündigungskarte** auf der Startseite steht, und ob
+   die Seite **„Als eigenen Punkt ins Menü"** soll.
+4. **„Anlegen"** — die Seite öffnet sich im Formular.
+5. **„Titelbild"** wählen und unter **„Abschnitte der Seite"** den Inhalt
+   aufbauen (siehe [Abschnitte](#abschnitte)).
+6. Im Teil **„Ankündigung auf der Startseite"** den **„Kurztext der
+   Karte"** schreiben.
+7. **„Veröffentlichen"**.
+
+**„Seite ist online"** schaltet die ganze Seite ein und aus. Soll die
+Seite ohne Karte auf der Startseite erreichbar sein, etwa nur über das
+Menü, schalten Sie **„Mit einer Karte auf der Startseite ankündigen"**
+aus.
+
+### Einen Abschnitt auf der Startseite anlegen
+
+Für Text und Bilder direkt auf der Startseite, wie „Kieferorthopädie in
+unserer Praxis".
+
+1. **„+ Neuer Bereich"** und **„Abschnitt auf der Startseite"** wählen.
+2. Überschrift und Platz wählen, **„Anlegen"**.
+3. Den Inhalt mit Abschnitten aufbauen — meist ein **Text** mit Bild
+   daneben.
+4. **„Veröffentlichen"**.
+
+Eine weitere Reihe von Beiträgen, etwa „Ratgeber", legen Sie genauso an:
+**„+ Neuer Bereich"** und **„Beiträge (Blog)"**.
+
+### Eine Datei zum Herunterladen anbieten
+
+Zum Beispiel einen Anamnesebogen als PDF.
+
+- **Unter einer Seite oder einem Beitrag:** im Teil **„Zum
+  Herunterladen"** auf **„+ Neue Datei"**, Datei wählen oder hochladen
+  und eine **„Bezeichnung"** eintragen.
+- **Als Knopf oder Verweis im Text:** als Ziel **„Datei"** wählen (siehe
+  [Knöpfe und Verweise](#verweise)).
+
+Erlaubt sind PDF, Word, Excel, PowerPoint, OpenOffice, Text, CSV und
+Bilder bis 15 MB. Gibt es den Dateinamen schon, bekommt die neue Datei
+eine Nummer — überschrieben wird nichts.
+
+### Telefon, Adresse oder E-Mail ändern
+
+Im Seitenplan ganz unten **„Fußbereich"**, Teil **„Die Praxis"**. Die
+Angaben gelten für die ganze Website: Kopfzeile, Kontakt und Fuß.
+Dieselben Felder stehen auch im Block **„Kontakt"**.
+
+## Werkzeuge
+
+### Bilder
+
+**Hochladen:** Bei jedem Bildfeld **„Bild wählen …"**, dann **„Bild
+hochladen …"** — oder ein schon hochgeladenes Bild anklicken.
+
+- JPG, PNG oder WebP bis 8 MB. Fotos direkt vom Handy sind kein Problem:
+  Die Website verkleinert jedes Bild selbst auf die passende Größe und
+  speichert es sparsam, ohne sichtbaren Unterschied.
+- Ein neu hochgeladenes Bild ist in der Redaktion sofort zu sehen, auf
+  der Website nach dem nächsten Veröffentlichen.
+
+**Beschreiben:** Das Feld **„Was ist auf dem Bild zu sehen?"** ist
+Pflicht. Der Satz wird Menschen vorgelesen, die das Bild nicht sehen
+können, und hilft bei Google. Kurz und sachlich, zum Beispiel
+„Behandlungszimmer mit großem Fenster".
+
+**Ausschnitt wählen:** Jedes Foto steht auf der Website in einem festen
+Format — Karten breit (16 : 9), das Titelbild oben auf einer Seite noch
+flacher (2 : 1), Porträts im Team hochkant (3 : 4), die Praxisbilder im
+Band quer (4 : 3). Passt das Foto nicht genau, schneidet die Website von
+sich aus gleichmäßig an den Rändern ab. Was zu sehen sein soll, bestimmen
+Sie mit **„Ausschnitt wählen …"** unter dem Bild:
+
+![Der Dialog „Ausschnitt wählen": das ganze Foto, darüber der Rahmen; die gestrichelte Linie zeigt den Streifen, den die Seite selbst zeigt](./bilder/ausschnitt.webp)
 
 1. Den Rahmen mit der Maus oder dem Finger an die gewünschte Stelle
    ziehen. Ein Klick neben den Rahmen holt ihn dorthin.
-2. Größer oder kleiner: an einer Ecke ziehen oder den Regler „Größe"
+2. Größer oder kleiner: an einer Ecke ziehen oder den Regler **„Größe"**
    verschieben. Das Format bleibt dabei gleich.
-3. „Übernehmen" — die kleine Vorschau zeigt jetzt genau diesen
+3. **„Übernehmen"** — die kleine Vorschau zeigt jetzt genau diesen
    Ausschnitt. Online ist er nach dem Veröffentlichen.
 
-Beim **Bild neben einem Text** wählen Sie oben im Fenster außerdem das
-Format: quer, quadratisch, hochkant oder so, wie das Foto ist.
+- Beim **Bild neben einem Text** wählen Sie oben im Fenster außerdem das
+  Format: quer, quadratisch, hochkant oder so, wie das Foto ist.
+- Die **gestrichelte Linie** zeigt, was ein zweiter Platz davon zeigt:
+  beim Titelbild den Streifen oben auf der Seite selbst, bei den
+  Praxisbildern den Teil, den Handys zeigen.
+- Das Foto selbst bleibt unverändert. **„Zurücksetzen"** stellt den
+  Ausschnitt wieder mittig auf die ganze Größe; ein anderes Foto beginnt
+  ohne Ausschnitt.
+- Ein **roter Hinweis** heißt: Der Ausschnitt ist so klein, dass er auf
+  großen Bildschirmen unscharf wirken würde. Dann etwas größer wählen.
+- Mit der Tastatur: Die Pfeiltasten verschieben den Rahmen (mit Umschalt
+  in großen Schritten), Plus und Minus ändern die Größe.
 
-Die **gestrichelte Linie** zeigt, was ein zweiter Platz davon zeigt: beim
-Titelbild den Streifen, der oben auf der Seite selbst steht (die Karte
-auf der Startseite zeigt den ganzen Rahmen), bei den Praxisbildern den
-Teil, den Handys zeigen.
+### Texte gestalten
 
-Gut zu wissen:
+Die Leiste über einem Textfeld bietet **„Absatz"**, **„Zwischentitel"**,
+**„Fett"**, **„Kursiv"**, **„• Liste"**, **„1. Liste"**, **„Verweis …"**,
+wo sinnvoll **„Tabelle …"**, und **„Format löschen"**. Farben und
+Schriftarten gibt es mit Absicht nicht — so bleibt die Website
+einheitlich. Silbentrennung und Blocksatz setzt die Website selbst.
 
-- Das Foto selbst bleibt unverändert. Der Ausschnitt lässt sich jederzeit
-  ändern; „Zurücksetzen" stellt ihn wieder mittig auf die ganze Größe.
-- Ein anderes Foto beginnt wieder ohne Ausschnitt.
-- Ein roter Hinweis heißt: Der Ausschnitt ist so klein, dass er auf großen
-  Bildschirmen unscharf wirken würde. Dann etwas größer wählen.
-- Mit der Tastatur: Beim Öffnen steht der Fokus auf dem Rahmen. Die
-  Pfeiltasten verschieben ihn (mit Umschalt in großen Schritten), Plus
-  und Minus ändern die Größe.
+**Text aus Word oder einer Website einfügen:** Absätze, Listen, Verweise
+und Tabellen bleiben erhalten, Fett und Überschriften fallen weg — bitte
+danach neu setzen. Steht plötzlich alles fett: markieren und **„Absatz"**
+drücken. Meldet die Redaktion „Formatierungen aus einem anderen
+Programm", den Text als reinen Text einfügen: am Mac mit **Cmd +
+Umschalt + V**, unter Windows mit **Strg + Umschalt + V**.
 
-## Text mit Gestaltung
+### Abschnitte
 
-Die Leiste über einem Textfeld: Absatz, Zwischentitel, Fett, Kursiv,
-Listen, Verweis, Tabelle (wo sinnvoll). Farben und Schriftarten gibt es
-mit Absicht nicht — die Seite bleibt so einheitlich.
+Seiten, Beiträge und Abschnitte auf der Startseite bestehen aus
+**Abschnitten**. **„+ Neuer Abschnitt"** fragt, welche Art:
 
-**Einfügen aus Word oder einer Webseite:** Absätze, Listen, Verweise und
-Tabellen bleiben, Fett und Überschriften fallen weg — danach bewusst neu
-setzen. Steht plötzlich alles fett: markieren und **Absatz** drücken.
+- **Text** — wahlweise mit einem Bild links oder rechts daneben. Unter
+  **„Bildhöhe"** steht, ob das Bild sein Format behält („Im eigenen
+  Format") oder so hoch wird wie der Text daneben („So hoch wie der
+  Text").
+- **Kacheln** — mehrere kurze Texte nebeneinander, mit oder ohne Symbol,
+  wie „Atmen · Kauen · Schlucken".
+- **Kapitel** — eine große Überschrift mit Linie, die ein neues Kapitel
+  beginnt, wie „Mundatmung und ihre Folgen".
 
-## Der Urlaubshinweis Schritt für Schritt
+Jeder Abschnitt kann bis zu drei **Knöpfe** bekommen und — wenn er eine
+Überschrift hat — **„Als Unterpunkt im Menü zeigen"**. Ein Klick auf den
+Unterpunkt führt genau zu diesem Abschnitt.
 
-1. Im Seitenplan ganz oben **Hinweis** anklicken.
-2. Überschrift und Text eintragen, z. B. „Praxis im Urlaub" und die Vertretung.
-3. **Sichtbar ab** und **Sichtbar bis einschließlich** wählen.
-4. „Hinweis eingeschaltet" anhaken, **Veröffentlichen**.
+### Verweise
 
-Der Hinweis erscheint am ersten Tag von selbst und verschwindet nach dem
-letzten. Im Seitenplan steht, ob er gerade an, geplant oder abgelaufen ist.
+Knöpfe, Menüpunkte und Verweise im Text führen irgendwohin. Überall, wo
+ein Ziel nötig ist, öffnet **„Ziel wählen …"** dasselbe Fenster:
 
-## Wenn eine Meldung kommt
+- **„Auf dieser Website"** — alle Seiten und Abschnitte zum Anklicken,
+  mit Suche.
+- **„Datei"** — ein Dokument hochladen oder ein schon hochgeladenes
+  wählen.
+- **„Andere Website"**, **„E-Mail"** oder **„Telefon"**.
+
+**Verweis im Text:** die Wörter markieren, **„Verweis …"** drücken, Ziel
+wählen. Unter dem Feld steht dann, wohin er führt; **„Verweis
+entfernen"** nimmt ihn wieder heraus.
+
+Zeigt ein Feld „Dieses Ziel gibt es nicht (mehr)", wurde das Ziel
+gelöscht oder ausgeblendet — bitte ein neues wählen.
+
+### Reihenfolge ändern
+
+- **Ziehen:** einen Eintrag am Griff **⠿** links fassen und an die neue
+  Stelle ziehen, mit der Maus oder dem Finger. Die anderen Einträge
+  machen dabei sichtbar Platz.
+- **Schritt für Schritt:** mit **▲** und **▼** am Eintrag.
+
+Das gilt im Seitenplan wie in allen Listen: Personen, Beiträge,
+Abschnitte, Bilder, Knöpfe. Startbereich, Sprechstunden und Fußbereich
+stehen fest (Schloss).
+
+### Das Menü
+
+Das Menü folgt der Reihenfolge der Startseite; die Sprechstunden stehen
+darin immer vorn.
+
+- **Hauptpunkte:** unten in jedem Block **„Im Menü zeigen"** einschalten,
+  Bezeichnung und Symbol wählen. Es gibt Platz für **sieben** Hauptpunkte.
+- **Unterpunkte** entstehen von selbst — die Gruppen der Leistungen und
+  Abschnitte mit „Als Unterpunkt im Menü zeigen". Weitere legen Sie im
+  Menüpunkt mit **„+ Neuer Unterpunkt"** auf ein beliebiges Ziel.
+
+### Ausblenden statt löschen
+
+Fast überall gibt es einen Schalter, der etwas von der Website nimmt, ohne
+es zu löschen: **„Auf der Seite zeigen"** bei Personen, Beiträgen,
+Bildern und Stellen, **„Auf der Startseite zeigen"** bei Blöcken,
+**„Seite ist online"** bei eigenen Seiten. Alles bleibt erhalten und
+lässt sich jederzeit wieder einschalten.
+
+Ein eigener Bereich lässt sich ganz löschen (unten im Formular,
+„… löschen"). Das ist nur nötig, wenn er sicher nie wieder gebraucht
+wird.
+
+## Gut zu wissen
+
+- **Mehrere Personen gleichzeitig:** Bearbeiten zwei Personen zur selben
+  Zeit dieselben Inhalte, meldet die Redaktion beim zweiten
+  Veröffentlichen „Inzwischen hat jemand anderes dasselbe geändert".
+  Am besten absprechen, wer woran arbeitet.
+- **Nichts von fremden Websites einbetten:** Die Website lädt bewusst
+  nichts von fremden Servern — deshalb braucht sie kein Cookie-Banner.
+  Videos oder Karten anderer Anbieter daher als **Verweis** setzen, nicht
+  einbetten.
+- **Handy und Tablet:** Die Redaktion funktioniert auch dort. Für längere
+  Texte ist ein Computer bequemer.
+- **Adressen bleiben fest:** Die Adresse einer Seite, eines Beitrags oder
+  einer Leistung wird beim ersten Veröffentlichen aus der Überschrift
+  gebildet und ändert sich danach nicht mehr — so laufen Verweise nie ins
+  Leere. Die Überschrift selbst können Sie jederzeit ändern.
+
+## Wenn etwas nicht klappt
 
 | Meldung | Was tun |
 |---|---|
-| „Bitte zuerst ergänzen: …" | Die Meldung nennt die Stelle, z. B. „Eigene Bereiche › Dentosophie › Bildbeschreibung". Ergänzen, noch einmal veröffentlichen. |
-| „Die Anmeldung ist abgelaufen" | In einem neuen Tab /login öffnen, anmelden, hier noch einmal „Veröffentlichen". Nichts geht verloren. |
-| „Inzwischen hat jemand anderes dasselbe geändert" | Jemand hat gleichzeitig gearbeitet. Die eigenen Texte kopieren, Seite neu laden, Änderung noch einmal machen. |
+| „Bitte zuerst ergänzen: …" | Die Meldung nennt die Stelle, etwa „Eigene Bereiche › Atmung und Schlaf › Bildbeschreibung". Ergänzen und noch einmal veröffentlichen. |
+| „Die Anmeldung ist abgelaufen" | In einem neuen Tab /login öffnen, anmelden und hier noch einmal „Veröffentlichen" drücken. Nichts geht verloren. |
+| „Keine Verbindung zum Server" | Die Internetverbindung prüfen, dann noch einmal „Veröffentlichen". Die Eingaben stehen noch da. |
+| „Inzwischen hat jemand anderes dasselbe geändert" | Die eigenen Texte kopieren, die Seite neu laden und die Änderung noch einmal machen. |
 | „Das Menü hat Platz für 7 Punkte" | Einen Menüpunkt ausschalten oder ihn als Unterpunkt eines anderen anlegen. |
-| „Dieses Ziel gibt es nicht (mehr)" | Ein Verweis zeigt auf etwas Gelöschtes. Neues Ziel wählen. |
-| „Das Bild lässt sich gerade nicht laden" (beim Ausschnitt) | Die Redaktion neu laden und es noch einmal versuchen. Bleibt es dabei, die Betreuung fragen. |
-| „Keine Verbindung zum Server" | Internetverbindung prüfen, dann noch einmal auf „Veröffentlichen" drücken. Die Eingaben stehen noch da. |
-| „Der Text enthält Formatierungen aus einem anderen Programm" | Der Text kam aus Word oder einer Website. Im genannten Feld den Text markieren, ausschneiden und als reinen Text wieder einfügen (Mac: Cmd + Umschalt + V, Windows: Strg + Umschalt + V), dann mit der Leiste gestalten. |
+| „Dieses Ziel gibt es nicht (mehr)" | Ein Verweis zeigt auf etwas Gelöschtes. Ein neues Ziel wählen. |
+| „Der Text enthält Formatierungen aus einem anderen Programm" | Im genannten Feld den Text markieren, ausschneiden und als reinen Text wieder einfügen (Mac: Cmd + Umschalt + V, Windows: Strg + Umschalt + V), dann mit der Leiste gestalten. |
+| „Das Bild lässt sich gerade nicht laden" | Die Redaktion neu laden und es noch einmal versuchen. |
 | „GitHub … ist gerade nicht erreichbar oder gestört" | Ein paar Minuten warten, dann noch einmal versuchen. Es geht nichts verloren. |
-| „Der Zugang der Redaktion zu GitHub … ist abgelaufen" | Hier lässt sich nichts selbst tun — bitte die Betreuung anrufen. Die Seite läuft so lange normal weiter. |
-| Etwas anderes | Bitte die Meldung abfotografieren und an die Betreuung schicken. |
+| „Der Zugang der Redaktion zu GitHub … ist abgelaufen" | Hier lässt sich nichts selbst tun — bitte die Betreuung der Website anrufen. Die Website läuft so lange normal weiter. |
+| Etwas anderes | Die Meldung abfotografieren und an die Betreuung der Website schicken. |

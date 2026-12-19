@@ -45,6 +45,8 @@ export interface Inhalte {
   seitenaufbau: { bloecke: { id: string; art: string }[] };
   bereiche: { eintraege: { id: string; typ: string; titel: string; abschnitte?: { titel: string; im_menue: boolean }[] }[] };
   leistungen: { kategorien: { id: string; titel: string; aktiv: boolean }[] };
+  /** Wie der Aufklapp-Knopf im Team je Gruppe heißt (Formular „Team") */
+  team: { taetigkeiten_titel_aerzte?: string; taetigkeiten_titel_team?: string };
 }
 
 /* ---------- Bausteine ---------- */
@@ -257,8 +259,8 @@ function eingebaut(art: string, inhalte: () => Inhalte): Ansicht {
          Das Listenfeld jeder Person trägt diesen Namen (Florian,
          19. Dezember 2026: „oder wie der Knopf oben heißt" war unklar). */
       const knopfName = (gruppe: unknown) => {
-        const t = inhalte().team as { taetigkeiten_titel_aerzte?: string; taetigkeiten_titel_team?: string };
-        return (gruppe === 'aerzte' ? t.taetigkeiten_titel_aerzte : t.taetigkeiten_titel_team)?.trim() || 'Tätigkeiten';
+        const t = inhalte().team;
+        return (gruppe === 'aerzte' ? t?.taetigkeiten_titel_aerzte : t?.taetigkeiten_titel_team)?.trim() || 'Tätigkeiten';
       };
       return ansicht([
         { titel: 'Überschrift', datei: 'startseite', pfad: () => ['team'], felder: ueberschrift(false) },

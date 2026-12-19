@@ -3256,3 +3256,36 @@ Florians Liste, nachdem die Praxis eigene Inhalte eingepflegt hatte.
   `functions/api/bild.ts` liefert solche Bilder jetzt direkt aus dem Repo
   (nur Bilder unter /bilder/ und /icons/eigene/, nur angemeldet);
   `bildZeigen()` in werkzeug.ts fällt bei einem Ladefehler darauf zurück.
+
+## Die Anleitung online in der Redaktion (19. Dezember 2026, abends)
+
+Florian: „eine schöne saubere Anleitung …, die einfach und sachlich
+erklärt, wie die Kundin am besten verschiedene Inhalte erstellt. Schön
+übersichtlich mit Inhaltsverzeichnis. Zum online Nachlesen und in der
+Redaktion direkt verlinkt."
+
+- **Eine Quelle:** `docs/anleitung/redaktion.md` ist die Anleitung — im
+  Repo lesbar wie bisher und online unter **/admin/anleitung/**
+  (`src/pages/admin/anleitung.astro`). Die Seite stellt die
+  Markdown-Datei nur dar und baut das Inhaltsverzeichnis aus ihren
+  Überschriften; wer die Anleitung ändert, ändert die Datei.
+- **Aufbau nach Aufgaben**, nicht nach Technik: Erste Schritte · Häufige
+  Aufgaben Schritt für Schritt (Urlaub, Sprechzeiten, Neuigkeit, Person,
+  Praxisbild, Stelle, Leistung, eigene Seite, Abschnitt, Datei, Kontakt)
+  · Werkzeuge (Bilder, Texte, Abschnitte, Verweise, Reihenfolge, Menü,
+  Ausblenden) · Gut zu wissen · Meldungen. Die Schritte nennen die
+  Beschriftungen genau so, wie sie in der Redaktion stehen.
+- **Drei Bildschirmfotos** (Überblick, „+ Neuer Bereich", Ausschnitt) in
+  `docs/anleitung/bilder/`, aufgenommen aus der lokalen Redaktion auf
+  einer Kopie der Inhalte; Astro verkleinert sie beim Bauen. Ändert sich
+  die Redaktion sichtbar, diese drei neu aufnehmen.
+- **Verlinkt** oben in der Redaktion („Anleitung"), in einem neuen Tab —
+  so bleibt Ungespeichertes in der Redaktion stehen.
+- **Geschützt** wie die Redaktion (Cloudflare Access, Middleware),
+  `noindex`, nicht in der Sitemap.
+- **Ausgedruckt** nur der Text, ohne Verzeichnis und Kopfleiste.
+- **Gut zu wissen beim Hinweis:** Die Seite wechselt mit dem nächtlichen
+  Neubau. GitHub startet geplante Läufe oft verspätet (beobachtet: 09:05
+  und 13:55 UTC statt 03:00) — die Anleitung rät deshalb, den Vortag als
+  Beginn einzutragen, wenn der Hinweis sicher ab dem frühen Morgen stehen
+  soll.

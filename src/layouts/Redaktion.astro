@@ -45,6 +45,8 @@ const { titel } = Astro.props;
         </a>
         <nav class="redaktion__links" aria-label="Redaktion">
           <a href="/admin/#/" data-astro-prefetch="false">Übersicht</a>
+          {/* In einem neuen Tab: Ungespeichertes in der Redaktion bleibt stehen */}
+          <a href="/admin/anleitung/" target="_blank" rel="noopener" data-astro-prefetch="false">Anleitung</a>
           <a href="/" target="_blank" rel="noopener" data-astro-prefetch="false">Seite ansehen</a>
           {/* Niemals vorholen — das Vorholen meldet ab. Siehe oben. */}
           <a href="/cdn-cgi/access/logout" data-astro-prefetch="false" rel="nofollow">Abmelden</a>

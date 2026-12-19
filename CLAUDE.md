@@ -232,7 +232,7 @@ tests/          Playwright (nur Chromium): verhalten.mjs, redaktion.mjs, Verglei
 .github/workflows/veroeffentlichen.yml   Bauen und Aufspielen, täglich 03:00 UTC
 docs/
   betrieb.md    Konten, Secrets, Wiederherstellen, Störungen
-  anleitung/    Bedienung der Redaktion
+  anleitung/    Bedienung der Redaktion — redaktion.md ist zugleich die Online-Anleitung unter /admin/anleitung/ (Bilder in anleitung/bilder/)
   referenz/     Webflow-Export und Analyse — Vorlage, kein Produktivcode
 ```
 
