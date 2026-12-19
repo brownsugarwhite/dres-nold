@@ -143,8 +143,15 @@
       "kicker": "Ganzheitliche myofunktionelle Kieferorthopädie",
       "auf_startseite": true,
       "kurz": "Ein ganzheitlicher Ansatz, der Zahnmedizin, Kieferorthopädie und funktionelle Therapien verbindet und dabei das natürliche gesunde Wachstumspotenzial unterstützt und fördert.",
-      "titelbild": "/bilder/bereiche/2a0efdbc-69f7-43ef-9e99-b8266764fd67.png",
+      "titelbild": "/bilder/bereiche/atmungkids.jpg",
       "titelbild_alt": "Zwei Kinder Wiese Atem",
+      "titelbild_ausschnitt": {
+        "links": 0,
+        "oben": 0,
+        "breite": 1,
+        "hoehe": 1,
+        "format": 1.7778
+      },
       "abschnitte": [
         {
           "art": "text",
