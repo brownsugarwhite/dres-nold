@@ -25,7 +25,7 @@ const probleme = [];
 for (const datei of htmlDateien('dist')) {
   const html = readFileSync(datei, 'utf8');
   /* Nur Attribute, die etwas LADEN: src, href in link-Tags, srcset */
-  const muster = /<(script|link|img|iframe|source|video|audio|object|embed)\b[^>]*?\s(?:src|href|srcset)=["']https?:\/\/([^/"']+)/gi;
+  const muster = /<(script|link|img|iframe|source|video|audio|object|embed)\b[^>]*?\s(?:src|href|srcset)=["'](?:https?:)?\/\/([^/"']+)/gi; // auch „//server" ohne https:
   let treffer;
   while ((treffer = muster.exec(html))) {
     if (!ERLAUBTE_HOSTS.includes(treffer[2])) probleme.push(`${datei}: <${treffer[1]}> lädt von ${treffer[2]}`);

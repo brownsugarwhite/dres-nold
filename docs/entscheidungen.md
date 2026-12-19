@@ -3289,3 +3289,128 @@ Redaktion direkt verlinkt."
   und 13:55 UTC statt 03:00) — die Anleitung rät deshalb, den Vortag als
   Beginn einzutragen, wenn der Hinweis sicher ab dem frühen Morgen stehen
   soll.
+
+## Sicherheitsprüfung vor der Übergabe (19. Dezember 2026, abends)
+
+Florian: „kannst du nochmal alles prüfen, ob die Seite und Redaktion
+sauber gebaut sind und sicher sind."
+
+Geprüft wurden Bau, Typen (TypeScript ohne Fehler), alle Testreihen,
+Abhängigkeiten (`npm audit`), jede Seite im Browser unter der echten
+Content-Security-Policy und der Zugangsschutz live. Dazu kam eine
+unabhängige Durchsicht des Server-Codes.
+
+### Die Lücke: Großschreibung umging die Anmeldung
+
+- **Was war:** Der Router von Cloudflare Pages ordnet Adressen ohne
+  Rücksicht auf Groß- und Kleinschreibung zu: `/api/SAVE` landet bei
+  `save.ts`. Die Middleware verglich aber nur die kleingeschriebenen
+  Namen.
+- **Live nachgewiesen, nur lesend:** `/api/ALLES` lieferte ohne Anmeldung
+  alle Inhalte. Auf demselben Weg hätte man speichern, also die Seite
+  verändern, und Dateien hochladen können.
+- **Ausgenutzt?** Soweit sichtbar nicht. Alle Redaktions-Commits auf
+  `main` tragen die Adresse der Praxis; ein Umweg hätte „(unbekannt)"
+  hinterlassen.
+- **Behoben, dreifach:**
+  1. Die Middleware prüft den Pfad entschlüsselt, ohne doppelte
+     Schrägstriche und in Kleinbuchstaben. Geschützt ist **alles** unter
+     `/api` außer `/api/kontakt`, statt einer Liste, die man bei jeder
+     neuen Schnittstelle vergessen kann.
+  2. Jede geschützte Schnittstelle prüft selbst, ob die Middleware eine
+     Person eingetragen hat (`ohneAnmeldung()` in
+     `src/server/access.ts`). Greift die Middleware je nicht, kommt
+     trotzdem nichts heraus.
+  3. `public/_routes.json`: Functions laufen nur noch für `/api/*` und
+     `/admin*`. Seiten und Bilder liefert Pages direkt aus. Das schont
+     das Tageskontingent der Functions (100 000 Aufrufe), und die Seite
+     bliebe erreichbar, wenn es einmal aufgebraucht wäre.
+- **Tests:** `tests/einheiten.mjs` prüft jede Schreibweise (`/api/ALLES`,
+  `/API/Save`, `/%61pi/save`, `//api/save` …), fremde Herkunft und jede
+  Schnittstelle ohne Person.
+- **Lokal fällt Großschreibung anders aus:** Das Dateisystem des Mac
+  trennt Groß und Klein nicht, `wrangler pages dev` liefert dort
+  `/ADMIN/` aus. Online nicht: Pages unterscheidet bei Dateien, und vor
+  `/admin` steht Access.
+
+### Weitere Befunde, behoben
+
+- **Fremde Seiten konnten im Namen einer angemeldeten Person
+  speichern (CSRF),** je nach SameSite-Einstellung des Access-Cookies.
+  Schreibende Anfragen müssen jetzt von der Seite selbst kommen
+  (Origin-Kopf). Im Browser geprüft: Die Redaktion speichert und lädt
+  weiter hoch.
+- **Texteditor:**
+  - Ein Tag ohne schließendes „>" ganz am Ende eines Textes rutschte
+    durch die Prüfung, etwa ein `<meta http-equiv=refresh>`, das alle
+    Besucher umleitet. Jetzt wird jedes übrig gebliebene „<" abgewiesen.
+  - Die Redaktion liest eingefügtes HTML in ein `<template>` statt in
+    ein `<div>`. Dort lädt und läuft nichts.
+- **SVG-Symbole:**
+  - Die Prüfung beim Hochladen ließ sich mit Zeichenreferenzen
+    (`&#106;avascript:`) und Vorsilben (`<s:script>`) austricksen. Sie
+    löst jetzt erst auf und erkennt Vorsilben. Alle 49 SVGs der Seite
+    bestehen sie.
+  - `/icons/eigene/*` bekommt eine eigene Schutzregel (`sandbox`).
+    Direkt geöffnet führt eine SVG dort nie etwas aus.
+  - Schon vorher hat die allgemeine CSP ein solches Skript blockiert,
+    nachgewiesen mit einer präparierten Datei.
+- **Kontaktformular:** Anfragen über 64 KB werden nicht mehr gelesen.
+  Der Name verliert Zeilenumbrüche, bevor er in den Betreff kommt.
+- **Speichern:** Der Stand (`basis`) muss eine Commit-Prüfsumme sein.
+  Alles, was in Adressen der GitHub-API wandert, ist kodiert.
+- **Pfade und Verweise:**
+  - `//anderer-server` gilt nicht mehr als eigene Seite, und `..` ist in
+    Pfaden verboten.
+  - Die Prüfung auf fremde Ressourcen erkennt auch `//server` ohne
+    `https:`.
+- **Anmelde-Token ohne Ablaufzeit** wurden angenommen. Jetzt muss `exp`
+  eine Zahl sein.
+- **Lokaler Redaktions-Server** (`npm run redaktion`):
+  - lauscht nur noch auf dem eigenen Rechner (127.0.0.1) statt im ganzen
+    WLAN,
+  - prüft SVGs wie online,
+  - liefert nur Dateien aus seinen eigenen Ordnern.
+
+### Sauber gebaut
+
+- **„Seite nicht gefunden" (`src/pages/404.astro`):** Ohne `404.html`
+  hielt Pages die Seite für eine Single-Page-App und zeigte unter jeder
+  falschen Adresse die Startseite mit Status 200.
+- **CSP:** `frame-src` erlaubte noch Google, aus der Zeit der
+  eingebetteten Karte. Jetzt steht dort `'none'`.
+- **Abhängigkeiten:**
+  - sharp 0.35.6 schließt Lücken in libvips, libheif und librsvg. Die
+    Bildfassungen sind nachweislich identisch.
+  - zod 4.6.7, vite 6.4.6 und weitere über `npm audit fix`.
+  - Übrig bleiben Meldungen zu Astro 5 selbst. Sie betreffen diese Seite
+    nicht (`docs/betrieb.md`, „Regelmäßig").
+- **wrangler** ist im Workflow auf eine genaue Fassung festgelegt
+  (`4.176.0`).
+- **Aufgeräumt:**
+  - `image.formats` aus `astro.config.mjs` entfernt; es war wirkungslos,
+    die Ausgabe ist ohne identisch.
+  - Das JSON im `<script>` der Redaktion maskiert jetzt `<`.
+  - Ein Typfehler in `access.ts` ist behoben.
+
+### Offen — außerhalb des Codes
+
+- **Das GitHub-Repo ist öffentlich.**
+  - Alles, was die Redaktion speichert, ist dort samt Verlauf für jeden
+    lesbar, auch Ausgeblendetes (im Dezember 3 Beiträge und 3 Personen
+    im Team).
+  - Öffentlich sind auch die Protokolle der Workflow-Läufe, und mit ihnen
+    die Einzeladressen der Fassungen.
+  - Die Actions-Minuten reichen auch privat: im letzten Monat ≈ 54 von
+    2 000 freien.
+- **Ältere Fassungen:** Ihre Einzeladressen
+  (`<kennung>.dres-nold.pages.dev`) laufen mit der alten Middleware und
+  dem Token weiter, das sie beim Aufspielen bekamen. Nach dem Aufspielen
+  der Korrektur deshalb ein neues GitHub-Token eintragen, neu aufspielen
+  und das alte bei GitHub löschen (`docs/betrieb.md`, „GitHub-Token
+  erneuern").
+- **Dependabot-Warnungen** sind für das Repo aus.
+- **Nach dem Umzug auf dres-nold.de:**
+  - eine Rate-Limit-Regel für `/api/kontakt` (geht erst mit eigener
+    Zone, nicht auf pages.dev),
+  - HSTS.

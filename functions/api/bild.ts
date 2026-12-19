@@ -17,8 +17,9 @@
  * Browser ohnehin nichts aus.
  */
 import { rohLesen, type GithubUmgebung } from '../../src/server/github';
+import { ohneAnmeldung } from '../../src/server/access';
 
-type Kontext = { request: Request; env: GithubUmgebung };
+type Kontext = { request: Request; env: GithubUmgebung; data: { person?: string } };
 
 const TYPEN: Record<string, string> = {
   jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml',
@@ -29,7 +30,9 @@ export function bildPfadErlaubt(pfad: string): boolean {
   return /^\/(bilder|icons\/eigene)\/[a-z0-9._\-/]+\.(jpe?g|png|webp|gif|svg)$/i.test(pfad) && !pfad.includes('..');
 }
 
-export async function onRequestGet({ request, env }: Kontext): Promise<Response> {
+export async function onRequestGet({ request, env, data }: Kontext): Promise<Response> {
+  const abgewiesen = ohneAnmeldung(data);
+  if (abgewiesen) return abgewiesen;
   const pfad = new URL(request.url).searchParams.get('pfad') ?? '';
   if (!bildPfadErlaubt(pfad)) return new Response('Kein erlaubter Bildpfad', { status: 400 });
   try {

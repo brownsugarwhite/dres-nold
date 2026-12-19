@@ -26,10 +26,6 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: 'viewport',
   },
-  image: {
-    // Bilder werden beim Build in moderne Formate umgewandelt
-    formats: ['avif', 'webp'],
-  },
   vite: {
     build: {
       // Skripte immer als eigene Dateien ausliefern, nie eingebettet.

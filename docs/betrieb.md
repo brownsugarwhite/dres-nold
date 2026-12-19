@@ -108,8 +108,32 @@ Jede Änderung ist ein Commit im GitHub-Repo. Auf github.com unter
 
 ## Regelmäßig
 
-- **Alle paar Monate:** Aktualisierungen einspielen, die GitHub
-  (Dependabot) vorschlägt — Pull Request öffnen, prüfen, mergen.
+- **Alle paar Monate (Technik-Helfer):** Abhängigkeiten aktualisieren —
+  `npm audit` und `npm outdated` ansehen, `npm update` einspielen, dann
+  `npm run build`, `npm test`, `npm run pruefen`,
+  `node tests/verhalten.mjs` und `node tests/redaktion.mjs`; erst wenn
+  alles grün ist, pushen. Bricht der Build nach einer Aktualisierung ab,
+  bleibt online zwar der letzte gute Stand — aber auch die Änderungen der
+  Redaktion gehen dann nicht mehr online, bis der Fehler behoben ist.
+  Hinweise auf Sicherheitslücken schickt GitHub nur, wenn unter Settings →
+  Code security die „Dependabot alerts" eingeschaltet sind (Stand
+  Dezember 2026: aus).
+- **Was `npm audit` noch meldet (Dezember 2026):** nur Lücken in Astro 5
+  selbst und in Paketen, die Astro mitbringt. Sie betreffen
+  Server-Rendering, `define:vars`, den Entwicklungsserver unter Windows und
+  Astros eigene Bildoptimierung mit fremden Bildern — nichts davon nutzt
+  diese Seite: Sie wird rein statisch gebaut, und hochgeladene Bilder
+  verarbeitet `scripts/bilder-varianten.mjs` mit dem eigenen, aktuellen
+  sharp. Behoben sind sie erst in Astro 7; der Umstieg ist ein eigenes
+  Vorhaben, mit gründlichem Test der Übergänge.
+- **wrangler** (das Aufspiel-Werkzeug) ist im Workflow auf eine genaue
+  Fassung festgelegt (`wrangler@4.176.0`): Beim Aufspielen liegt das
+  Cloudflare-Token in der Umgebung, und eine kompromittierte neue Fassung
+  von npm soll es nie zu sehen bekommen. Etwa einmal im Jahr — oder wenn
+  das Aufspielen mit einer Meldung über eine veraltete Fassung abbricht —
+  die Zahl in `.github/workflows/veroeffentlichen.yml` auf die aktuelle
+  Fassung setzen (`npm view wrangler version`) und den nächsten Lauf unter
+  GitHub → Actions beobachten.
 - **Jährlich:** Resend-Konto und Domain-Rechnung im Blick behalten. Das
   GitHub-Token läuft seit Dezember 2026 nicht mehr ab (siehe oben).
 

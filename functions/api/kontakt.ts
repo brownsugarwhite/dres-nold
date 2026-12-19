@@ -26,6 +26,11 @@ type Kontext = { request: Request; env: Env };
 /** Mindestzeit zwischen Seitenaufruf und Absenden — Roboter sind schneller */
 const MINDESTDAUER_MS = 3000;
 
+/** Mehr braucht keine echte Anfrage (die Nachricht hat höchstens 5 000
+    Zeichen, auch in Emoji kodiert bleibt das darunter). Größeres wird
+    gar nicht erst gelesen. */
+const HOECHSTENS_BYTES = 64 * 1024;
+
 const text = (wert: unknown, max: number) =>
   typeof wert === 'string' ? wert.trim().slice(0, max) : '';
 
@@ -58,9 +63,14 @@ function antworten(request: Request, ok: boolean, fehler?: string, status = ok ?
 }
 
 export async function onRequestPost({ request, env }: Kontext): Promise<Response> {
+  if (Number(request.headers.get('content-length') || 0) > HOECHSTENS_BYTES) {
+    return antworten(request, false, 'Die Nachricht ist zu lang. Bitte kürzen Sie sie oder schreiben Sie uns eine E-Mail.', 413);
+  }
   const f = await felderLesen(request);
 
-  const name = text(f.name, 100);
+  /* Der Name steht auch im Betreff: keine Zeilenumbrüche oder
+     Steuerzeichen, die dort etwas anrichten könnten */
+  const name = text(f.name, 100).replace(/[\u0000-\u001f\u007f]+/g, ' ');
   const email = text(f.email, 200);
   const telefon = text(f.telefon, 40);
   const nachricht = text(f.nachricht, 5000);

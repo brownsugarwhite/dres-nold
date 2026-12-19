@@ -21,6 +21,7 @@
  */
 import { DATEI_TITEL, istDatei, pruefen, zusatzregeln, zusammenhangPruefen, type Bereich, type Seitenaufbau } from '../../src/content/schema';
 import { Konflikt, dateienSchreiben, geaenderteDateien, standLesen, textLesen, type GithubUmgebung } from '../../src/server/github';
+import { ohneAnmeldung } from '../../src/server/access';
 
 type Kontext = { request: Request; env: GithubUmgebung; data: { person?: string } };
 
@@ -33,6 +34,8 @@ const json = (daten: unknown, status = 200) =>
 const pfadVon = (datei: string) => `src/content/${datei}.json`;
 
 export async function onRequestPost({ request, env, data }: Kontext): Promise<Response> {
+  const abgewiesen = ohneAnmeldung(data);
+  if (abgewiesen) return abgewiesen;
   let eingabe: { basis?: string; aenderungen?: { datei?: string; daten?: unknown }[]; bereich?: string };
   try {
     eingabe = (await request.json()) as typeof eingabe;
@@ -44,7 +47,11 @@ export async function onRequestPost({ request, env, data }: Kontext): Promise<Re
     return json({ ok: false, fehler: ['Die Redaktion wurde erneuert. Bitte die Seite neu laden (Ihre Eingaben bitte vorher kopieren).'] }, 410);
   }
   const { basis, aenderungen } = eingabe;
-  if (!basis) return json({ ok: false, fehler: ['Bitte die Redaktion neu laden und es noch einmal versuchen (eigene Texte vorher kopieren).'] }, 400);
+  /* basis ist die Prüfsumme eines Commits (40 Zeichen 0–9, a–f) — sie
+     wandert in Adressen der GitHub-API und darf nichts anderes sein */
+  if (typeof basis !== 'string' || !/^[0-9a-f]{40}$/.test(basis)) {
+    return json({ ok: false, fehler: ['Bitte die Redaktion neu laden und es noch einmal versuchen (eigene Texte vorher kopieren).'] }, 400);
+  }
   if (!Array.isArray(aenderungen) || aenderungen.length === 0) return json({ ok: false, fehler: ['Nichts zu speichern'] }, 400);
 
   /* ---- Prüfen ---- */

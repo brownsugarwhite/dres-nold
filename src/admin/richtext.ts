@@ -13,7 +13,7 @@
  * Websites, E-Mail und Telefon. Ein Verweis lässt sich nachträglich
  * ändern und wieder entfernen.
  */
-import { ERLAUBT as ERLAUBT_SERVER, VERWEIS } from '../lib/richtext-pruefen';
+import { BILD, ERLAUBT as ERLAUBT_SERVER, VERWEIS } from '../lib/richtext-pruefen';
 import { el, neueId } from './werkzeug';
 import { zielWaehlen, dateiWaehlen, formularDialog } from './dialoge';
 import { zielBeschreiben, type ZielDaten } from './ziele';
@@ -73,8 +73,12 @@ export function blockhuellenAufloesen(wurzel: Element): boolean {
 }
 
 export function htmlBereinigen(html: string): string {
-  const quelle = document.createElement('div');
-  quelle.innerHTML = html;
+  /* In ein <template> gelesen, nicht in ein <div>: Dort ist der Inhalt
+     tot — kein Bild lädt, kein onerror= läuft, auch nicht bei Text, der
+     aus einer fremden Seite eingefügt wurde (Dezember 2026). */
+  const vorlage = document.createElement('template');
+  vorlage.innerHTML = html;
+  const quelle = vorlage.content;
 
   /* Gebaut wird eine neue, saubere Fassung — statt die alte an Ort und
      Stelle umzubauen. Beim Umbauen an Ort und Stelle wurde der Inhalt
@@ -103,7 +107,7 @@ export function htmlBereinigen(html: string): string {
         /* Bilder dürfen nur von dieser Seite kommen — kein fremder
            Server, kein `data:`. Sonst würde die Redaktion versehentlich
            eine externe Ressource einbauen (siehe CLAUDE.md). */
-        if (attr.name === 'src' && !/^\/[a-z0-9._\-/]+$/i.test(attr.value)) continue;
+        if (attr.name === 'src' && !BILD.test(attr.value)) continue;
         neu.setAttribute(attr.name, attr.value);
       }
       if (tag === 'img' && !neu.getAttribute('src')) continue;

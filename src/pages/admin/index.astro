@@ -50,7 +50,7 @@ const symbole = ORDNER.flatMap(([ordner]) => {
 
   <p class="nur-vorleser" data-ansage aria-live="assertive"></p>
 
-  <script type="application/json" data-symbole set:html={JSON.stringify(symbole)} />
+  <script type="application/json" data-symbole set:html={JSON.stringify(symbole).replace(/</g, '\\u003c')} />
 </Redaktion>
 
 <script>

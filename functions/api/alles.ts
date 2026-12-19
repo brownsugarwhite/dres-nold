@@ -17,8 +17,9 @@
  */
 import { dateien } from '../../src/content/schema';
 import { standLesen, textLesen, type GithubUmgebung } from '../../src/server/github';
+import { ohneAnmeldung } from '../../src/server/access';
 
-type Kontext = { env: GithubUmgebung };
+type Kontext = { env: GithubUmgebung; data: { person?: string } };
 
 const json = (daten: unknown, status = 200) =>
   new Response(JSON.stringify(daten), {
@@ -26,7 +27,9 @@ const json = (daten: unknown, status = 200) =>
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
   });
 
-export async function onRequestGet({ env }: Kontext): Promise<Response> {
+export async function onRequestGet({ env, data }: Kontext): Promise<Response> {
+  const abgewiesen = ohneAnmeldung(data);
+  if (abgewiesen) return abgewiesen;
   try {
     const stand = await standLesen(env);
     const inhalte = await Promise.all(

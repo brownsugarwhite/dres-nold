@@ -52,10 +52,13 @@ export const datum = z
   .string()
   .regex(/^(\d{4}-\d{2}-\d{2})?$/, 'Datum im Format JJJJ-MM-TT');
 
-/** Pfad unterhalb von public/ (z. B. /bilder/team/paul.jpg) oder leer */
+/** Pfad unterhalb von public/ (z. B. /bilder/team/paul.jpg) oder leer —
+    ohne „//" (das wäre ein fremder Server) und ohne „..“ (das führte beim
+    Bauen aus public/ hinaus) */
 export const pfad = z
   .string()
-  .regex(/^(\/[a-z0-9._\-/]+)?$/i, 'Pfad muss mit / beginnen und darf nur Buchstaben, Ziffern, . _ - enthalten');
+  .regex(/^(\/[a-z0-9._\-/]+)?$/i, 'Pfad muss mit / beginnen und darf nur Buchstaben, Ziffern, . _ - enthalten')
+  .refine((p) => !p.includes('//') && !/\/\.\.(\/|$)/.test(p), 'Pfad darf weder „//“ noch „..“ enthalten');
 
 /** Kennung, die in Adressen vorkommt: klein, Bindestriche */
 export const kennung = z

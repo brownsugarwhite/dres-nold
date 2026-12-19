@@ -29,6 +29,7 @@
  * damit ein „logo.svg" nicht das Logo der Seite überschreibt.
  */
 import { dateiSchreiben, ordnerLesen, type GithubUmgebung } from '../../src/server/github';
+import { ohneAnmeldung } from '../../src/server/access';
 
 type Kontext = { request: Request; env: GithubUmgebung; data: { person?: string } };
 
@@ -113,15 +114,33 @@ export function anfangPasst(art: Art, bytes: Uint8Array): boolean {
  */
 export function svgPruefen(text: string): string | null {
   if (!/<svg[\s>]/i.test(text)) return 'Die Datei ist keine SVG-Grafik';
-  if (/<script[\s>]/i.test(text)) return 'Die SVG enthält ein Skript';
-  if (/<foreignObject[\s>]/i.test(text)) return 'Die SVG enthält eingebettetes HTML';
-  if (/\son[a-z]+\s*=/i.test(text)) return 'Die SVG enthält Skript-Anweisungen (on…)';
-  if (/javascript:/i.test(text)) return 'Die SVG enthält Skript-Verweise';
+  /* Eigene Zeichen-Definitionen können alles verstecken, was unten
+     geprüft wird; heutige Grafikprogramme schreiben keine mehr. */
+  if (/<!ENTITY/i.test(text)) return 'Die SVG enthält eigene Zeichen-Definitionen (<!ENTITY …>)';
+
+  /* Erst Zeichenreferenzen auflösen (&#106; ist „j") und für die
+     Adressen Leer- und Steuerzeichen entfernen — sonst ließe sich
+     „javascript:" als „&#106;avascript:" oder „java&#9;script:"
+     verstecken (Dezember 2026). Elemente werden auch mit Vorsilbe
+     erkannt: <s:script> ist ein Skript, wenn s auf SVG zeigt. */
+  const zeichen = (n: number) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '');
+  const klar = text
+    .replace(/&#x([0-9a-f]+);?/gi, (_, h: string) => zeichen(parseInt(h, 16)))
+    .replace(/&#(\d+);?/g, (_, d: string) => zeichen(Number(d)));
+  const dicht = klar.replace(/[\u0000-\u0020\u007f]+/g, '');
+
+  if (/<([\w.-]+:)?script[\s>/]/i.test(klar)) return 'Die SVG enthält ein Skript';
+  if (/<([\w.-]+:)?foreignObject[\s>/]/i.test(klar)) return 'Die SVG enthält eingebettetes HTML';
+  if (/<([\w.-]+:)?(set|animate)[\s/][^>]*attributeName\s*=\s*["']\s*(on|[\w.-]*:?href)/i.test(klar)) {
+    return 'Die SVG ändert Verweise oder Skript-Anweisungen per Animation';
+  }
+  if (/\s([\w.-]+:)?on[a-z]+\s*=/i.test(klar)) return 'Die SVG enthält Skript-Anweisungen (on…)';
+  if (/javascript:/i.test(dicht)) return 'Die SVG enthält Skript-Verweise';
   /* href, xlink:href, src, url(…) und @import dürfen nur auf die Datei
      selbst (#…) oder auf eingebettete Daten zeigen — nie nach draußen.
      xmlns="http://www.w3.org/…" ist nur ein Namensraum und bleibt erlaubt. */
-  if (/(?:href|src)\s*=\s*["']\s*(?:https?:)?\/\//i.test(text)) return 'Die SVG lädt etwas von einem fremden Server';
-  if (/url\(\s*["']?\s*(?:https?:)?\/\//i.test(text) || /@import/i.test(text)) return 'Die SVG lädt etwas von einem fremden Server';
+  if (/(?:href|src)=["']?(?:https?:)?\/\//i.test(dicht)) return 'Die SVG lädt etwas von einem fremden Server';
+  if (/url\(["']?(?:https?:)?\/\//i.test(dicht) || /@import/i.test(dicht)) return 'Die SVG lädt etwas von einem fremden Server';
   return null;
 }
 
@@ -144,6 +163,8 @@ export function nameBereinigen(name: string): string {
 }
 
 export async function onRequestPost({ request, env, data }: Kontext): Promise<Response> {
+  const abgewiesen = ohneAnmeldung(data);
+  if (abgewiesen) return abgewiesen;
   const form = await request.formData().catch(() => null);
   const datei = form?.get('datei');
   const ordner = String(form?.get('ordner') || 'allgemein');

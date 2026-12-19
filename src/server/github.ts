@@ -200,7 +200,7 @@ export async function ordnerLesen(
 /** Eine Textdatei in einem bestimmten Stand */
 export async function textLesen(env: GithubUmgebung, pfad: string, ref: string): Promise<string | null> {
   const { repo } = einstellungen(env);
-  const { status, daten } = await anfrage<{ content: string }>(env, `/repos/${repo}/contents/${pfad}?ref=${ref}`, `Lesen von ${pfad}`);
+  const { status, daten } = await anfrage<{ content: string }>(env, `/repos/${repo}/contents/${pfad}?ref=${encodeURIComponent(ref)}`, `Lesen von ${pfad}`);
   if (status === 404) return null;
   if (status !== 200 || !daten) throw githubFehler(status, `Lesen von ${pfad}`);
   return new TextDecoder().decode(ausBase64(daten.content));
@@ -211,7 +211,7 @@ export async function geaenderteDateien(env: GithubUmgebung, von: string, bis: s
   if (von === bis) return [];
   const { repo } = einstellungen(env);
   const was = 'Vergleichen der Stände';
-  const { status, daten } = await anfrage<{ files?: { filename: string }[] }>(env, `/repos/${repo}/compare/${von}...${bis}`, was);
+  const { status, daten } = await anfrage<{ files?: { filename: string }[] }>(env, `/repos/${repo}/compare/${encodeURIComponent(von)}...${encodeURIComponent(bis)}`, was);
   if (status !== 200 || !daten) throw githubFehler(status, was);
   return (daten.files ?? []).map((f) => f.filename);
 }

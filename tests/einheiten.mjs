@@ -8,7 +8,7 @@
   zu einem Bündel zusammengefasst und dann geladen.
 */
 import { build } from 'esbuild';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -25,10 +25,15 @@ await build({
       export * from './src/lib/aufbau.ts';
       export * from './src/lib/verweise.ts';
       export * from './src/lib/zuschnitt.ts';
-      export { pruefen, zusatzregeln, zusammenhangPruefen } from './src/content/schema.ts';
-      export { anfangPasst, ENDUNGEN, erlaubteEndungen, nameBereinigen } from './functions/api/hochladen.ts';
+      export { pfad as pfadSchema, pruefen, zusatzregeln, zusammenhangPruefen } from './src/content/schema.ts';
+      export { anfangPasst, ENDUNGEN, erlaubteEndungen, nameBereinigen, svgPruefen, onRequestPost as hochladen } from './functions/api/hochladen.ts';
       export { githubFehler } from './src/server/github.ts';
-      export { bildPfadErlaubt } from './functions/api/bild.ts';
+      export { bildPfadErlaubt, onRequestGet as bildLesen } from './functions/api/bild.ts';
+      export { pfadFuerPruefung, istGeschuetzt, onRequest as zugangsschutz } from './functions/_middleware.ts';
+      export { ohneAnmeldung } from './src/server/access.ts';
+      export { onRequestPost as speichern } from './functions/api/save.ts';
+      export { onRequestGet as alles } from './functions/api/alles.ts';
+      export { onRequestGet as dateienListe } from './functions/api/dateien.ts';
     `,
     resolveDir: WURZEL,
     loader: 'ts',
@@ -235,6 +240,108 @@ test('Umzug ist wiederholbar: ein zweiter Lauf ändert nichts', () => {
   execFileSync('node', ['scripts/umzug-seitenaufbau.mjs'], { cwd: WURZEL });
   const nachher = execFileSync('git', ['status', '--porcelain', 'src/content'], { cwd: WURZEL }).toString();
   assert.equal(nachher, vorher);
+});
+
+/* ---- Sicherheitsprüfung vor der Übergabe (Dezember 2026) ---- */
+
+test('Zugangsschutz: jede Schreibweise von /api und /admin ist geschützt, nur das Kontaktformular nicht', () => {
+  const geschuetzt = (pfad) => m.istGeschuetzt(m.pfadFuerPruefung('https://dres-nold.de' + pfad));
+  for (const pfad of ['/api/alles', '/api/ALLES', '/API/Save', '/Api/hochladen/', '/api/dateien', '/api/bild', '/api/inhalt',
+    '/api/neu-erfunden', '/%61pi/save', '/api%2Fsave', '//api/save', '/admin', '/ADMIN/', '/admin/anleitung/']) {
+    assert.ok(geschuetzt(pfad), pfad);
+  }
+  for (const pfad of ['/', '/api/kontakt', '/API/Kontakt/', '/leistungen/implantate/', '/apis', '/administration', '/bilder/x.jpg']) {
+    assert.ok(!geschuetzt(pfad), pfad);
+  }
+});
+
+test('Zugangsschutz: ohne Anmeldung und von fremden Seiten kommt nichts durch', async () => {
+  const durch = async (url, optionen = {}, env = { ACCESS_TEAM: 'dres-nold', ACCESS_AUD: 'x' }) => {
+    let weiter = false;
+    const next = async () => { weiter = true; return new Response('ok'); };
+    const antwort = await m.zugangsschutz({ request: new Request(url, optionen), env, data: {}, next });
+    return weiter ? 'durch' : antwort.status;
+  };
+  assert.equal(await durch('https://dres-nold.de/api/ALLES'), 401);
+  assert.equal(await durch('https://dres-nold.de/api/SAVE', { method: 'POST', headers: { Origin: 'https://dres-nold.de' } }), 401);
+  assert.equal(await durch('https://dres-nold.de/api/save', { method: 'POST', headers: { Origin: 'https://boese.example' } }), 403);
+  assert.equal(await durch('https://dres-nold.de/api/hochladen', { method: 'POST' }), 403, 'ohne Origin');
+  assert.equal(await durch('https://dres-nold.de/api/kontakt', { method: 'POST' }), 'durch');
+  assert.equal(await durch('https://dres-nold.de/leistungen/implantate/'), 'durch');
+  assert.equal(await durch('http://localhost:8788/api/alles', {}, { ENTWICKLUNG: '1' }), 'durch', 'lokal mit .dev.vars');
+  assert.equal(await durch('http://127.0.0.1:8788/api/alles', {}, { ENTWICKLUNG: '1' }), 401, 'nur „localhost"');
+});
+
+test('Geschützte Schnittstellen antworten ohne geprüfte Person nicht', async () => {
+  assert.equal(m.ohneAnmeldung({ person: 'praxis@example.de' }), null);
+  assert.equal(m.ohneAnmeldung({ person: '' }).status, 401);
+  const lesen = () => new Request('https://dres-nold.de/api/x?ordner=team&pfad=/bilder/a.jpg');
+  const schreiben = () => new Request('https://dres-nold.de/api/x', { method: 'POST', body: '{}' });
+  for (const [name, aufruf] of Object.entries({
+    alles: () => m.alles({ env: {}, data: {} }),
+    dateien: () => m.dateienListe({ request: lesen(), env: {}, data: {} }),
+    bild: () => m.bildLesen({ request: lesen(), env: {}, data: {} }),
+    save: () => m.speichern({ request: schreiben(), env: {}, data: {} }),
+    hochladen: () => m.hochladen({ request: schreiben(), env: {}, data: {} }),
+  })) {
+    assert.equal((await aufruf()).status, 401, name);
+  }
+});
+
+test('Speichern: der Stand muss eine Commit-Prüfsumme sein', async () => {
+  for (const basis of ['main', '../../../../user/repos?', 'a'.repeat(40) + '/x', 42]) {
+    const request = new Request('https://dres-nold.de/api/save', {
+      method: 'POST',
+      body: JSON.stringify({ basis, aenderungen: [{ datei: 'hinweis', daten: {} }] }),
+    });
+    assert.equal((await m.speichern({ request, env: {}, data: { person: 'p' } })).status, 400, String(basis));
+  }
+});
+
+test('SVG: Skripte und fremde Adressen werden auch getarnt erkannt', () => {
+  const S = (inhalt) => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">${inhalt}</svg>`;
+  const mitVorsilbe = (inhalt) => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:s="http://www.w3.org/2000/svg">${inhalt}</svg>`;
+  const boese = {
+    'Skript': S('<script>alert(1)</script>'),
+    'Skript mit Vorsilbe': mitVorsilbe('<s:script>alert(1)</s:script>'),
+    'HTML mit Vorsilbe': mitVorsilbe('<s:foreignObject/>'),
+    'onload': '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>',
+    'javascript: als Zeichenreferenz': S('<a href="&#106;avascript:alert(1)"><text>x</text></a>'),
+    'javascript: mit Tabulator': S('<a href="java&#9;script:alert(1)"><text>x</text></a>'),
+    'fremder Server als Zeichenreferenz': S('<image href="&#104;ttps://example.com/x.png"/>'),
+    'fremder Server ohne https:': S('<image href="&#x2F;&#x2F;example.com/x.png"/>'),
+    'set ändert href': S('<a><set attributeName="href" to="https://example.com"/><text>x</text></a>'),
+    'set setzt onload': S('<set attributeName="onload" to="alert(1)"/>'),
+    'eigene Zeichen-Definition': '<!DOCTYPE svg [<!ENTITY a "javascript:alert(1)">]><svg xmlns="http://www.w3.org/2000/svg"><a href="&a;"/></svg>',
+    '@import': S('<style>@import "https://example.com/x.css";</style>'),
+  };
+  for (const [name, svg] of Object.entries(boese)) assert.ok(m.svgPruefen(svg), name);
+  assert.equal(m.svgPruefen(S('<style>.a{fill:#6c1a51}</style><path class="a" d="M0 0h10v10z"/><use href="#x"/>')), null, 'schlichtes Symbol');
+});
+
+test('SVG: die vorhandenen Symbole bestehen die Prüfung', async () => {
+  for (const ordner of ['public/icons/eigene', 'public/icons/symbole']) {
+    const namen = (await readdir(join(WURZEL, ordner)).catch(() => [])).filter((n) => n.endsWith('.svg'));
+    for (const name of namen) assert.equal(m.svgPruefen(await readFile(join(WURZEL, ordner, name), 'utf8')), null, `${ordner}/${name}`);
+  }
+});
+
+test('Redaktionstext: ein Tag ohne schließendes > wird abgewiesen', () => {
+  assert.ok(m.richtextPruefen('<p>x</p><img src=x onerror=alert(1)// ').length);
+  assert.ok(m.richtextPruefen('<p>x</p><meta http-equiv=refresh content="0;url=https://example.com/" ').length);
+  assert.ok(m.richtextPruefen('<p>a < b</p>').length);
+  assert.deepEqual(m.richtextPruefen('<p>a &lt; b</p>'), []);
+});
+
+test('Verweise und Pfade: „//anderer-server" und „..“ gelten nicht als eigene Seite', () => {
+  assert.ok(m.VERWEIS.test('/leistungen/implantate/#ablauf'));
+  assert.ok(!m.VERWEIS.test('//example.com/x'));
+  assert.ok(m.BILD.test('/bilder/abschnitte/a.webp'));
+  assert.ok(!m.BILD.test('//example.com/x.png'));
+  for (const gut of ['', '/bilder/team/paul.jpg', '/dokumente/anamnese.v2.pdf']) assert.ok(m.pfadSchema.safeParse(gut).success, gut);
+  for (const schlecht of ['//example.com/x.jpg', '/bilder/../../geheim.jpg', '/bilder/..', '/bilder//x.jpg']) {
+    assert.ok(!m.pfadSchema.safeParse(schlecht).success, schlecht);
+  }
 });
 
 test.after(() => rm(ordner, { recursive: true, force: true }));

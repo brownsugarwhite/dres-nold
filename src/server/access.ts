@@ -22,7 +22,7 @@ type Jwk = JsonWebKey & { kid: string };
 
 let schluesselCache: { zeit: number; schluessel: Jwk[] } | null = null;
 
-function b64urlZuBytes(s: string): Uint8Array {
+function b64urlZuBytes(s: string): Uint8Array<ArrayBuffer> {
   const b64 = s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=');
   const roh = atob(b64);
   const bytes = new Uint8Array(roh.length);
@@ -38,6 +38,20 @@ async function schluesselLaden(team: string): Promise<Jwk[]> {
   const daten = (await antwort.json()) as { keys: Jwk[] };
   schluesselCache = { zeit: jetzt, schluessel: daten.keys };
   return daten.keys;
+}
+
+/**
+ * Zweite Sicherung in jeder geschützten Schnittstelle: Hat die Middleware
+ * (functions/_middleware.ts) keine angemeldete Person eingetragen, wird
+ * nichts gelesen und nichts geschrieben — auch dann nicht, wenn die
+ * Middleware einmal nicht greift.
+ */
+export function ohneAnmeldung(data: { person?: unknown }): Response | null {
+  if (typeof data.person === 'string' && data.person !== '') return null;
+  return new Response('Anmeldung erforderlich. Bitte über /login anmelden.', {
+    status: 401,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+  });
 }
 
 /**
@@ -69,7 +83,7 @@ export async function angemeldetePerson(request: Request, env: AccessUmgebung): 
     if (kopf.alg !== 'RS256') return null;
     const audListe = Array.isArray(nutzlast.aud) ? nutzlast.aud : [nutzlast.aud];
     if (!audListe.includes(env.ACCESS_AUD)) return null;
-    if (nutzlast.exp * 1000 < Date.now()) return null;
+    if (typeof nutzlast.exp !== 'number' || nutzlast.exp * 1000 < Date.now()) return null;
     if (nutzlast.iss !== `https://${env.ACCESS_TEAM}.cloudflareaccess.com`) return null;
 
     const jwk = (await schluesselLaden(env.ACCESS_TEAM)).find((k) => k.kid === kopf.kid);

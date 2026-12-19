@@ -22,11 +22,13 @@ export const ERLAUBT: Record<string, string[]> = {
   img: ['src', 'alt'],
 };
 
-/** Ziel eines Verweises: eigene Seite, Sprungmarke, Web, E-Mail, Telefon */
-export const VERWEIS = /^(\/[^\s"<>]*|#[^\s"<>]*|https?:\/\/[^\s"<>]+|mailto:[^\s"<>]+|tel:[+\d\s/()-]+)$/i;
+/** Ziel eines Verweises: eigene Seite, Sprungmarke, Web, E-Mail, Telefon.
+    Eine eigene Seite beginnt mit genau einem „/" — „//anderer-server.de"
+    wäre ein fremder Server, der wie ein eigener aussieht. */
+export const VERWEIS = /^(\/(?!\/)[^\s"<>]*|#[^\s"<>]*|https?:\/\/[^\s"<>]+|mailto:[^\s"<>]+|tel:[+\d\s/()-]+)$/i;
 
-/** Bilder im Text: nur Dateien von dieser Seite */
-const BILD = /^\/[a-z0-9._\-/]+$/i;
+/** Bilder im Text: nur Dateien von dieser Seite (nicht „//…") */
+export const BILD = /^\/(?!\/)[a-z0-9._\-/]+$/i;
 
 /**
  * Liefert eine Liste lesbarer Probleme; leer heißt: alles erlaubt.
@@ -42,6 +44,11 @@ export function richtextPruefen(html: string): string[] {
   const fremd = new Set<string>();
   // Kommentare, Doctype, CDATA: kommen aus dem Editor nie
   if (/<!/.test(html)) fremd.add('Kommentare');
+  // Ein „<", das nach dem Entfernen aller vollständigen Tags übrig bleibt,
+  // gehört zu einem Tag ohne schließendes „>" (etwa ganz am Ende). Der
+  // Browser setzte es mit dem folgenden HTML der Seite zu einem Element
+  // zusammen — ungeprüft. Text-„<" speichert der Editor als &lt;.
+  if (html.replace(/<\/?[a-zA-Z][a-zA-Z0-9]*[^>]*>/g, '').includes('<')) fremd.add('unvollständige Tags');
 
   for (const treffer of html.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9]*)([^>]*)>/g)) {
     const tag = treffer[1].toLowerCase();

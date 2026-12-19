@@ -18,7 +18,7 @@
 */
 import http from 'node:http';
 import { readFile, writeFile, readdir, stat, mkdir, cp, mkdtemp } from 'node:fs/promises';
-import { join, extname, normalize } from 'node:path';
+import { join, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { build } from 'esbuild';
 
@@ -109,6 +109,10 @@ async function api(pfad, anfrage, antwort) {
     if (!art || !regeln.erlaubteEndungen(ordner).includes(endung)) return json(antwort, { ok: false, fehler: 'Diese Dateiart geht hier nicht.' }, 415);
     const bytes = new Uint8Array(await datei.arrayBuffer());
     if (!regeln.anfangPasst(art, bytes)) return json(antwort, { ok: false, fehler: `Die Datei ist keine echte ${endung.toUpperCase()}-Datei.` }, 415);
+    if (endung === 'svg') {
+      const grund = regeln.svgPruefen(new TextDecoder().decode(bytes));
+      if (grund) return json(antwort, { ok: false, fehler: `${grund} und kann nicht verwendet werden.` }, 415);
+    }
     const ziel = join(OEFFENTLICH, regeln.ORDNER[ordner]);
     await mkdir(ziel, { recursive: true });
     const vorhanden = new Set(await readdir(ziel).catch(() => []));
@@ -164,7 +168,7 @@ http.createServer(async (anfrage, antwort) => {
     if (pfad.startsWith('/api/')) return await api(pfad, anfrage, antwort);
     for (const ordner of [OEFFENTLICH, DIST]) {
       let datei = normalize(join(ordner, pfad));
-      if (!datei.startsWith(ordner)) continue;
+      if (datei !== ordner && !datei.startsWith(ordner + sep)) continue; // nur innerhalb des Ordners
       try {
         if ((await stat(datei)).isDirectory()) datei = join(datei, 'index.html');
         const inhalt = await readFile(datei);
@@ -177,4 +181,7 @@ http.createServer(async (anfrage, antwort) => {
     console.error(e);
     json(antwort, { ok: false, fehler: [String(e?.message ?? e)] }, 500);
   }
-}).listen(PORT, () => console.log(`Redaktion lokal: http://localhost:${PORT}/admin/`));
+/* Nur vom eigenen Rechner aus erreichbar: Der Server hat keine
+   Anmeldung und schreibt ins Projekt — im selben WLAN soll niemand
+   anderes daran kommen (Dezember 2026). */
+}).listen(PORT, '127.0.0.1', () => console.log(`Redaktion lokal: http://localhost:${PORT}/admin/`));

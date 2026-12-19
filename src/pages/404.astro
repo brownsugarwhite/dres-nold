@@ -1,0 +1,20 @@
+---
+/**
+ * „Seite nicht gefunden" — Cloudflare Pages liefert diese Seite mit dem
+ * Status 404 für jede Adresse aus, die es nicht gibt.
+ *
+ * Ohne sie hält Pages das Projekt für eine Single-Page-App und zeigt bei
+ * jeder falschen Adresse die Startseite mit Status 200: Tippfehler und
+ * veraltete Verweise fallen dann nicht auf, und Suchmaschinen sehen
+ * dieselbe Seite unter beliebig vielen Adressen (Dezember 2026).
+ */
+import Textseite from '../layouts/Textseite.astro';
+---
+
+<Textseite titel="Seite nicht gefunden" beschreibung="Diese Adresse gibt es auf der Seite der Praxis Dres. Nold nicht.">
+  <p>
+    Unter dieser Adresse gibt es keine Seite. Vielleicht hat sich ein Tippfehler eingeschlichen, oder der Verweis ist
+    veraltet.
+  </p>
+  <p><a href="/">Zur Startseite</a></p>
+</Textseite>

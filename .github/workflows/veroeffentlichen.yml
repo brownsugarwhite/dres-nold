@@ -49,8 +49,11 @@ jobs:
       - name: Keine fremden Ressourcen im HTML
         run: node scripts/pruefe-externe-ressourcen.mjs
 
+      # wrangler auf eine genaue Fassung festgelegt: Beim Aufspielen liegt
+      # das Cloudflare-Token in der Umgebung — eine untergeschobene neue
+      # Fassung von npm bekäme es nie zu sehen. Erneuern: docs/betrieb.md.
       - name: Auf Cloudflare Pages aufspielen
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler pages deploy dist --project-name dres-nold --branch main --commit-dirty=true
+        run: npx --yes wrangler@4.176.0 pages deploy dist --project-name dres-nold --branch main --commit-dirty=true

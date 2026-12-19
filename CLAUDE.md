@@ -217,9 +217,13 @@ public/
   icons/        Menü-Symbole (navigation/), Kachel-Symbole (symbole/), hochgeladene (eigene/)
   fonts/        Selbst gehostete Schriften
   lottie/       Lottie-Animationen (Logo, Menüknopf)
-  _headers      Sicherheits-Header, _redirects: /login → /admin/
+  _headers      Sicherheits-Header, _redirects: /login → /admin/,
+                _routes.json: Functions laufen nur für /api und /admin
 functions/      Cloudflare Pages Functions:
-  _middleware.ts   Zugangsschutz (Cloudflare-Access-Token prüfen)
+  _middleware.ts   Zugangsschutz: alles unter /admin und /api außer /api/kontakt —
+                   Pfad in Kleinbuchstaben geprüft (der Router achtet nicht auf
+                   Groß/klein), Schreiben nur mit eigenem Origin; jede geschützte
+                   Schnittstelle ruft zusätzlich ohneAnmeldung(data) auf
   api/alles.ts     liefert der Redaktion alle Inhalte samt Stand aus dem Repo
   api/save.ts      speichert alle Redaktionsänderungen als einen Commit
   api/hochladen.ts Bilder, Symbole und Dateien (Endung und Dateianfang geprüft, [skip ci])
