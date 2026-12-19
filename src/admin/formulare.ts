@@ -252,32 +252,47 @@ function eingebaut(art: string, inhalte: () => Inhalte): Ansicht {
           ],
         },
       ], '/#leistungen');
-    case 'team':
+    case 'team': {
+      /* Wie der Aufklapp-Knopf einer Gruppe heißt — leer: „Tätigkeiten".
+         Das Listenfeld jeder Person trägt diesen Namen (Florian,
+         19. Dezember 2026: „oder wie der Knopf oben heißt" war unklar). */
+      const knopfName = (gruppe: unknown) => {
+        const t = inhalte().team as { taetigkeiten_titel_aerzte?: string; taetigkeiten_titel_team?: string };
+        return (gruppe === 'aerzte' ? t.taetigkeiten_titel_aerzte : t.taetigkeiten_titel_team)?.trim() || 'Tätigkeiten';
+      };
       return ansicht([
         { titel: 'Überschrift', datei: 'startseite', pfad: () => ['team'], felder: ueberschrift(false) },
         {
+          titel: 'Knopf zum Aufklappen', datei: 'team', pfad: () => [],
+          hilfe: 'Unter Name und Funktion steht ein Knopf, hinter dem die Liste einer Person aufklappt. So heißt er — '
+            + 'zum Beispiel „Schwerpunkte" bei den Ärztinnen und Ärzten. Leer lassen: „Tätigkeiten".',
+          felder: [
+            { typ: 'text', name: 'taetigkeiten_titel_aerzte', label: 'Bei Ärztinnen und Ärzten', platzhalter: 'Tätigkeiten' },
+            { typ: 'text', name: 'taetigkeiten_titel_team', label: 'Beim Praxisteam', platzhalter: 'Tätigkeiten' },
+          ],
+        },
+        {
           titel: 'Personen', datei: 'team', pfad: () => [],
           felder: [{
-            typ: 'text', name: 'taetigkeiten_titel_aerzte', label: 'Knopf zum Aufklappen — Ärztinnen und Ärzte', platzhalter: 'Tätigkeiten',
-            hilfe: 'So heißt der Knopf, hinter dem die Liste einer Person aufklappt, z. B. „Schwerpunkte". Leer lassen: „Tätigkeiten".',
-          }, {
-            typ: 'text', name: 'taetigkeiten_titel_team', label: 'Knopf zum Aufklappen — Praxisteam', platzhalter: 'Tätigkeiten',
-            hilfe: 'Leer lassen: „Tätigkeiten".',
-          }, {
             typ: 'eintraege', name: 'eintraege', label: 'Personen', einzahl: 'Person', geschlecht: 'w', standard: true, titelfeld: 'name',
             hilfe: 'Wer ausscheidet: ausschalten statt entfernen — so bleibt das Foto erhalten.',
             unterzeile: (e) => String(e.funktion ?? '').split('\n').map((z) => z.trim()).filter(Boolean).join(' · '),
-            felder: [
+            felder: (e) => [
               { typ: 'text', name: 'name', label: 'Name' },
               { typ: 'segment', name: 'gruppe', label: 'Gruppe', optionen: [{ wert: 'aerzte', label: 'Ärztinnen und Ärzte' }, { wert: 'team', label: 'Praxisteam' }] },
               { typ: 'mehrzeilig', name: 'funktion', label: 'Funktion', hilfe: 'Je Zeile eine. Stehen auf der Seite untereinander.' },
-              { typ: 'liste', name: 'taetigkeiten', label: 'Tätigkeiten (oder wie der Knopf oben heißt)', hilfe: 'Je Zeile eine. Klappen auf der Seite unter Name und Funktion auf — bei Ärztinnen und Ärzten wie beim Praxisteam.' },
+              {
+                typ: 'liste', name: 'taetigkeiten', label: knopfName(e.gruppe),
+                hilfe: `Je Zeile ein Punkt. Klappt auf der Seite hinter dem Knopf „${knopfName(e.gruppe)}" unter Name und Funktion auf. `
+                  + 'Wie der Knopf heißt, steht oben im Teil „Knopf zum Aufklappen".',
+              },
               { typ: 'bild', name: 'foto', label: 'Foto', ordner: 'team', altName: 'foto_alt', hilfe: 'Hochformat vor weißem Hintergrund, wie die vorhandenen.', zuschnitt: { name: 'foto_ausschnitt', art: 'team' } },
             ],
             neu: () => ({ name: '', gruppe: 'team', funktion: '', taetigkeiten: [], foto: '', foto_alt: '' }),
           }],
         },
       ], '/#team');
+    }
     case 'stellen':
       return ansicht([{
         titel: 'Stellenangebote', datei: 'stellen', pfad: () => [],

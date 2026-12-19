@@ -102,8 +102,9 @@ das ein Fall für die Betreuung (Blockart „Menüpunkt").
 - **Team:** Bei der **Funktion** je Zeile eine — sie stehen auf der Seite
   untereinander. Die **Tätigkeiten** klappen unter Name und Funktion auf,
   bei Ärztinnen und Ärzten wie beim Praxisteam. Wie der Knopf dafür heißt
-  („Tätigkeiten", „Schwerpunkte" …), steht ganz oben im Formular „Team",
-  für beide Gruppen getrennt.
+  („Tätigkeiten", „Schwerpunkte" …), legen Sie im Formular „Team" im Teil
+  **„Knopf zum Aufklappen"** fest, für beide Gruppen getrennt. Das Feld bei
+  jeder Person trägt dann denselben Namen.
 - **Neuigkeiten:** Ist nur ein Beitrag eingeschaltet, steht er breit da —
   Bild links, Text rechts. Ab zwei Beiträgen stehen sie als Karten
   nebeneinander.
