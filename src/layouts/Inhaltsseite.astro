@@ -41,9 +41,13 @@ interface Props {
   /** „Alle Neuigkeiten" oder „Zur Startseite" */
   zurueck: string;
   breit?: boolean;
+  /** Morpht die ganze Karte in die Seite (true) — oder, bei einer
+      breiten Karte, nur das Bild? Ein einzelner Beitrag steht auf der
+      Startseite breit da (Blog.astro). */
+  kartenname?: boolean;
 }
 
-const { adresse, titel, beschreibung = '', datum = '', kicker = '', bild = '', bild_alt = '', bild_ausschnitt, abschnitte, dateien = [], zurueck, breit = false } = Astro.props;
+const { adresse, titel, beschreibung = '', datum = '', kicker = '', bild = '', bild_alt = '', bild_ausschnitt, abschnitte, dateien = [], zurueck, breit = false, kartenname = true } = Astro.props;
 const name = morphName(adresse);
 
 /* Die aufbereitete Fassung (lib/bilder.ts): mit gewähltem Ausschnitt
@@ -74,7 +78,7 @@ const anhaenge = dateien.filter((d) => d.datei);
   <Navigation />
 
   <main id="inhalt" class="beitragsseite">
-    <article class:list={['beitrag', 'karte', { 'beitrag--breit': breit }]} transition:name={`beitrag-${name}`}>
+    <article class:list={['beitrag', 'karte', { 'beitrag--breit': breit, 'beitrag--ohne-kartenname': !kartenname }]} transition:name={`beitrag-${name}`}>
       <span class="schliessen-wache" data-schliessen-wache aria-hidden="true"></span>
       <div class="schliessen-halter" data-schliessen-halter>
         <a class="schliessen" href="/" data-zurueck aria-label={`${titel} schließen`}>
@@ -157,7 +161,8 @@ const anhaenge = dateien.filter((d) => d.datei);
 
   /* Eigene Seiten: Nur das Titelbild morpht aus der Ankündigungskarte
      — der Rest kommt mit der Seite (BeitragKarte.astro, „breit") */
-  .beitrag.beitrag--breit {
+  .beitrag.beitrag--breit,
+  .beitrag.beitrag--ohne-kartenname {
     view-transition-name: none;
   }
 

@@ -93,11 +93,20 @@ das ein Fall für die Betreuung (Blockart „Menüpunkt").
 ## Einträge (Personen, Beiträge, Leistungen …)
 
 - **Aufklappen:** auf den Namen des Eintrags klicken.
-- **Reihenfolge:** am Griff ⠿ ziehen oder „▲ nach oben" / „▼ nach unten".
+- **Reihenfolge:** am Griff ⠿ ziehen — die anderen Einträge machen beim
+  Ziehen sichtbar Platz — oder „▲ nach oben" / „▼ nach unten".
 - **Ausblenden statt löschen:** „Auf der Seite zeigen" ausschalten. Der
   Eintrag bleibt erhalten — praktisch, wenn jemand zurückkommt.
 - **Kennung:** wird beim ersten Speichern aus dem Titel gebildet und ist
   danach fest (sie steht in der Adresse).
+- **Team:** Bei der **Funktion** je Zeile eine — sie stehen auf der Seite
+  untereinander. Die **Tätigkeiten** klappen unter Name und Funktion auf,
+  bei Ärztinnen und Ärzten wie beim Praxisteam. Wie der Knopf dafür heißt
+  („Tätigkeiten", „Schwerpunkte" …), steht ganz oben im Formular „Team",
+  für beide Gruppen getrennt.
+- **Neuigkeiten:** Ist nur ein Beitrag eingeschaltet, steht er breit da —
+  Bild links, Text rechts. Ab zwei Beiträgen stehen sie als Karten
+  nebeneinander.
 
 ## Bilder und Dateien
 
@@ -117,7 +126,9 @@ Hochgeladenes nehmen.
 **Was ist auf dem Bild zu sehen?** — diese Zeile ist Pflicht. Sie wird
 Menschen vorgelesen, die das Bild nicht sehen, und hilft auch Google.
 
-Hochgeladenes ist erst nach dem Veröffentlichen online.
+Hochgeladenes ist erst nach dem Veröffentlichen online. In der Redaktion
+ist die Vorschau trotzdem sofort zu sehen — sie kommt bis dahin direkt
+aus dem Speicher der Inhalte.
 
 ### Den Ausschnitt wählen
 
@@ -183,7 +194,7 @@ letzten. Im Seitenplan steht, ob er gerade an, geplant oder abgelaufen ist.
 | „Inzwischen hat jemand anderes dasselbe geändert" | Jemand hat gleichzeitig gearbeitet. Die eigenen Texte kopieren, Seite neu laden, Änderung noch einmal machen. |
 | „Das Menü hat Platz für 7 Punkte" | Einen Menüpunkt ausschalten oder ihn als Unterpunkt eines anderen anlegen. |
 | „Dieses Ziel gibt es nicht (mehr)" | Ein Verweis zeigt auf etwas Gelöschtes. Neues Ziel wählen. |
-| „Das Bild lässt sich hier nicht laden" (beim Ausschnitt) | Das Bild ist hochgeladen, aber noch nicht online — die Redaktion wurde seither neu geladen. Erst veröffentlichen, etwa eine Minute warten, dann den Ausschnitt wählen. |
+| „Das Bild lässt sich gerade nicht laden" (beim Ausschnitt) | Die Redaktion neu laden und es noch einmal versuchen. Bleibt es dabei, die Betreuung fragen. |
 | „Keine Verbindung zum Server" | Internetverbindung prüfen, dann noch einmal auf „Veröffentlichen" drücken. Die Eingaben stehen noch da. |
 | „Der Text enthält Formatierungen aus einem anderen Programm" | Der Text kam aus Word oder einer Website. Im genannten Feld den Text markieren, ausschneiden und als reinen Text wieder einfügen (Mac: Cmd + Umschalt + V, Windows: Strg + Umschalt + V), dann mit der Leiste gestalten. |
 | „GitHub … ist gerade nicht erreichbar oder gestört" | Ein paar Minuten warten, dann noch einmal versuchen. Es geht nichts verloren. |

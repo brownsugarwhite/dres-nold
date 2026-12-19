@@ -111,6 +111,22 @@ export async function dateiLesen(
 }
 
 /**
+ * Liest eine Datei unverändert (Bytes) aus dem Repo — für die Vorschau
+ * hochgeladener Bilder, die noch nicht veröffentlicht sind
+ * (functions/api/bild.ts). `null`, wenn es sie nicht gibt.
+ */
+export async function rohLesen(env: GithubUmgebung, pfad: string): Promise<ArrayBuffer | null> {
+  const { repo, zweig } = einstellungen(env);
+  const was = `Lesen von ${pfad}`;
+  const antwort = await holen(`${API}/repos/${repo}/contents/${pfad}?ref=${encodeURIComponent(zweig)}`, {
+    headers: { ...kopf(env), Accept: 'application/vnd.github.raw' },
+  }, was);
+  if (antwort.status === 404) return null;
+  if (!antwort.ok) throw githubFehler(antwort.status, was);
+  return antwort.arrayBuffer();
+}
+
+/**
  * Schreibt eine Datei ins Repo (neu oder geändert) als eigenen Commit.
  * `sha` ist die Kennung des bisherigen Standes — GitHub verweigert das
  * Schreiben, wenn sich die Datei inzwischen geändert hat. So gehen

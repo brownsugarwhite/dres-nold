@@ -119,6 +119,26 @@ async function api(pfad, anfrage, antwort) {
     return json(antwort, { ok: true, pfad: `/${regeln.ORDNER[ordner]}/${name}`, name });
   }
 
+  /* Hochgeladene Bilder für die Vorschau (functions/api/bild.ts): aus
+     der Kopie oder aus public/ — wie online aus dem Repo */
+  if (pfad === '/api/bild') {
+    const bild = new URL(anfrage.url, 'http://x').searchParams.get('pfad') ?? '';
+    if (!/^\/(bilder|icons\/eigene)\/[a-z0-9._\-/]+\.(jpe?g|png|webp|gif|svg)$/i.test(bild) || bild.includes('..')) {
+      antwort.writeHead(400).end('Kein erlaubter Bildpfad');
+      return;
+    }
+    for (const ordner of [OEFFENTLICH, join(WURZEL, 'public')]) {
+      try {
+        const inhalt = await readFile(join(ordner, bild));
+        antwort.writeHead(200, { 'content-type': TYPEN[extname(bild).toLowerCase()] ?? 'image/jpeg', 'cache-control': 'private, max-age=300' });
+        antwort.end(inhalt);
+        return;
+      } catch { /* im nächsten Ordner */ }
+    }
+    antwort.writeHead(404).end('Nicht gefunden');
+    return;
+  }
+
   if (pfad === '/api/dateien') {
     const ordner = new URL(anfrage.url, 'http://x').searchParams.get('ordner') || 'dokumente';
     if (!regeln.ORDNER[ordner]) return json(antwort, { fehler: 'Unbekannter Ordner' }, 400);

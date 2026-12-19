@@ -258,14 +258,20 @@ function eingebaut(art: string, inhalte: () => Inhalte): Ansicht {
         {
           titel: 'Personen', datei: 'team', pfad: () => [],
           felder: [{
+            typ: 'text', name: 'taetigkeiten_titel_aerzte', label: 'Knopf zum Aufklappen — Ärztinnen und Ärzte', platzhalter: 'Tätigkeiten',
+            hilfe: 'So heißt der Knopf, hinter dem die Liste einer Person aufklappt, z. B. „Schwerpunkte". Leer lassen: „Tätigkeiten".',
+          }, {
+            typ: 'text', name: 'taetigkeiten_titel_team', label: 'Knopf zum Aufklappen — Praxisteam', platzhalter: 'Tätigkeiten',
+            hilfe: 'Leer lassen: „Tätigkeiten".',
+          }, {
             typ: 'eintraege', name: 'eintraege', label: 'Personen', einzahl: 'Person', geschlecht: 'w', standard: true, titelfeld: 'name',
             hilfe: 'Wer ausscheidet: ausschalten statt entfernen — so bleibt das Foto erhalten.',
-            unterzeile: (e) => String(e.funktion ?? ''),
+            unterzeile: (e) => String(e.funktion ?? '').split('\n').map((z) => z.trim()).filter(Boolean).join(' · '),
             felder: [
               { typ: 'text', name: 'name', label: 'Name' },
               { typ: 'segment', name: 'gruppe', label: 'Gruppe', optionen: [{ wert: 'aerzte', label: 'Ärztinnen und Ärzte' }, { wert: 'team', label: 'Praxisteam' }] },
-              { typ: 'text', name: 'funktion', label: 'Funktion' },
-              { typ: 'liste', name: 'taetigkeiten', label: 'Tätigkeiten', hilfe: 'Je Zeile eine. Klappen auf der Seite beim Klick auf den Namen auf.' },
+              { typ: 'mehrzeilig', name: 'funktion', label: 'Funktion', hilfe: 'Je Zeile eine. Stehen auf der Seite untereinander.' },
+              { typ: 'liste', name: 'taetigkeiten', label: 'Tätigkeiten (oder wie der Knopf oben heißt)', hilfe: 'Je Zeile eine. Klappen auf der Seite unter Name und Funktion auf — bei Ärztinnen und Ärzten wie beim Praxisteam.' },
               { typ: 'bild', name: 'foto', label: 'Foto', ordner: 'team', altName: 'foto_alt', hilfe: 'Hochformat vor weißem Hintergrund, wie die vorhandenen.', zuschnitt: { name: 'foto_ausschnitt', art: 'team' } },
             ],
             neu: () => ({ name: '', gruppe: 'team', funktion: '', taetigkeiten: [], foto: '', foto_alt: '' }),

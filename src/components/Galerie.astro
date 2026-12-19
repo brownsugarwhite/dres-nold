@@ -33,7 +33,7 @@ const bilder = galerie.eintraege
   .sort((a, b) => a.position - b.position);
 
 /** Die aufbereitete Fassung (lib/bilder.ts): mit gewähltem Ausschnitt
-    dessen Zuschnitt (3 : 2, auf Handys zeigt der Rahmen die Mitte davon
+    dessen Zuschnitt (4 : 3, auf Handys zeigt der Rahmen die Mitte davon
     in 4 : 5), sonst das ganze Foto verkleinert */
 const quelle = (b: { bild: string; bild_ausschnitt?: Ausschnitt }) => bildFuer(b.bild, b.bild_ausschnitt, 'galerie').src;
 
@@ -107,16 +107,20 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
     animation: galerie-lauf 70s linear infinite;
   }
 
-  /* Feste Höhe wie `.swiper` der Vorlage, im Format 3 : 2 — etwas
-     breiter als die Fotos selbst (Florian, 17. Oktober 2026). Das Bild
-     ist darin um 30 % größer als sein Rahmen und wandert beim
-     Durchlaufen deutlich gegen das Band (Parallaxe, Skript unten;
-     Florian, 17. Oktober 2026: „deutlich mehr"). */
+  /* Feste Höhe wie `.swiper` der Vorlage, im Format 4 : 3 (Florian,
+     19. Dezember 2026; vorher 3 : 2). Das Bild ist darin um 10 % größer
+     als sein Rahmen und wandert beim Durchlaufen gegen das Band
+     (Parallaxe, Skript unten). Bis zum 19. Dezember waren es 30 % und
+     14 % Weg — das schnitt gut ein Drittel der Fotohöhe ab („bitte nicht
+     so sehr in der Höhe beschneiden"). `--galerie-zoom` und der Weg im
+     Skript (`PARALLAXE`) gehören zusammen: Der Weg darf höchstens die
+     Hälfte des Überstands sein, sonst blitzt der Rand. */
   .galerie__bild {
+    --galerie-zoom: 1.1;
     flex: none;
     margin: 0;
     height: clamp(230px, 32vw, 430px);
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
   }
 
@@ -126,7 +130,7 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
     height: 100%;
     max-width: none;
     object-fit: cover;
-    transform: translateX(var(--parallaxe, 0px)) scale(1.3);
+    transform: translateX(var(--parallaxe, 0px)) scale(var(--galerie-zoom));
     /* Sonst nimmt der Browser das Bild selbst als Ziehgut auf */
     -webkit-user-drag: none;
     user-select: none;
@@ -290,11 +294,14 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
        sind im Band dieselbe Stelle, auf der Leiste aber nicht */
     let amEnde = false;
 
-    /* Parallaxe: Jedes Bild wandert in seinem Rahmen deutlich gegen die
-       Laufrichtung — um bis zu 14 % seiner Breite (es ist um 30 %
-       vergrößert, damit der Rahmen immer gefüllt bleibt), je nachdem, wie weit
+    /* Parallaxe: Jedes Bild wandert in seinem Rahmen gegen die
+       Laufrichtung — um bis zu 4,5 % seiner Breite, je nachdem, wie weit
        sein Rahmen von der Fenstermitte entfernt ist. Berechnet aus dem
-       Stand der Animation und der Lage im Band, ohne zu messen. */
+       Stand der Animation und der Lage im Band, ohne zu messen.
+       Höchstens die Hälfte des Überstands aus `--galerie-zoom` (1,1 →
+       5 % je Seite), sonst blitzt der Rand (bis 19. Dezember 2026: 14 %
+       bei 1,3 — das schnitt zu viel von der Höhe ab). */
+    const PARALLAXE = 0.045;
     const rahmen = [...band.children] as HTMLElement[];
     const parallaxe = (a: number) => {
       const breite = document.documentElement.clientWidth;
@@ -307,7 +314,7 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
            nach links verschoben (Animation `galerie-lauf`) */
         const mitte = fx + r.offsetLeft - versatz + w / 2;
         const d = Math.max(-1, Math.min(1, (mitte - breite / 2) / breite));
-        r.style.setProperty('--parallaxe', `${(-d * 0.14 * w).toFixed(1)}px`);
+        r.style.setProperty('--parallaxe', `${(-d * PARALLAXE * w).toFixed(1)}px`);
       }
     };
 
@@ -352,6 +359,55 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
 
     const anhalten = () => { bereich.dataset.zieht = 'ja'; };
     const weiterlaufen = () => { delete bereich.dataset.zieht; };
+    const bewegungAus = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------- Schwung (Florian, 19. Dezember 2026) ----------
+       Nach dem Loslassen gleitet das Band mit dem Tempo des Wurfs weiter
+       und geht weich in seinen ruhigen Lauf über, statt sofort wieder im
+       Schritt weiterzulaufen. `tempo` in Bildpunkten je Millisekunde,
+       positiv in Laufrichtung (nach links). Solange der Schwung läuft,
+       steht die CSS-Animation (`data-zieht`) und das Skript stellt ihre
+       Zeit — danach läuft sie von genau dort weiter. */
+    const ABKLINGEN = 450; // ms — wie schnell sich das Tempo dem ruhigen Lauf nähert
+    const ruhigesTempo = () => runde() / dauer();
+    let tempo = 0;
+    let schwungBild = 0;
+    let schwungZeit = 0;
+
+    const schwingen = (jetzt: number) => {
+      const dt = Math.min(50, jetzt - schwungZeit);
+      schwungZeit = jetzt;
+      /* Über die Leiste festgehalten: ausrollen bis zum Stillstand */
+      const ziel = bereich.dataset.angehalten ? 0 : ruhigesTempo();
+      tempo = ziel + (tempo - ziel) * Math.exp(-dt / ABKLINGEN);
+      zeitSetzen(Number(lauf()?.currentTime ?? 0) + ((tempo * dt) / runde()) * dauer());
+      if (Math.abs(tempo - ziel) < 0.005) {
+        schwungBild = 0;
+        weiterlaufen();
+        return;
+      }
+      schwungBild = requestAnimationFrame(schwingen);
+    };
+
+    const schwungStoppen = () => { cancelAnimationFrame(schwungBild); schwungBild = 0; };
+    const schwungStarten = (start: number) => {
+      schwungStoppen();
+      if (bewegungAus || !lauf()) { weiterlaufen(); return; }
+      tempo = Math.max(-6, Math.min(6, start));
+      anhalten();
+      schwungZeit = performance.now();
+      schwungBild = requestAnimationFrame(schwingen);
+    };
+
+    /** Die letzten Zeigerlagen beim Ziehen — daraus das Tempo beim Loslassen */
+    let spur: { t: number; x: number }[] = [];
+    const wurfTempo = (bis: number) => {
+      const a = spur[0];
+      const b = spur[spur.length - 1];
+      /* Stand der Zeiger vor dem Loslassen still, gibt es keinen Wurf */
+      if (!a || !b || b.t <= a.t || bis - b.t > 80) return 0;
+      return -(b.x - a.x) / (b.t - a.t);
+    };
 
     /** Stand aus einer Stelle auf der Leiste. Ganz rechts bleibt der
         Reiter rechts stehen, statt an den Anfang zu springen (Florian,
@@ -371,9 +427,11 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
     const loslassen = (e: PointerEvent) => {
       if (!anBand && !anLeiste) return;
       const halter = anBand ? fenster : leiste;
+      /* Vom Band geworfen: mit Schwung weiter; von der Leiste: sofort */
+      if (anBand && e.type === 'pointerup') schwungStarten(wurfTempo(e.timeStamp));
+      else weiterlaufen();
       anBand = false;
       anLeiste = false;
-      weiterlaufen();
       if (halter?.hasPointerCapture(e.pointerId)) halter.releasePointerCapture(e.pointerId);
     };
 
@@ -382,17 +440,38 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
     fenster?.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || !lauf()) return;
       amEnde = false;
+      schwungStoppen();
       fenster.setPointerCapture(e.pointerId);
       anBand = true;
       griffX = e.clientX;
       griffZeit = Number(lauf()?.currentTime ?? 0);
+      spur = [{ t: e.timeStamp, x: e.clientX }];
       anhalten();
     });
 
     fenster?.addEventListener('pointermove', (e) => {
       if (!anBand) return;
       zeitSetzen(griffZeit - ((e.clientX - griffX) / runde()) * dauer());
+      spur.push({ t: e.timeStamp, x: e.clientX });
+      while (spur.length > 2 && e.timeStamp - spur[0].t > 100) spur.shift();
     });
+
+    /* Waagerecht wischen auf dem Trackpad (oder Umschalt und Mausrad)
+       schiebt das Band — mit dem Schwung, den das System selbst
+       mitliefert. Danach läuft es weich wieder an. Senkrechtes Scrollen
+       bleibt bei der Seite. */
+    let radRuhe = 0;
+    fenster?.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !lauf()) return;
+      e.preventDefault();
+      amEnde = false;
+      schwungStoppen();
+      anhalten();
+      const weg = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
+      zeitSetzen(Number(lauf()?.currentTime ?? 0) + (weg / runde()) * dauer());
+      window.clearTimeout(radRuhe);
+      radRuhe = window.setTimeout(() => schwungStarten(0), 140);
+    }, { passive: false });
 
     fenster?.addEventListener('pointerup', loslassen);
     fenster?.addEventListener('pointercancel', loslassen);

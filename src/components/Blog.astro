@@ -20,6 +20,12 @@ interface Props {
 const { bereich } = Astro.props;
 const beitraege = aktiveBeitraege(bereich);
 const einleitung = bereich.typ === 'blog' ? bereich.einleitung : '';
+
+/* Ein einzelner Beitrag steht als breite Karte da — Bild links, Text
+   rechts, wie die Ankündigung einer eigenen Seite; erst ab zwei die
+   Kartenreihe mit dem Text unter dem Bild (Florian, 19. Dezember 2026).
+   Allein in der Reihe war die Karte über die ganze Breite gezogen. */
+const einzeln = beitraege.length === 1;
 ---
 
 <section class="blog bereich" id={bereich.id}>
@@ -30,7 +36,7 @@ const einleitung = bereich.typ === 'blog' ? bereich.einleitung : '';
 
     <div class="blog__liste">
       {beitraege.map((b) => (
-        <BeitragKarte href={beitragAdresse(bereich, b)} bild={b.bild} bild_alt={b.bild_alt} ausschnitt={b.bild_ausschnitt} datum={b.datum} titel={b.titel} kurz={b.kurz} />
+        <BeitragKarte href={beitragAdresse(bereich, b)} bild={b.bild} bild_alt={b.bild_alt} ausschnitt={b.bild_ausschnitt} datum={b.datum} titel={b.titel} kurz={b.kurz} breit={einzeln} />
       ))}
     </div>
   </div>

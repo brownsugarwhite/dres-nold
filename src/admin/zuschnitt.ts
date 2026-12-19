@@ -20,7 +20,7 @@
  * das Foto selbst bleibt, wie es ist, und der Ausschnitt lässt sich
  * jederzeit neu wählen. Zugeschnitten wird erst beim Bauen der Seite.
  */
-import { el, neueId, vorschauVon, masseVon } from './werkzeug';
+import { el, neueId, vorschauVon, masseVon, ausDemRepo } from './werkzeug';
 import { rahmen } from './dialoge';
 import { mittig, fuerFormat, gerundet, type Ausschnitt, type ZuschnittArt } from '../lib/zuschnitt';
 
@@ -63,11 +63,19 @@ export function ausschnittWaehlen(pfad: string, aktuell: Ausschnitt | undefined,
     r.koerper.append(laden);
     const foto = el('img', { class: 'zuschnitt__foto', alt: '', draggable: false });
     foto.addEventListener('load', () => { laden.remove(); aufbauen(); }, { once: true });
+    /* Noch nicht veröffentlicht: dieselbe Datei direkt aus dem Repo
+       (functions/api/bild.ts) — erst wenn auch das nicht geht, die Meldung */
+    let ausRepo = false;
     foto.addEventListener('error', () => {
-      laden.textContent = 'Das Bild lässt sich hier nicht laden. Ein eben hochgeladenes Bild erscheint erst, '
-        + 'wenn die Seite neu gebaut ist — etwa eine Minute nach „Veröffentlichen". Dann noch einmal versuchen.';
+      if (!ausRepo && !foto.src.startsWith('data:')) {
+        ausRepo = true;
+        foto.src = ausDemRepo(pfad);
+        return;
+      }
+      laden.textContent = 'Das Bild lässt sich gerade nicht laden. Bitte die Redaktion neu laden und es noch einmal versuchen; '
+        + 'bleibt es dabei, an die Betreuung der Seite wenden.';
       laden.dataset.art = 'fehler';
-    }, { once: true });
+    });
     foto.src = vorschauVon(pfad);
 
     function aufbauen() {

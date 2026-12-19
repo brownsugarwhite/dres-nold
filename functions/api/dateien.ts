@@ -21,7 +21,7 @@ export async function onRequestGet({ request, env }: Kontext): Promise<Response>
   try {
     const liste = await ordnerLesen(env, `public/${ORDNER[ordner]}`);
     const dateien = liste
-      .filter((d) => d.type === 'file' && !/-(600|900)\.(jpe?g|png)$/i.test(d.name) && !d.name.startsWith('.'))
+      .filter((d) => d.type === 'file' && !d.name.startsWith('.'))
       .map((d) => ({ pfad: `/${ORDNER[ordner]}/${d.name}`, name: d.name, groesse: d.size }));
     return json({ dateien });
   } catch (e) {

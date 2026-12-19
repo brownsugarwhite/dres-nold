@@ -184,12 +184,17 @@ export const leistungenSchema = z.object({
 
 export const teamSchema = z.object({
   _hinweis_fuer_die_redaktion: text.optional(),
+  /** Wie der Aufklapp-Knopf unter den Personen heißt, je Gruppe — leer
+      oder fehlend: „Tätigkeiten" (Florian, 19. Dezember 2026) */
+  taetigkeiten_titel_aerzte: text.optional(),
+  taetigkeiten_titel_team: text.optional(),
   eintraege: z.array(
     z.object({
       id: kennung,
       ...basisEintrag,
       gruppe: z.enum(['aerzte', 'team']),
       name: text.min(1),
+      /** Je Zeile eine Funktion — stehen auf der Seite untereinander */
       funktion: text,
       taetigkeiten: z.array(text),
       foto: pfad,

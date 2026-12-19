@@ -11,7 +11,7 @@
  *
  * Der Zuschneide-Dialog für Bilder steht für sich in zuschnitt.ts.
  */
-import { el, hochladen, dateienLesen, groesseText, vorschauVon } from './werkzeug';
+import { el, hochladen, dateienLesen, groesseText, vorschauVon, bildZeigen } from './werkzeug';
 import { zieleSammeln, type ZielDaten } from './ziele';
 
 /* ------------------------------------------------------------------ */
@@ -197,9 +197,12 @@ function dateiAuswahl(ordner: string, nehmen: (pfad: string) => void): HTMLEleme
       vorhanden.replaceChildren();
       if (!liste.length) { vorhanden.append(el('p', { class: 'feld__hilfe', text: 'Noch nichts hochgeladen.' })); return; }
       for (const d of liste) {
+        /* Noch nicht veröffentlichte Bilder kommen direkt aus dem Repo */
+        const vorschau = el('img', { alt: '', loading: 'lazy' });
+        if (bild || ordner === 'symbole') bildZeigen(vorschau, d.pfad);
         const k = el('button', { class: bild || ordner === 'symbole' ? 'bilderliste__bild' : 'dateiliste__datei', type: 'button', title: d.name },
           bild || ordner === 'symbole'
-            ? [el('img', { src: d.pfad, alt: '', loading: 'lazy' }), el('span', { text: d.name })]
+            ? [vorschau, el('span', { text: d.name })]
             : [el('span', { class: 'dateiliste__name', text: d.name }), el('span', { class: 'marke', text: `${(d.name.split('.').pop() ?? '').toUpperCase()} · ${groesseText(d.groesse)}` })]);
         k.addEventListener('click', () => nehmen(d.pfad));
         vorhanden.append(k);

@@ -11,7 +11,7 @@
  * merkt sich, was ungespeichert ist. Auch Knöpfe (▲, ▼, Entfernen, ein
  * gewähltes Ziel) melden sich so.
  */
-import { el, neueId, kennungAus, freieKennung, vorschauVon } from './werkzeug';
+import { el, neueId, kennungAus, freieKennung, bildZeigen } from './werkzeug';
 import { texteditor } from './richtext';
 import { zielWaehlen, symbolWaehlen, dateiWaehlen, kartenWaehlen, bestaetigen } from './dialoge';
 import { zielBeschreiben, type ZielDaten } from './ziele';
@@ -210,7 +210,7 @@ function bildFeld(feld: Extract<Feld, { typ: 'bild' }>, wert: Wert, umgebung: Ei
   const zeigen = () => {
     vorschau.hidden = !pfad;
     leer.hidden = !!pfad;
-    if (pfad) vorschau.src = vorschauVon(pfad);
+    if (pfad) bildZeigen(vorschau, pfad);
     waehlen.textContent = pfad ? 'Anderes Bild …' : 'Bild wählen …';
     entfernen.hidden = !pfad;
     if (altFeld) altFeld.hidden = !pfad;
@@ -310,7 +310,7 @@ function symbolFeld(feld: Basis, wert: Wert, umfeld: Umfeld): Baustein {
   const zeigen = () => {
     bild.hidden = !pfad;
     leer.hidden = !!pfad;
-    if (pfad) bild.src = vorschauVon(pfad);
+    if (pfad) bildZeigen(bild, pfad);
     waehlen.textContent = pfad ? 'Anderes Symbol …' : 'Symbol wählen …';
     entfernen.hidden = !pfad;
   };

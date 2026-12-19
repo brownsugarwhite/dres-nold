@@ -27,8 +27,12 @@
  *              über die ersten 90 % des Scrollwegs
  *   Alle drei mit Webflows „smoothing 70" — hier `nachziehen()`.
  *
- * Die Tätigkeiten der Mitarbeitenden liegen zugeklappt hinter dem Namen
- * (Accordion wie in der Vorlage, nur eines gleichzeitig offen).
+ * Die Tätigkeiten liegen zugeklappt unter dem Namen (Accordion wie in der
+ * Vorlage, nur eines gleichzeitig offen) — bei den Mitarbeitenden und seit
+ * dem 19. Dezember 2026 auch bei Ärztinnen und Ärzten. Wie der Knopf
+ * heißt, bestimmt die Redaktion je Gruppe (`taetigkeiten_titel_aerzte`,
+ * `taetigkeiten_titel_team` in team.json; leer: „Tätigkeiten"). Die
+ * Funktion darf mehrere Zeilen haben — je Zeile eine, untereinander.
  *
  * Handoff, 17. September 2026: Kicker und Titel stehen links unten im
  * Banner statt mittig; darunter gliedern Gruppenzeilen mit Haarlinie.
@@ -51,6 +55,15 @@ const personen = team.eintraege
   .sort((a, b) => a.position - b.position);
 const aerzte = personen.filter((e) => e.gruppe === 'aerzte');
 const mitarbeitende = personen.filter((e) => e.gruppe === 'team');
+
+/** Die Funktion: je Zeile eine, untereinander (Florian, 19. Dezember 2026) */
+const zeilen = (text?: string) => (text ?? '').split('\n').map((z) => z.trim()).filter(Boolean);
+const liste = (p: { taetigkeiten?: string[] }) => (p.taetigkeiten ?? []).map((t) => t.trim()).filter(Boolean);
+
+/** Wie der Aufklapp-Knopf je Gruppe heißt — frei wählbar, leer: „Tätigkeiten" */
+const knopfTitel = team as { taetigkeiten_titel_aerzte?: string; taetigkeiten_titel_team?: string };
+const knopfAerzte = knopfTitel.taetigkeiten_titel_aerzte?.trim() || 'Tätigkeiten';
+const knopfTeam = knopfTitel.taetigkeiten_titel_team?.trim() || 'Tätigkeiten';
 
 /** Ohne Foto: neutraler Platzhalter, damit die Karte nicht leer bleibt.
     Sonst die aufbereitete Fassung, mit gewähltem Ausschnitt dessen
@@ -76,27 +89,51 @@ const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
     </div>
 
     <ul class="aerzte" role="list">
-      {aerzte.map((a) => (
-        <li class="arzt">
-          <div class="portraetfeld">
-            <div class="portraet" data-portraet>
-              <div class="portraet__ausschnitt">
-                <img class="portraet__bild" src={foto(a)} alt={a.foto_alt} width="720" height="960" loading="lazy" />
+      {aerzte.map((a) => {
+        const taetigkeiten = liste(a);
+        return (
+          <li class="arzt" data-mitglied>
+            <div class="portraetfeld">
+              <div class="portraet" data-portraet>
+                <div class="portraet__ausschnitt">
+                  <img class="portraet__bild" src={foto(a)} alt={a.foto_alt} width="720" height="960" loading="lazy" />
+                </div>
               </div>
+              {/* Saum und Pfeil liegen AUSSERHALB des beschnittenen
+                  Rahmens: Nur so kann der Saum in die Lücke zwischen zwei
+                  Karten hineinreichen und die Reihe zu einer
+                  durchgehenden Linie schließen. */}
+              <span class="portraet__schatten" aria-hidden="true"></span>
+              <span class="portraet__pfeil" aria-hidden="true"></span>
             </div>
-            {/* Saum und Pfeil liegen AUSSERHALB des beschnittenen
-                Rahmens: Nur so kann der Saum in die Lücke zwischen zwei
-                Karten hineinreichen und die Reihe zu einer
-                durchgehenden Linie schließen. */}
-            <span class="portraet__schatten" aria-hidden="true"></span>
-            <span class="portraet__pfeil" aria-hidden="true"></span>
-          </div>
-          <p class="person">
-            <span class="person__name">{a.name}</span>
-            <span class="person__funktion">{a.funktion}</span>
-          </p>
-        </li>
-      ))}
+            <p class="person">
+              <span class="person__name">{a.name}</span>
+              {zeilen(a.funktion).map((f) => <span class="person__funktion">{f}</span>)}
+            </p>
+
+            {taetigkeiten.length > 0 && (
+              <>
+                <button
+                  class="taetigkeitenknopf"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={`taetigkeiten-${a.id}`}
+                  aria-label={`${knopfAerzte} von ${a.name}`}
+                  data-aufklapper
+                >
+                  {knopfAerzte}
+                  <Haken />
+                </button>
+                <div class="taetigkeiten" id={`taetigkeiten-${a.id}`} data-taetigkeiten>
+                  <ul class="taetigkeiten__liste" role="list">
+                    {taetigkeiten.map((t) => <li>{t}</li>)}
+                  </ul>
+                </div>
+              </>
+            )}
+          </li>
+        );
+      })}
     </ul>
 
     <div class="gruppenzeile gruppenzeile--zweite" data-rein>
@@ -106,7 +143,7 @@ const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
 
     <ul class="mitarbeitende" role="list">
       {mitarbeitende.map((m) => {
-        const taetigkeiten = (m.taetigkeiten || []).filter(Boolean);
+        const taetigkeiten = liste(m);
         return (
           <li class="mitglied" data-mitglied>
             <div class="portraetfeld">
@@ -121,7 +158,7 @@ const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
 
             <p class="person">
               <span class="person__name">{m.name}</span>
-              <span class="person__funktion">{m.funktion}</span>
+              {zeilen(m.funktion).map((f) => <span class="person__funktion">{f}</span>)}
             </p>
 
             {taetigkeiten.length > 0 && (
@@ -134,10 +171,10 @@ const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
                   type="button"
                   aria-expanded="false"
                   aria-controls={`taetigkeiten-${m.id}`}
-                  aria-label={`Tätigkeiten von ${m.name}`}
+                  aria-label={`${knopfTeam} von ${m.name}`}
                   data-aufklapper
                 >
-                  Tätigkeiten
+                  {knopfTeam}
                   <Haken />
                 </button>
                 <div class="taetigkeiten" id={`taetigkeiten-${m.id}`} data-taetigkeiten>
@@ -487,14 +524,15 @@ const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
     line-height: 1.3;
   }
 
+  /* Bis zum 19. Dezember 2026 hielt der Name Platz für zwei Zeilen frei
+     (`min-height: 2.6em`), damit die Funktionen bei einem umbrechenden
+     Doppelnamen auf einer Höhe stehen — bei einzeiligen Namen stand dann
+     eine große Lücke zwischen Name und Funktion (Florian: „nicht so
+     groß"). Die drei Namen passen auf breiten Schirmen in eine Zeile. */
   .arzt .person__name {
     margin-top: 18px;
     font-size: 20px;
     letter-spacing: -0.01em;
-    /* Platz für zwei Zeilen: Ein langer Doppelname bricht um, und dann
-       stünden die Funktionsangaben der drei Ärzte auf verschiedenen
-       Höhen. */
-    min-height: 2.6em;
   }
 
   .person__funktion {
@@ -512,6 +550,10 @@ const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
     font-size: 15px;
     line-height: 1.5;
   }
+
+  /* Mehrere Funktionen stehen dicht untereinander */
+  .person__funktion + .person__funktion,
+  .arzt .person__funktion + .person__funktion { margin-top: 0; }
 
 
   /* Tätigkeiten: klappen über die Zeilenhöhe des Rasters auf */

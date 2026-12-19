@@ -516,6 +516,15 @@ body {
 .eintrag__leiste .eintrag__kopf { flex: 1; }
 .eintrag__griff { display: grid; place-items: center; width: 28px; color: var(--farbe-text-gedeckt); cursor: grab; touch-action: none; user-select: none; background: var(--farbe-flaeche-gedeckt); border-radius: var(--radius-m) 0 0 var(--radius-m); }
 .eintrag[data-zieht] { box-shadow: 0 8px 28px -10px rgb(60 10 40 / 40%); }
+
+/* Umsortieren (sortieren.ts): Solange gezogen wird, weichen die anderen
+   Einträge gleitend aus; der gezogene hängt ohne Verzögerung am Zeiger
+   und liegt über allen. */
+[data-sortiert] > * { transition: transform 200ms var(--verlauf-betont); }
+[data-sortiert] > [data-zieht] { position: relative; z-index: 3; transition: none; cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) {
+  [data-sortiert] > * { transition: none; }
+}
 .eintrag__skizze { flex: none; width: 54px; color: var(--farbe-primaer); }
 .eintrag__skizze .skizze { display: block; width: 100%; height: auto; }
 .eintrag__beschriftung { flex: 1; display: flex; flex-direction: column; min-width: 0; }

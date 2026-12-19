@@ -178,7 +178,7 @@ Alle Inhalte liegen als JSON unter `src/content/`. Jede Datei entspricht einem B
 | `seitenaufbau.json` | Reihenfolge der Startseiten-Blöcke und ihre Menüpunkte | **Die Reihenfolge der Liste ist die der Seite und des Menüs** (kein `position`); Start, Sprechstunden und Fuß stehen fest und fehlen darin. Blockarten: `willkommen`, `galerie`, `leistungen`, `team`, `stellen`, `kontakt`, `bereich`, `verweis` |
 | `bereiche.json` | Alle eigenen Bereiche: `seite` (eigene Adresse, Ankündigungskarte), `blog` (Beiträge, z. B. die Neuigkeiten), `abschnitt` (Inhalt direkt auf der Startseite) | `id` = Adresse, gesperrte Kennungen in `VERGEBEN` (`schema.ts`); Inhalt aus Abschnitten der Arten `text`, `kacheln`, `kapitel`, je mit bis zu drei Knöpfen |
 | `leistungen.json` | Die Leistungen mit Icon, Titel, Kurztext, Rich-Text, Knöpfen — dazu die Kategorien mit Titel und Erklärtext | Kategorien: `zahnaerztlich`, `kieferorthopaedie`, `sonstige`; `id` = Adresse, **unveränderlich** |
-| `team.json` | Personen mit Foto, Name, Funktion, Tätigkeiten | `gruppe`: `aerzte` oder `team`; `taetigkeiten` ist eine Liste und klappt auf der Seite auf |
+| `team.json` | Personen mit Foto, Name, Funktion, Tätigkeiten | `gruppe`: `aerzte` oder `team`; `funktion` je Zeile eine; `taetigkeiten` ist eine Liste und klappt auf (bei beiden Gruppen); der Knopf heißt `taetigkeiten_titel_aerzte` / `_team`, leer „Tätigkeiten" |
 | `galerie.json` | Praxisbilder | Alternativtexte sind **Pflicht** (Barrierefreiheit) |
 | `stellen.json` | Stellenanzeigen | Bereich blendet sich aus, wenn leer |
 | `startseite.json` | Überschriften und Einleitungstexte der Startseiten-Abschnitte | Ein Abschnitt je Bereich: `willkommen`, `sprechstunden`, `galerie`, `leistungen`, `team`, `kontakt`, `formular` |
@@ -224,6 +224,7 @@ functions/      Cloudflare Pages Functions:
   api/save.ts      speichert alle Redaktionsänderungen als einen Commit
   api/hochladen.ts Bilder, Symbole und Dateien (Endung und Dateianfang geprüft, [skip ci])
   api/dateien.ts   listet Hochgeladenes zur Wiederverwendung
+  api/bild.ts      liefert ein hochgeladenes, noch nicht veröffentlichtes Bild aus dem Repo (Vorschau)
   api/kontakt.ts   nimmt das Kontaktformular entgegen (Resend)
 scripts/        Prüf- und Vorbereitungsskripte für den Build (Bildfassungen — jedes Foto je Platz verkleinert, als WebP, ggf. zugeschnitten — als `prebuild`/`predev`, stand.json als `postbuild`,
                 tote Verweise: pruefe-aufbau.mjs), redaktion-lokal.mjs (Redaktion ohne GitHub ausprobieren)

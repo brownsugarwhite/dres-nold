@@ -45,9 +45,9 @@ const { href, bild = '', bild_alt = '', ausschnitt, datum = '', kicker = '', tit
 const Titel = ebene;
 const name = morphName(href);
 
-/* Die kleine Fassung der Karte (scripts/bilder-varianten.mjs): 600 px
-   breit, die breite Karte 900 px, als WebP — mit gewähltem Ausschnitt
-   dessen Zuschnitt im Format der Karte. Fehlt sie, das Original. */
+/* Die Fassung der Karte (scripts/bilder-varianten.mjs): 1200 px breit,
+   die breite Karte 1600 px, als WebP — mit gewähltem Ausschnitt dessen
+   Zuschnitt im Format der Karte. Fehlt sie, das Original. */
 const bildKlein = (pfad: string) => bildFuer(pfad, ausschnitt, breit ? 'karteBreit' : 'karte').src;
 
 const alsDatum = (iso: string) =>
@@ -64,13 +64,16 @@ const alsDatum = (iso: string) =>
             beim Zeigen. Zwei `transform` auf einem Element
             ließen sich nicht getrennt überblenden. */}
         <span class="beitrag__lauf" data-bildlauf>
-          {/* Die kleine Variante und `decoding="sync"`: Safari dekodiert
+          {/* Eine eigene Fassung und `decoding="sync"`: Safari dekodiert
               große Bilder asynchron und legt beim Seitenwechsel die Ebene
               des Bildes neu an — die Karte blitzte dabei für ein Bild weiß
               auf, vor dem Morph und nach dem Rückweg (Florian,
-              27. September 2026). Klein und synchron dekodiert gibt es
-              dieses Bild nicht. */}
-          <img class="beitrag__bild" src={bildKlein(bild)} alt={bild_alt} width={breit ? 900 : 600} height={breit ? 506 : 338} loading="lazy" decoding="sync" />
+              27. September 2026). Mit einer 600-px-JPEG-Variante gab es
+              das nicht mehr. Seit dem 19. Dezember 2026 ist die Fassung
+              1200 bzw. 1600 px breit und WebP, damit die Karte auf Retina
+              scharf ist (lib/zuschnitt.ts, PLAETZE) — blitzt es auf dem
+              iPhone wieder, dort zurück auf 600 bzw. 900. */}
+          <img class="beitrag__bild" src={bildKlein(bild)} alt={bild_alt} width={breit ? 1600 : 1200} height={breit ? 900 : 675} loading="lazy" decoding="sync" />
         </span>
       </span>
     )}

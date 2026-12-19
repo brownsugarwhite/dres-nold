@@ -3188,3 +3188,71 @@ Originalen.
   Skript braucht dafür gut 3 Sekunden.
 - **Nicht angefasst:** die festen Gestaltungsbilder (Verlauf, Punktlinie,
   Ärzteteam als WebP) — klein und nicht aus der Redaktion.
+- **Kartenbilder doppelt so breit** (am selben Tag, Florian: „Ja,
+  anheben"): Bei ein oder zwei Beiträgen ist eine Karte gut 600 px breit,
+  die breite Ankündigungskarte gut 760 px — mit 600/900-px-Dateien auf
+  Retina zu weich (das war schon vor der Umstellung so). Jetzt 1200 und
+  1600 px (`PLAETZE.karte`, `karteBreit`). Gegen das Weiß-Blitzen vom
+  27. September halfen damals kleine Dateien: **auf dem iPhone prüfen**;
+  blitzt es wieder, dort zurück auf 600 bzw. 900.
+
+## Durchgang vor der Übergabe (19. Dezember 2026, Nachmittag)
+
+Florians Liste, nachdem die Praxis eigene Inhalte eingepflegt hatte.
+
+- **Sprechstunden ohne Einleitung:** Die Praxis hat den Satz unter „Wann
+  Sie uns antreffen" geleert. Sein Außenabstand (48 px) trug den Abstand
+  zu den Listen — ohne ihn klebten sie am Titel, und weil die Karte unten
+  hängt, rutschte der Titel mit der kürzeren Karte tiefer. Jetzt haben
+  die Listen den Abstand selbst, wenn keine Einleitung dasteht
+  (`.ozblase__kopf + .ozblase__spalten`); auf Handys bleibt es beim
+  bisherigen Maß.
+- **Galerie:**
+  - **Format 4 : 3** auf dem Desktop statt 3 : 2; Handys 4 : 5 wie bisher.
+  - **Weniger Beschnitt:** Das Bild ist im Rahmen um 10 % statt 30 %
+    vergrößert, die Parallaxe wandert 4,5 % statt 14 % der Breite
+    (`--galerie-zoom`, `PARALLAXE` — gehören zusammen). Sichtbar sind gut
+    86 % der Fotohöhe statt rund 65 %. **Überholt** damit „Rahmen 3 : 2,
+    30 %, bis zu 14 %" vom 17. Oktober.
+  - **Schwung:** Nach dem Loslassen gleitet das Band mit dem Tempo des
+    Wurfs weiter und nähert sich in rund einer halben Sekunde (Abklingzeit
+    450 ms) wieder seinem ruhigen Lauf. Gemessen: direkt danach 29-fach,
+    nach 2,5 s 1,02-fach. Waagerecht wischen auf dem Trackpad schiebt es
+    ebenfalls, mit dem Schwung des Systems. Bei reduzierter Bewegung kein
+    Schwung.
+- **Team:**
+  - **Tätigkeiten auch bei Ärztinnen und Ärzten** — sie standen im Inhalt
+    (Dr. Buchgeister-Nold), die Seite zeigte bei den Ärzten aber keine
+    Klappe.
+  - **Funktion je Zeile eine**, untereinander (bleibt ein Text mit
+    Zeilenumbrüchen — bestehende Einträge gelten unverändert).
+  - **Kein großer Abstand mehr zwischen Name und Funktion** bei den
+    Ärzten: Der Name hielt Platz für zwei Zeilen frei (`min-height:
+    2.6em`), damit die Funktionen bei umbrechenden Doppelnamen auf einer
+    Höhe stehen. Entfallen — die Namen passen auf breiten Schirmen in eine
+    Zeile.
+  - **Der Knopf heißt, wie die Redaktion will**, je Gruppe
+    (`taetigkeiten_titel_aerzte`, `taetigkeiten_titel_team` in team.json;
+    leer: „Tätigkeiten").
+- **Ein einzelner Beitrag steht breit** — Bild links, Text rechts, wie die
+  Ankündigung einer eigenen Seite (gleiche Aufteilung 7 : 5, damit die
+  beiden Karten untereinander ruhig wirken); ab zwei die Kartenreihe.
+  Beim Öffnen wandert dann nur das Bild (`kartenname={false}` an der
+  Beitragsseite), wie bei der Seitenankündigung. Das Skript erzeugt für
+  jeden Beitrag beide Kartenfassungen.
+- **Ziehen in der Redaktion wie Ebenen in einem Bildprogramm**
+  (`src/admin/sortieren.ts`): Der Eintrag hängt am Zeiger, die anderen
+  weichen gleitend aus, beim Loslassen gleitet er in die Lücke; ▲/▼
+  gleiten ebenso. **Der Fehler dahinter:** Das alte Skript rückte den
+  Eintrag bei jedem Schritt im Dokument um; dabei verlor der Browser den
+  gehaltenen Zeiger, „Loslassen" kam nie an — das Ziehen ruckte, und der
+  Eintrag blieb hervorgehoben. Jetzt ändert sich das Dokument erst beim
+  Loslassen; `lostpointercapture` beendet das Ziehen in jedem Fall. Am
+  Rand rollt der Seitenplan (eigene Rollfläche) bzw. das Fenster mit.
+- **Vorschau neu hochgeladener Bilder:** Hochladen baut nicht neu
+  (`[skip ci]`), bis zum Veröffentlichen gibt es das Bild unter seiner
+  Adresse nicht — in „Schon hochgeladen", im Bildfeld und im
+  Zuschneide-Dialog stand dann ein kaputtes Bild („muster.jpg").
+  `functions/api/bild.ts` liefert solche Bilder jetzt direkt aus dem Repo
+  (nur Bilder unter /bilder/ und /icons/eigene/, nur angemeldet);
+  `bildZeigen()` in werkzeug.ts fällt bei einem Ladefehler darauf zurück.

@@ -131,6 +131,30 @@ export const vorschauVon = (pfad: string) => lokaleVorschau.get(pfad) ?? pfad;
 /** Breite und Höhe des Originals eines eben hochgeladenen Bildes — die Vorschau ist verkleinert */
 export const masseVon = (pfad: string) => lokaleMasse.get(pfad);
 
+/** Ein Bild direkt aus dem Repo (functions/api/bild.ts) */
+export const ausDemRepo = (pfad: string) => `/api/bild?pfad=${encodeURIComponent(pfad)}`;
+
+/**
+ * Zeigt ein Bild der Seite in einem `<img>`. In dieser Sitzung
+ * hochgeladen: die Vorschau aus dem Browser. Sonst die Datei der Seite —
+ * und gibt es die noch nicht (hochgeladen, aber noch nicht
+ * veröffentlicht), dieselbe Datei direkt aus dem Repo. Vorher stand an
+ * dieser Stelle ein kaputtes Bild (Florian, 19. Dezember 2026).
+ */
+export function bildZeigen(bild: HTMLImageElement, pfad: string): void {
+  bild.onerror = null;
+  const lokal = lokaleVorschau.get(pfad);
+  if (lokal) {
+    bild.src = lokal;
+    return;
+  }
+  bild.onerror = () => {
+    bild.onerror = null;
+    bild.src = ausDemRepo(pfad);
+  };
+  bild.src = pfad;
+}
+
 /** Eine Datei als data:-Adresse */
 const alsDataUrl = (datei: Blob) => new Promise<string>((fertig, fehler) => {
   const leser = new FileReader();

@@ -52,15 +52,20 @@ export interface Ausschnitt {
  * `mittig`: Der Rahmen hat immer genau dieses Format und beschneidet mit
  * `cover`. Ohne Ausschnitt schneidet das Skript das Foto dann gleich
  * mittig auf dieses Format zu — Bild für Bild das, was die Seite ohnehin
- * zeigt, nur ohne die abgeschnittenen Ränder in der Datei. Galerie (3 : 2,
+ * zeigt, nur ohne die abgeschnittenen Ränder in der Datei. Galerie (4 : 3,
  * auf Handys 4 : 5), Text (Format oder „so hoch wie der Text") und Team
  * (eigenes Format) bekommen das ganze Foto.
  */
 export const PLAETZE = {
-  /** Beitragskarte einer Kartenreihe (BeitragKarte.astro) */
-  karte: { format: 16 / 9, breite: 600, mittig: true },
-  /** Breite Ankündigungskarte einer eigenen Seite (SeitenTeaser.astro) */
-  karteBreit: { format: 16 / 9, breite: 900, mittig: true },
+  /** Beitragskarte einer Kartenreihe (BeitragKarte.astro). Bei ein oder
+      zwei Beiträgen ist eine Karte gut 600 px breit — doppelt so viel für
+      Retina (19. Dezember 2026; vorher 600, zu weich). Blitzt das
+      Kartenbild auf dem iPhone beim Seitenwechsel weiß auf (Safari
+      dekodiert große Bilder spät, 27. September 2026), hier zurück auf 600. */
+  karte: { format: 16 / 9, breite: 1200, mittig: true },
+  /** Breite Ankündigungskarte einer eigenen Seite (SeitenTeaser.astro),
+      gut 760 px breit — vorher 900 */
+  karteBreit: { format: 16 / 9, breite: 1600, mittig: true },
   /** Titelbild eines Beitrags, höchstens 58 rem breit (Inhaltsseite.astro) */
   titel: { format: 2, breite: 1800, mittig: true },
   /** Titelbild einer eigenen Seite, höchstens 72 rem breit */
@@ -69,8 +74,8 @@ export const PLAETZE = {
       1500 statt der knappen Spaltenbreite mal zwei: Bei „So hoch wie der
       Text" kann der Rahmen höher sein als das Format. */
   text: { format: 0, breite: 1500, mittig: false },
-  /** Praxisbilder im Band (Galerie.astro) */
-  galerie: { format: 3 / 2, breite: 1500, mittig: false },
+  /** Praxisbilder im Band (Galerie.astro) — 4 : 3 seit 19. Dezember 2026, vorher 3 : 2 */
+  galerie: { format: 4 / 3, breite: 1500, mittig: false },
   /** Porträt im Team (Team.astro) */
   team: { format: 3 / 4, breite: 820, mittig: false },
 } as const;
@@ -122,9 +127,9 @@ export const ZUSCHNITTE = {
     hinweis: 'Bei „So hoch wie der Text" kann die Seite oben und unten oder seitlich noch etwas mehr abschneiden.',
     breite: PLAETZE.text.breite,
   },
-  /** Praxisbilder im Band: 3 : 2, auf Handys 4 : 5 */
+  /** Praxisbilder im Band: 4 : 3, auf Handys 4 : 5 */
   galerie: {
-    formate: [{ format: 3 / 2, label: '3 : 2' }],
+    formate: [{ format: 4 / 3, label: '4 : 3' }],
     hilfslinie: { format: 4 / 5, text: 'Auf Handys' },
     hinweis: 'Im Band wandert das Bild beim Durchlaufen leicht hin und her — der Rand des Rahmens ist nicht immer zu sehen.',
     breite: PLAETZE.galerie.breite,

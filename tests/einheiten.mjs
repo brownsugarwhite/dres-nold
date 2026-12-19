@@ -28,6 +28,7 @@ await build({
       export { pruefen, zusatzregeln, zusammenhangPruefen } from './src/content/schema.ts';
       export { anfangPasst, ENDUNGEN, erlaubteEndungen, nameBereinigen } from './functions/api/hochladen.ts';
       export { githubFehler } from './src/server/github.ts';
+      export { bildPfadErlaubt } from './functions/api/bild.ts';
     `,
     resolveDir: WURZEL,
     loader: 'ts',
@@ -159,8 +160,8 @@ test('Bildfassungen: groß genug für den Platz, nie größer als das Original',
 test('Zuschnitt: Dateiname hängt an Bild, Ausschnitt und Platz', () => {
   const a = { links: 0.1, oben: 0.2, breite: 0.6, hoehe: 0.45, format: 1.7778 };
   const karte = m.zuschnittBild('/bilder/bereiche/foto.jpg', a, 'karte');
-  assert.match(karte.src, /^\/bilder\/varianten\/foto-[a-z0-9]+-600\.webp$/);
-  assert.equal(karte.hoehe, 338);
+  assert.match(karte.src, /^\/bilder\/varianten\/foto-[a-z0-9]+-1200\.webp$/);
+  assert.equal(karte.hoehe, 675);
   assert.equal(m.zuschnittBild('/bilder/bereiche/foto.jpg', { ...a }, 'karte').src, karte.src, 'gleich bleibt gleich');
   assert.notEqual(m.zuschnittBild('/bilder/bereiche/foto.jpg', { ...a, links: 0.2 }, 'karte').src, karte.src, 'neuer Ausschnitt');
   assert.notEqual(m.zuschnittBild('/bilder/bereiche/foto.jpg', a, 'titel').src, karte.src, 'anderer Platz');
@@ -218,6 +219,15 @@ test('Meldungen: deutsch und verständlich (Dezember 2026)', async () => {
   const word = m.richtextPruefen('<p><span style="mso-x">Text</span></p>');
   assert.equal(word.length, 1, word.join(' | '));
   assert.match(word[0], /als reinen Text neu einfügen/);
+});
+
+test('Vorschau aus dem Repo: nur Bilder, ohne Umwege', () => {
+  assert.ok(m.bildPfadErlaubt('/bilder/team/muster.jpg'));
+  assert.ok(m.bildPfadErlaubt('/icons/eigene/zahn.svg'));
+  assert.ok(!m.bildPfadErlaubt('/bilder/../src/content/team.json'), 'Umweg');
+  assert.ok(!m.bildPfadErlaubt('/dokumente/flyer.pdf'), 'kein Bild');
+  assert.ok(!m.bildPfadErlaubt('/.env'), 'Zugangsdaten');
+  assert.ok(!m.bildPfadErlaubt('bilder/x.jpg'), 'ohne Schrägstrich');
 });
 
 test('Umzug ist wiederholbar: ein zweiter Lauf ändert nichts', () => {

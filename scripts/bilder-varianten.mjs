@@ -19,11 +19,13 @@
  * Name, Format und Größe legt src/lib/zuschnitt.ts fest; die Komponenten
  * finden die Datei über dieselbe Rechnung (src/lib/bilder.ts).
  *
- * Kleine Fassungen sind für die Karten auch aus einem zweiten Grund
- * nötig: Safari dekodiert große Bilder asynchron, und beim Erfassen für
- * den Seitenwechsel blitzte das Kartenbild dann für ein Bild weiß auf
+ * Für die Karten zählt die Größe auch aus einem zweiten Grund: Safari
+ * dekodiert große Bilder asynchron, und beim Erfassen für den
+ * Seitenwechsel blitzte das Kartenbild dann für ein Bild weiß auf
  * (Florian, 27. September 2026). Bis Dezember 2026 gab es dafür eigene
- * 600/900er-Varianten neben dem Original — sie sind hierin aufgegangen.
+ * 600/900er-Varianten neben dem Original — sie sind hierin aufgegangen,
+ * die Karten sind jetzt 1200/1600 px breit (scharf auf Retina; siehe
+ * PLAETZE in zuschnitt.ts, falls es auf dem iPhone wieder blitzt).
  *
  * Die Dateien stehen in .gitignore und entstehen bei jedem Build neu,
  * aus genau den Bildern, die in src/content/ eingetragen sind. Was nicht
@@ -64,7 +66,12 @@ const textbilder = (abschnitte = []) => {
 for (const b of bereiche.eintraege) {
   if (b.typ === 'blog') {
     for (const p of b.beitraege ?? []) {
-      if (p.bild) auftraege.push([p.bild, p.bild_ausschnitt, 'karte'], [p.bild, p.bild_ausschnitt, 'titel']);
+      /* Beide Kartenformen: Steht ein Beitrag allein, ist seine Karte
+         breit (Blog.astro) — wie viele eingeschaltet sind, weiß hier
+         niemand sicher, eine Datei mehr kostet nichts */
+      if (p.bild) {
+        auftraege.push([p.bild, p.bild_ausschnitt, 'karte'], [p.bild, p.bild_ausschnitt, 'karteBreit'], [p.bild, p.bild_ausschnitt, 'titel']);
+      }
       textbilder(p.abschnitte);
     }
   }

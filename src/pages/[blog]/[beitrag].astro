@@ -28,4 +28,5 @@ const { blog, beitrag } = Astro.props;
   abschnitte={beitrag.abschnitte}
   dateien={beitrag.dateien}
   zurueck={`Alle ${blog.titel}`}
+  kartenname={aktiveBeitraege(blog).length > 1}
 />

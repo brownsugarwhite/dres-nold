@@ -12,6 +12,9 @@ import { WURZEL } from './hilfen.mjs';
 const PORT = 4401;
 const ADRESSE = `http://localhost:${PORT}`;
 const backend = spawn('node', ['scripts/redaktion-lokal.mjs', '--kopie'], { cwd: WURZEL, env: { ...process.env, PORT: String(PORT) } });
+/* Das Backend endet mit dem Test — auch wenn eine Prüfung abbricht.
+   Sonst blieb es auf dem Port liegen, und der nächste Lauf hing. */
+process.on('exit', () => backend.kill());
 await new Promise((fertig) => backend.stdout.on('data', (d) => { if (String(d).includes('Redaktion lokal')) fertig(); }));
 const FOTOS = process.env.FOTOS ?? '';
 let fehler = 0;
@@ -41,7 +44,9 @@ const menue = await seite.$$eval('.menuevorschau__punkt', (e) => e.map((x) => x.
 pruefen(menue.indexOf('Team') < menue.indexOf('Neuigkeiten'), 'Menüvorschau folgt der Reihenfolge', menue.join(' · '));
 pruefen(await seite.$eval('[data-knopf]', (k) => !k.disabled), 'Veröffentlichen wird möglich');
 
-// Ziehen: Team wieder hinter die Neuigkeiten
+// Ziehen: Team wieder hinter die Neuigkeiten. Erst warten, bis ▲ fertig
+// geglitten ist (200 ms, sortieren.ts) — sonst misst der Test Zwischenlagen
+await seite.waitForTimeout(300);
 const griff = seite.locator('.plan__block[data-id="team"] .plan__griff');
 const ziel = seite.locator('.plan__block[data-id="neuigkeiten"]');
 const g = await griff.boundingBox();
@@ -69,8 +74,10 @@ await seite.waitForSelector('.teil');
 pruefen((await kicker().inputValue()) === 'Ganzheitlich', 'Änderung auf einer eigenen Seite bleibt erhalten', await kicker().inputValue());
 
 // Titelbild zuschneiden (Dezember 2026): Dialog, Tastatur, Vorschau —
-// gespeichert wird mit dem Veröffentlichen weiter unten
-await seite.getByRole('button', { name: 'Ausschnitt wählen …' }).first().click();
+// gespeichert wird mit dem Veröffentlichen weiter unten. Der Knopf heißt
+// „wählen" oder „ändern", je nachdem, ob die Praxis schon einen
+// Ausschnitt gesetzt hat — der Test hängt nicht am Stand der Inhalte.
+await seite.getByRole('button', { name: /^Ausschnitt (wählen|ändern) …$/ }).first().click();
 await seite.waitForSelector('dialog[open] .zuschnitt__rahmen');
 await foto('redaktion-zuschnitt');
 const rahmenLage = () => seite.$eval('.zuschnitt__rahmen', (r) => r.getAttribute('style'));

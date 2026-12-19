@@ -488,6 +488,13 @@ const texte = startseite.sprechstunden;
     align-items: start;
   }
 
+  /* Ohne Einleitung — die Praxis darf sie leer lassen — halten die
+     Listen denselben Abstand zur Überschrift, den sonst die Einleitung
+     mitbrachte (48 px). Vorher standen sie direkt unter dem Titel, und
+     weil die Karte unten hängt, rutschte der Titel mit der kürzeren Karte
+     tiefer (Florian, 19. Dezember 2026). */
+  .ozblase__kopf + .ozblase__spalten { margin-top: 48px; }
+
   .ozblase__spalten[data-spalten='3'] {
     grid-template-columns: repeat(3, minmax(max-content, 1fr));
     column-gap: var(--oz-spaltenabstand);
@@ -535,7 +542,8 @@ const texte = startseite.sprechstunden;
        Fensterbreite es zulässt — bei 375 px 21,8 px. */
     .ozblase__titel { font-size: min(1.5rem, 5.8vw); white-space: nowrap; }
     .ozblase__einleitung { margin: 10px 0 0; font-size: 15px; line-height: var(--zeilenhoehe-mittel); }
-    .ozblase__spalten { gap: calc(var(--abstand-m) + var(--abstand-2xs)); margin-top: var(--abstand-m); }
+    .ozblase__spalten,
+    .ozblase__kopf + .ozblase__spalten { gap: calc(var(--abstand-m) + var(--abstand-2xs)); margin-top: var(--abstand-m); }
   }
 
   /* Ohne Bewegung: Der Einstieg steht ruhig im Seitenfluss — Begrüßung,
