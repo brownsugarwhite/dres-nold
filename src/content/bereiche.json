@@ -36,7 +36,7 @@
         },
         {
           "id": "praxis-bleibt-erreichbar",
-          "aktiv": false,
+          "aktiv": true,
           "datum": "2026-08-15",
           "titel": "Auch im Urlaub für Sie erreichbar",
           "kurz": "Während unserer Sommerpause vom 17. August bis 4. September erreichen Sie über unseren Anrufbeantworter die zuständige Vertretungspraxis.",
@@ -92,6 +92,13 @@
           "kurz": "40 Jahre gemeinsames Engagement und Leidenschaft! \n\nDabei gilt unser ganz besonderer Dank unserem Team:\nMit ihrer Loyalität, ihrem Engagement und ihrem täglichen Einsatz sind sie ein entscheidender Teil dessen, was unsere Praxis ausmacht – und ein wichtiger Grund für die Qualität und die Leistung, auf die wir heute zurückblicken können. Das ist keineswegs selbstverständlich und dafür sind wir sehr dankbar.\n\nDanke auch an unsere Patientinnen und Patienten für das Vertrauen, die Treue und die vielen gemeinsamen Jahre.\n\nAuf 40 Jahre – und auf alles, was noch kommt!",
           "bild": "/bilder/bereiche/img-4222-2.jpg",
           "bild_alt": "Jubiläum in Heidelberg",
+          "bild_ausschnitt": {
+            "links": 0,
+            "oben": 0.25,
+            "breite": 1,
+            "hoehe": 0.75,
+            "format": 1.7778
+          },
           "abschnitte": [],
           "dateien": []
         }
@@ -138,6 +145,13 @@
       "kurz": "Ein ganzheitlicher Ansatz, der Zahnmedizin, Kieferorthopädie und funktionelle Therapien verbindet und dabei das natürliche gesunde Wachstumspotenzial unterstützt und fördert.",
       "titelbild": "/bilder/bereiche/2a0efdbc-69f7-43ef-9e99-b8266764fd67.png",
       "titelbild_alt": "Zwei Kinder Wiese Atem",
+      "titelbild_ausschnitt": {
+        "links": 0,
+        "oben": 0,
+        "breite": 1,
+        "hoehe": 0.5625,
+        "format": 1.7778
+      },
       "abschnitte": [
         {
           "art": "text",
