@@ -160,6 +160,29 @@ const ausschnitt = await seite.evaluate(async () =>
   (await (await fetch('/api/alles')).json()).dateien.bereiche.eintraege.find((b) => b.id === 'dentosophie').titelbild_ausschnitt);
 pruefen(!!ausschnitt && Math.abs(ausschnitt.format - 16 / 9) < 0.001 && ausschnitt.breite < 1, 'Ausschnitt des Titelbilds ist gespeichert', JSON.stringify(ausschnitt));
 
+// Anleitung: Das Verzeichnis zeigt, wo man gerade liest (Dezember 2026)
+const anleitung = await (await browser.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
+anleitung.on('console', (m) => { if (m.type() === 'error') meldungen.push(`Anleitung: ${m.text()}`); });
+anleitung.on('pageerror', (e) => meldungen.push(`Anleitung: ${e.message}`));
+await anleitung.goto(`${ADRESSE}/admin/anleitung/`, { waitUntil: 'networkidle' });
+const markiert = async (id) => {
+  await anleitung.evaluate((i) => (i ? document.getElementById(i).scrollIntoView() : window.scrollTo(0, document.documentElement.scrollHeight)), id);
+  await anleitung.waitForTimeout(700);
+  return anleitung.evaluate(() => {
+    const a = [...document.querySelectorAll('.anleitung__kapitel a[aria-current="location"]')];
+    const v = document.querySelector('.anleitung__verzeichnis').getBoundingClientRect();
+    const r = a[0]?.getBoundingClientRect();
+    return { ziele: a.map((x) => x.getAttribute('href')).join(' '), sichtbar: !!r && r.top >= v.top && r.bottom <= v.bottom };
+  });
+};
+for (const id of ['anmelden', 'häufige-aufgaben', 'bilder']) {
+  const m = await markiert(id);
+  pruefen(m.ziele === `#${id}` && m.sichtbar, `Anleitung: Verzeichnis markiert #${id}`, JSON.stringify(m));
+}
+const letzter = await anleitung.$$eval('.anleitung__kapitel a', (a) => a.at(-1).getAttribute('href'));
+const unten = await markiert(null);
+pruefen(unten.ziele === letzter && unten.sichtbar, 'Anleitung: ganz unten der letzte Abschnitt', JSON.stringify(unten));
+
 pruefen(meldungen.length === 0, 'Keine Fehler in der Konsole', meldungen.join(' | '));
 await browser.close();
 backend.kill();

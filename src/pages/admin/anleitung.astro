@@ -94,12 +94,45 @@ for (const h of getHeadings()) {
   }
 
   .anleitung__kapitel > li { margin-top: var(--abstand-xs); }
-  .anleitung__kapitel > li > a { color: var(--farbe-primaer); font-weight: var(--gewicht-halbfett); }
   .anleitung__kapitel ol { margin-top: var(--abstand-3xs); padding-left: var(--abstand-xs); border-left: 1px solid var(--farbe-linie); }
   .anleitung__kapitel ol li { margin: 2px 0; }
-  .anleitung__kapitel a { display: block; padding: 2px 0; color: var(--farbe-text); text-decoration: none; line-height: 1.35; }
+
+  /* Jede Zeile hat links Platz für die Markierung (unten) — der Text
+     steht trotzdem dort, wo er ohne sie stünde */
+  .anleitung__kapitel a {
+    display: block;
+    margin-left: calc(-1 * var(--abstand-2xs));
+    padding: 2px var(--abstand-2xs);
+    border-radius: 0 var(--radius-s) var(--radius-s) 0;
+    color: var(--farbe-text);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+
+  .anleitung__kapitel > li > a { color: var(--farbe-primaer); font-weight: var(--gewicht-halbfett); }
+
+  /* Bei den Abschnitten liegt die Markierung genau auf der grauen Linie */
+  .anleitung__kapitel ol a {
+    margin-left: calc(-1 * var(--abstand-xs) - 1px);
+    padding-left: calc(var(--abstand-xs) + 1px);
+  }
+
   .anleitung__kapitel a:hover,
   .anleitung__kapitel a:focus-visible { color: var(--farbe-primaer); text-decoration: underline; }
+
+  /* Wo man gerade liest (Skript unten) — wie die Auswahl im Seitenplan
+     der Redaktion: Balken links in der Hausfarbe, Zeile zart hinterlegt */
+  .anleitung__kapitel a[aria-current='location'] {
+    background: var(--farbe-flaeche-gedeckt);
+    box-shadow: inset 2px 0 0 var(--farbe-primaer);
+    color: var(--farbe-primaer);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .anleitung__kapitel a {
+      transition: background-color var(--dauer-schnell), box-shadow var(--dauer-schnell), color var(--dauer-schnell);
+    }
+  }
 
   /* ---------- Der Text aus der Markdown-Datei ---------- */
   .anleitung__text {
@@ -200,3 +233,72 @@ for (const h of getHeadings()) {
     .anleitung__text :global(:is(h2, h3)) { break-after: avoid; }
   }
 </style>
+
+<script>
+  /*
+   * Wo bin ich? Markiert im Verzeichnis den Abschnitt, in dem man gerade
+   * liest (Florian, 19. Dezember 2026): die letzte Überschrift, die die
+   * Linie knapp unter der klebenden Kopfleiste passiert hat. Ganz unten
+   * ist es der letzte Abschnitt, auch wenn er zu kurz ist, um die Linie
+   * zu erreichen. Vorleseprogramme hören „aktuelle Position"
+   * (aria-current="location").
+   *
+   * Auf breiten Schirmen klebt das Verzeichnis und scrollt selbst, wenn es
+   * länger ist als das Fenster — dann wandert es mit, damit die Markierung
+   * im Blick bleibt. Die Seite selbst wird nie bewegt.
+   */
+  const verzeichnis = document.querySelector<HTMLElement>('.anleitung__verzeichnis');
+  const verweise = new Map<string, HTMLAnchorElement>();
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('.anleitung__kapitel a')) {
+    verweise.set((a.getAttribute('href') ?? '').slice(1), a);
+  }
+  const ueberschriften = [...document.querySelectorAll<HTMLElement>('.anleitung__text :is(h2, h3)')].filter((h) =>
+    verweise.has(h.id),
+  );
+
+  /** Knapp unter der Kopfleiste — dorthin springen auch die Verweise (scroll-margin-top: 100px) */
+  const LINIE = 120;
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+  let aktuell: HTMLAnchorElement | undefined;
+
+  function markieren() {
+    let treffer: HTMLElement | undefined;
+    for (const h of ueberschriften) {
+      if (h.getBoundingClientRect().top > LINIE) break;
+      treffer = h;
+    }
+    const ganzUnten = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    if (ganzUnten && ueberschriften.length > 0) treffer = ueberschriften[ueberschriften.length - 1];
+
+    const neu = treffer ? verweise.get(treffer.id) : undefined;
+    if (neu === aktuell) return;
+    aktuell?.removeAttribute('aria-current');
+    aktuell = neu;
+    if (!neu) return;
+    neu.setAttribute('aria-current', 'location');
+
+    if (!verzeichnis || verzeichnis.scrollHeight <= verzeichnis.clientHeight) return;
+    const kasten = verzeichnis.getBoundingClientRect();
+    const zeile = neu.getBoundingClientRect();
+    if (zeile.top >= kasten.top + 24 && zeile.bottom <= kasten.bottom - 24) return;
+    verzeichnis.scrollBy({
+      top: zeile.top - kasten.top - (kasten.height - zeile.height) / 2,
+      behavior: ruhig.matches ? 'auto' : 'smooth',
+    });
+  }
+
+  /* Höchstens einmal je Bild neu bestimmen */
+  let geplant = false;
+  function bald() {
+    if (geplant) return;
+    geplant = true;
+    requestAnimationFrame(() => {
+      geplant = false;
+      markieren();
+    });
+  }
+  addEventListener('scroll', bald, { passive: true });
+  addEventListener('resize', bald);
+  addEventListener('load', bald);
+  markieren();
+</script>

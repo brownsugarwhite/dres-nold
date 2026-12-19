@@ -3300,6 +3300,19 @@ Redaktion direkt verlinkt."
     Umleitung eine gebaute Seite verdeckt.
   - Die lokalen Testserver kennen `_redirects` nicht. Wer Umleitungen
     ändert, prüft mit `npx wrangler pages dev dist`.
+- **Wo man gerade liest** (Florian, am selben Abend: „kann man im
+  Inhaltsverzeichnis zeigen, wo man gerade ist"):
+  - Das Verzeichnis markiert den Abschnitt, dessen Überschrift zuletzt die
+    Linie knapp unter der Kopfleiste passiert hat; ganz unten den letzten.
+  - Die Markierung sieht aus wie die Auswahl im Seitenplan: ein Balken in
+    der Hausfarbe, der bei den Abschnitten genau auf der grauen Linie
+    liegt, dazu eine zarte Hinterlegung.
+  - Vorleseprogramme hören „aktuelle Position" (`aria-current="location"`).
+  - Das klebende Verzeichnis scrollt mit, wenn es länger ist als das
+    Fenster; die Seite selbst wird nie bewegt.
+  - Test in `tests/redaktion.mjs`. Im ausgeblendeten Browserfenster der
+    App hinkt die Markierung hinterher (es rechnet kaum Bilder); geprüft
+    wird deshalb mit Playwright.
 
 ## Sicherheitsprüfung vor der Übergabe (19. Dezember 2026, abends)
 
