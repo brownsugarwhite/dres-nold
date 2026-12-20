@@ -514,6 +514,13 @@ const routenZiel = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
       mask-size: var(--karte-mass, cover);
       mask-position: var(--karte-lage, center);
       mask-repeat: no-repeat;
+      /* Eigene Ebene (Florian, 20. Dezember 2026: „die Karte ruckt beim
+         Scrollen auf dem iPhone"). Ohne sie zeichnete Safari beim Anflug
+         in jedem Bild die ganze Vektorkarte samt Maske neu; so verschiebt
+         und vergrößert es nur die fertige Ebene. Nur hier, gestapelt:
+         Auf dem Desktop wurde die Karte damit in Chromium unschärfer,
+         und dort ruckelt nichts. */
+      will-change: transform;
     }
   }
 

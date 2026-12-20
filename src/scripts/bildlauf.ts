@@ -69,6 +69,24 @@ export function bildlaufAnhalten(): void {
   angehalten = true;
 }
 
+/**
+ * Alle Läufer ohne Nachlauf auf den Stand setzen, den die Seite gerade
+ * hat. Braucht der Rückweg zur Startseite (scripts/uebergaenge.ts): Dort
+ * steht die Zielkarte während des Morphs im lebenden Abbild unter dem
+ * wandernden Bild, und ihr Bild soll dabei ruhig auf dem Wert stehen,
+ * den es am Ende an seinem Platz hat.
+ */
+export function bildlaufNeuMessen(): void {
+  for (const el of bilder) werte.set(el, durchlauf(el));
+  zeichnen();
+}
+
+/** Nach dem Morph wieder dem Scrollen folgen (siehe `bildlaufAnhalten`). */
+export function bildlaufWeiter(): void {
+  angehalten = false;
+  anstossen();
+}
+
 /** Neue Läufer aufnehmen — beim Laden und nach jedem Seitenwechsel. */
 export function bildlaufAufbauen(): void {
   angehalten = false;

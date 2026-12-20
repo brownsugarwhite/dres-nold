@@ -845,6 +845,30 @@ a, button, [role="button"], summary, label { -webkit-tap-highlight-color: transp
 }
 
 /*
+  NEU LADEN UND VOR/ZURÜCK
+  ==================================================================
+  Steht man mitten auf einer Seite und lädt sie neu, stellt Astro die
+  gemerkte Scrolltiefe erst wieder her, wenn die Skripte laufen. Bis
+  dahin zeigte Safari die Seite von oben — mit dem großen Logo und den
+  Leisten im Zustand des Seitenanfangs — und sprang dann (Florian,
+  20. Dezember 2026). `data-neuladen` setzt public/laden.js vor dem
+  ersten Bild und nimmt es wieder weg, sobald alles steht. Bis dahin
+  wird nichts gezeichnet (auch nichts, was sich selbst sichtbar
+  stellt) und nichts überblendet: Leisten und Einblendungen stehen
+  danach sofort in ihrem Zustand, statt hineinzufahren.
+*/
+html[data-neuladen] body,
+html[data-neuladen] body * {
+  visibility: hidden !important;
+}
+
+html[data-neuladen] *,
+html[data-neuladen] *::before,
+html[data-neuladen] *::after {
+  transition: none !important;
+}
+
+/*
   ERSTER SEITENAUFBAU DER STARTSEITE
   ==================================================================
   Nichts blitzt auf (Florian, 26. September 2026): Die Seite beginnt

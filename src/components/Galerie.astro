@@ -33,6 +33,8 @@
  * dem iPhone blitzte es weiß auf (Florian, 20. Dezember 2026).
  * Bewusst ohne `decoding="sync"`: Damit stockte Safari einmal für gut
  * 40 ms, wenn das Band ins Bild kam (gemessen im iOS-Simulator).
+ * Das Aufblitzen blieb trotzdem — jetzt steht jedes Bild auf eigener
+ * Ebene (siehe `.galerie__bild img`).
  */
 import sharp from 'sharp';
 import galerie from '../content/galerie.json';
@@ -157,6 +159,15 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
     max-width: none;
     object-fit: cover;
     transform: translateX(var(--parallaxe, 0px));
+    /* Jedes Bild auf eigener Ebene (Florian, 20. Dezember 2026). Ohne
+       sie war das Band EINE über 4700 px breite Fläche, die Safari in
+       Kacheln zeichnet: Die Parallaxe verlangte in jedem Bild ein
+       Neuzeichnen der sichtbaren Fotos, und am Rundenende sprang das
+       Band ans andere Ende der Fläche, wo noch nichts gezeichnet war —
+       beim Anschubsen blitzte es dort weiß auf. Auf eigener Ebene zeigt
+       Safari das fertige Foto direkt an; die Parallaxe verschiebt nur
+       noch die Ebene. */
+    will-change: transform;
     /* Sonst nimmt der Browser das Bild selbst als Ziehgut auf */
     -webkit-user-drag: none;
     user-select: none;

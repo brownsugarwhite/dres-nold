@@ -26,7 +26,7 @@
  */
 import { navigate } from 'astro:transitions/client';
 import { durchlauf, A3_ZUWACHS } from './scrollwege';
-import { bildlaufAnhalten } from './bildlauf';
+import { bildlaufAnhalten, bildlaufNeuMessen, bildlaufWeiter } from './bildlauf';
 
 const MERKER = 'uebergang-ziel';
 
@@ -225,6 +225,9 @@ let zielMittig = false;
 /** Der laufende Übergang (aus `astro:before-swap`), solange er läuft */
 let laufenderWechsel: ViewTransition | null = null;
 
+/** Hat der Browser die neue Seite schon aufgenommen und bewegt sie? */
+let aufgenommen = false;
+
 /** Ein Schritt von `karteFesthalten` — außerhalb eines Rückwegs ohne Wirkung */
 let nachschieben = () => {};
 
@@ -365,10 +368,14 @@ document.addEventListener('astro:before-swap', (ereignis) => {
   if (!wechsel) return;
   uebergangLaeuft = true;
   laufenderWechsel = wechsel;
+  aufgenommen = false;
+  wechsel.ready.then(() => { aufgenommen = true; }).catch(() => undefined);
   wechsel.finished.catch(() => { /* abgebrochen: trotzdem aufräumen */ }).finally(() => {
     uebergangLaeuft = false;
     laufenderWechsel = null;
+    aufgenommen = false;
     kennzeichenAbraeumen();
+    bildlaufWeiter();
   });
 });
 
@@ -383,7 +390,19 @@ document.addEventListener('astro:page-load', () => {
     const karte = document.querySelector<HTMLElement>('[data-karte][data-morph]');
     if (karte) {
       nachschieben();
-      zoomMerken(document.documentElement, Math.max(1, bildZoomDanach(karte)));
+      /* Die Zielkarte steht während des Rückwegs im lebenden Abbild unter
+         dem wandernden Bild. Ihr Bildlauf bleibt bis zum Ende stehen — auf
+         dem Wert, den sie an ihrem Platz hat; sonst zog ihn das
+         Nachschieben (`karteFesthalten`) mitten im Morph nach, und das
+         Bild ruckelte minimal (Florian, 20. Dezember 2026). Weiter geht
+         es mit `bildlaufWeiter()`, wenn der Übergang fertig ist. */
+      bildlaufAnhalten();
+      bildlaufNeuMessen();
+      /* Die Vergrößerung des Morphs steht seit `astro:after-swap` fest.
+         Läuft er schon — auf dem iPhone kommt page-load erst nach der
+         Aufnahme —, wird sie nicht mehr angefasst: Eine neue Zahl mitten
+         im Lauf ließ den Inhalt des Bildes springen. */
+      if (!aufgenommen) zoomMerken(document.documentElement, Math.max(1, bildZoomDanach(karte)));
     }
   }
 

@@ -4236,3 +4236,69 @@ Florian:
   Striche auflöst.
 - Nachgesehen bei 1280 × 720 und 1440 × 900: Sie schiebt sich nicht
   über das Logo.
+
+## Bilderband zweiter Anlauf, Karte, Neuigkeiten-Rückweg, Neuladen (20. Dezember 2026, Nacht)
+
+Florian, nach dem Veröffentlichen von 70ca6ce: „Das Weiß ist nicht weg,
+es blitzt bei dem Bild im Screenshot immer noch auf. Außerdem ruckt die
+Karte beim Scrollen auf dem iPhone, und bei den Neuigkeiten sehe ich
+immer noch ein minimales Ruckeln des Inhaltes des Titelbildes, wenn
+Neuigkeiten zurückmorphen. Beim Reload der Seite oder Unterseite, auch
+mitten in der Seite, soll nichts aufblitzen, sondern alles genau so
+geladen werden, wie es ist, ohne dass Menüs springen oder wechseln oder
+das große Logo aufblitzt."
+
+**Bilderband** (`components/Galerie.astro`): Das Vorladen war es nicht
+allein. Zweiter Verdacht: Das Band ist EINE über 4700 px breite Fläche,
+die Safari in Kacheln zeichnet. Die Parallaxe verlangte in jedem Bild
+ein Neuzeichnen der sichtbaren Fotos, und am Rundenende springt das Band
+ans andere Ende der Fläche, wo noch nichts gezeichnet ist. Jetzt steht
+jedes Foto auf eigener Ebene (`will-change: transform`): Safari zeigt das
+fertige Foto direkt an, die Parallaxe verschiebt nur noch die Ebene. Im
+iOS-Simulator ließ sich der Blitz weder vorher noch nachher zeigen
+(auch nicht mit gedrosseltem Safari) — Prüfung auf dem iPhone steht aus.
+
+**Kontakt-Karte** (`components/Kontakt.astro`): Gestapelt (bis 900 px)
+steht die Zeichnung auf eigener Ebene. Vorher zeichnete Safari beim
+Anflug in jedem Bild die Vektorkarte samt Maske neu. Auf dem Desktop
+nicht — dort wurde sie damit in Chromium unschärfer.
+
+**Rückweg der Neuigkeiten** (`scripts/uebergaenge.ts`,
+`scripts/bildlauf.ts`):
+- Die Vergrößerung des Morphs (`--morph-zoom`) wird nach der Aufnahme
+  nicht mehr angefasst. Auf dem iPhone kommt `astro:page-load` erst
+  danach und schrieb eine neu gemessene Zahl mitten in den Lauf.
+- Der Bildlauf der Zielkarte steht während des Morphs still (die Karte
+  liegt im lebenden Abbild unter dem wandernden Bild) — auf dem Wert,
+  den sie an ihrem Platz hat (`bildlaufNeuMessen`), weiter geht es nach
+  dem Morph (`bildlaufWeiter`). Vorher zog ihn das Nachschieben der
+  Karte (`karteFesthalten`) mitten im Morph nach.
+- Nachgemessen (Chromium, WebKit): Morph-Enden ≤ 0,5 px, Vergrößerung am
+  Ende des Rückwegs gleich der der Karte (≤ 0,1 px), Landung nach
+  Einstieg auf einer Unterseite ≤ 0,7 px.
+
+**Neu laden und Vor/Zurück** (`public/laden.js`, `styles/global.css`,
+`layouts/Basis.astro`):
+- Ursache: Astro stellt die gemerkte Scrolltiefe erst wieder her, wenn
+  die Skripte laufen. Safari zeigte die neue Seite vorher schon von oben.
+  Im iOS-Simulator gemessen: gut 170 ms das große Logo mit Kontaktzeile
+  und Symbolleiste, dann ein Bild an der richtigen Stelle mit den
+  Leisten des Seitenanfangs, dann der Wechsel.
+- `laden.js` setzt bei Neuladen und Vor/Zurück mit gemerkter Tiefe
+  `data-neuladen` an <html>: Die Seite zeichnet nichts und überblendet
+  nichts, bis alle Skripte gelaufen sind; ein Bild später wird sie
+  aufgedeckt — vorher noch einmal genau auf die gemerkte Tiefe gestellt
+  (Chromium rückte sonst um die 16 px nach, um die die Begrüßung beim
+  Laden wächst). Die Bilder an der Stelle werden sofort geholt, aber
+  nicht abgewartet: Wartet die Seite auf sie, zeigt Safari statt der
+  alten Seite eine leere, weiße.
+- Beim Neuladen zeichnet sich das Logo nicht mehr ein, es steht fertig
+  da (`data-laden` nur beim ersten Aufruf).
+- Unterseiten tragen `data-gescrollt` schon im HTML: Die Leisten stehen
+  vom ersten Bild an im gescrollten Zustand, statt beim Aufruf
+  umzuschalten.
+- Nachgemessen im iOS-Simulator: Startseite und Unterseite gehen vom
+  alten Bild direkt ins fertige über — kein Logo, kein Leistenwechsel,
+  kein weißes Bild. Bilder an der Stelle können auf langsamer Leitung
+  ein paar Bilder später kommen. In Chromium (Video): kein einziges
+  Bild weicht vom Endzustand ab, die Tiefe stimmt auf den Pixel.
