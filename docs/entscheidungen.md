@@ -3603,3 +3603,54 @@ Florian:
   bleibt auf 95.
 - Die wachsende Karte (90) zieht damit auch über den unteren Verlauf.
   Sie soll sich ohnehin vor der Symbolleiste bewegen (September).
+
+## Startlogo bei „Bewegung reduzieren" (20. Dezember 2026)
+
+Der Fund aus dem Abschnitt davor („Nebenbei gefunden"): Mit „Bewegung
+reduzieren" (iPhone: Einstellungen → Bedienungshilfen → Bewegung)
+blieben das große Startlogo und „Scrollen Sie …" fest in der
+Fenstermitte und lagen über dem Inhalt — schon beim Laden über den
+Sprechstunden, weiter unten über „Atmung & Schlaf", den eigenen
+Abschnitten, den Neuigkeiten und dem Kontakt.
+
+**Ursache:** Der Startbereich steht fest im Fenster (`position: fixed`,
+Ebene 10, über `main`). Weg nimmt ihn allein das Skript am Ende von
+Ablauf a-7 (`visibility: hidden`), und das steigt bei reduzierter
+Bewegung vorher aus. Zugleich steht die Sprechstunden-Karte dann ruhig
+ganz oben im Fluss, ohne Platz für das Logo.
+
+**Abhilfe: Ohne Bewegung ist das Logo der erste Bildschirm.**
+- `Startbereich.astro`: Startbereich und Hinweis-Rahmen stehen bei
+  reduzierter Bewegung `absolute` statt `fixed`, oben im Dokument und
+  eine Fensterhöhe hoch. Sie scrollen mit dem Inhalt weg wie jeder
+  Abschnitt.
+- `Oeffnungszeiten.astro`: `.ozraum` hält dafür eine Fensterhöhe frei
+  (`100vh` statt `display: none`), die Sprechstunden folgen darunter. Die
+  Reihenfolge ist dieselbe wie mit Bewegung: Logo → Sprechstunden →
+  Begrüßung …
+- Mit Bewegung ändert sich nichts. Die Regeln stehen nur in der Abfrage
+  `(prefers-reduced-motion: reduce), (scripting: none)`.
+
+**Ohne JavaScript derselbe Fehler und ein zweiter:** Ohne Skript stand das
+Logo ebenso fest über allem, und die Sprechstunden-Karte blieb
+unsichtbar unter der Bühne. Der `<noscript>`-Block, der ihr das ruhige
+Bild geben sollte, griff nie: Seine Regeln waren ungescoped (`.ozbereich`)
+und verloren gegen die gescopten (`.ozbereich[data-astro-cid-…]` wiegt
+schwerer). Er ist ersetzt durch `scripting: none` in derselben Abfrage wie
+die reduzierte Bewegung. **Regel: kein `<noscript><style>` für Klassen
+einer Komponente, sondern `@media (scripting: none)` in ihrem Stil.**
+
+**Gemessen** mit Playwright in Chromium und WebKit, 1440 × 900 und
+390 × 844, `reducedMotion: 'reduce'`, abgetastet alle ⅛ Fensterhöhe über
+die ganze Seite: vorher 86 bzw. 118 Stellen, an denen Logo oder Hinweis
+einen Inhaltskasten überdecken, nachher keine. Ohne JavaScript ebenso
+keine. Mit normaler Bewegung sind die Vergleichsaufnahmen
+(`tests/aufnahmen.mjs`: Desktop, Tablet, Handy, 42 Bilder) und
+20 Zwischenstellen der Logo-Auflösung pixelgleich. Der Clip am Verlauf
+ist unberührt.
+
+**Offen:** Bei reduzierter Bewegung führt „Sprechstunden" (Symbolleiste
+und Menü) ins Leere. `zielTiefe('#oz_anchor')` in `scripts/anker.ts`
+rechnet immer mit der Fahrt der Karte (2354 px bei 1440 × 900), auch
+wenn sie ruhig im Fluss steht (jetzt bei 900 px). Der Fehler ist älter
+als diese Änderung.

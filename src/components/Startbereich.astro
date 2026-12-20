@@ -16,7 +16,9 @@
  * seine Lottie-Animation ab und blendet aus.
  *
  * Ohne JavaScript und bei reduzierter Bewegung steht das statische
- * Logo — die Seite ist nie leer.
+ * Logo — die Seite ist nie leer. Es steht dann nicht fest im Fenster,
+ * sondern als erster Bildschirm oben auf der Seite und scrollt mit ihr
+ * weg (siehe CSS, „Ohne Bewegung").
  */
 import seite from '../content/seite.json';
 const { praxis } = seite;
@@ -117,6 +119,21 @@ const { praxis } = seite;
     width: 100%;
     height: 100vh;
     pointer-events: none;
+  }
+
+  /* Ohne Bewegung: Beide Rahmen stehen nicht fest im Fenster, sondern
+     oben im Dokument — der erste Bildschirm, der mit dem Inhalt
+     wegscrollt. Fest stehend blieben sie für immer über der Seite: Das
+     Ausblenden am Ende von Ablauf a-7 übernimmt das Skript, und das
+     steigt bei reduzierter Bewegung vorher aus. Das Logo lag dann über
+     den Sprechstunden, der Ankündigung „Atmung & Schlaf", den Neuigkeiten
+     … (20. Dezember 2026). Den Platz im Fluss hält `.ozraum` frei
+     (Oeffnungszeiten.astro): eine Fensterhöhe, wie hier; die
+     Sprechstunden folgen darunter. Ohne JavaScript (`scripting: none`)
+     gilt dasselbe — dort läuft das Skript gar nicht. */
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .startbereich,
+    .starthinweis { position: absolute; }
   }
 
   .startbereich__mitte,

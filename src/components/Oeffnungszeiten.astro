@@ -266,7 +266,8 @@ const texte = startseite.sprechstunden;
        Bühne — `100%` ist ihre eigene Höhe, das entspricht dem Startwert
        von `startBestimmen()`. Vorher stand hier 700 px, und bis das
        Skript lief, ragte die Karte über das Logo (Florian,
-       26. September 2026). Ohne JavaScript greift der Block unten. */
+       26. September 2026). Ohne JavaScript greift der Block „Ohne
+       Bewegung" unten. */
     transform: translate(-50%, var(--oz-versatz, calc(100% + var(--oz-ruhe, 264px) + 40px)));
     pointer-events: auto;
   }
@@ -546,33 +547,28 @@ const texte = startseite.sprechstunden;
     .ozblase__kopf + .ozblase__spalten { gap: calc(var(--abstand-m) + var(--abstand-2xs)); margin-top: var(--abstand-m); }
   }
 
-  /* Ohne Bewegung: Der Einstieg steht ruhig im Seitenfluss — Begrüßung,
-     Band und Sprechstunden einfach untereinander. Das Schließen-Kreuz
-     entfällt dabei: Es gibt nichts zu schließen, wenn nichts einfährt. */
-  @media (prefers-reduced-motion: reduce) {
+  /* Ohne Bewegung: Der Einstieg steht ruhig im Seitenfluss — erst eine
+     Fensterhöhe für das Logo, das darüber steht und mit ihr wegscrollt
+     (Startbereich.astro, gleich hoch), darunter die Sprechstunden. Bis
+     zum 20. Dezember 2026 fehlte dieser Raum: Die Karte stand ganz oben,
+     und das fest stehende Logo lag über ihr. Das Schließen-Kreuz entfällt
+     dabei: Es gibt nichts zu schließen, wenn nichts einfährt.
+
+     Ohne JavaScript (`scripting: none`) dasselbe ruhige Bild — sonst
+     stünde die Karte unsichtbar unter der Bühne. Bis zum 20. Dezember
+     2026 stand das in einem eigenen `<noscript>`-Block, und der griff
+     nicht: Seine Regeln waren ungescoped und verloren gegen die gescopten
+     (`.ozbereich[data-astro-cid-…]` wiegt schwerer). */
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
     .ozschliessen,
     .ozkreuzbahn { display: none; }
-    .ozraum { display: none; }
+    .ozraum { height: 100vh; }
     .ozbereich { position: static; display: block; height: auto; padding-bottom: var(--abstand-abschnitt); }
     .ozbereich__buehne { position: static; height: auto; }
     .ozblase { position: static; transform: none; margin-inline: auto; }
     .ozzipfel { display: none; }
   }
 </style>
-
-{/* Ohne JavaScript dasselbe ruhige Bild wie bei reduzierter Bewegung —
-    sonst stünde die Karte unsichtbar unter der Bühne. */}
-<noscript>
-  <style is:inline>
-    .ozschliessen,
-    .ozkreuzbahn { display: none; }
-    .ozraum { display: none; }
-    .ozbereich { position: static; display: block; height: auto; padding-bottom: var(--abstand-abschnitt); }
-    .ozbereich__buehne { position: static; height: auto; }
-    .ozblase { position: static; transform: none; margin-inline: auto; }
-    .ozzipfel { display: none; }
-  </style>
-</noscript>
 
 <script>
   import { ausStuetzstellen, KURVEN } from '../scripts/easing';
