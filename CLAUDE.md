@@ -193,7 +193,7 @@ Downloads (PDF, Word, Excel, PowerPoint, OpenOffice, RTF, Text, CSV, Bilder) hä
 - Jeder Eintrag hat `position: <Zahl>` für die Reihenfolge — außer in `seitenaufbau.json` und bei Abschnitten, Kacheln und Knöpfen: dort zählt die Reihenfolge der Liste
 - Datumsangaben im Format `JJJJ-MM-TT`
 - Bildpfade relativ zu `public/`, z. B. `/bilder/team/paul.jpg`
-- Bilder können einen **Ausschnitt** haben, den die Redaktion wählt: `<feld>_ausschnitt` neben dem Bild (`bild_ausschnitt`, `titelbild_ausschnitt`, `foto_ausschnitt`; Anteile des Originals, `src/lib/zuschnitt.ts`). Ohne ihn wird mittig beschnitten wie bisher; das Format bestimmt der Platz, nur beim Bild neben einem Text ist es wählbar (Dezember 2026)
+- Bilder können einen **Ausschnitt** haben, den die Redaktion wählt: `<feld>_ausschnitt` neben dem Bild (`bild_ausschnitt`, `titelbild_ausschnitt`, `foto_ausschnitt`; Anteile des Originals, `src/lib/zuschnitt.ts`). Ohne ihn wird mittig beschnitten wie bisher; das Format bestimmt der Platz, nur beim Bild neben einem Text und in der Galerie ist es wählbar (Dezember 2026). Die Galerie zeigt jedes Bild in voller Höhe und lässt es beim Durchlaufen über seine ganze Breite durch den Rahmen wandern (4 : 3, Handys quadratisch; `PLAETZE.galerie.hoehe`)
 - Bei Änderungen am Schema: `src/content/schema.ts` mitziehen, sonst schlägt der Build fehl — das ist Absicht. Neue Felder außerdem in `src/admin/formulare.ts` (bzw. `felder.ts` für Abschnitte) eintragen, sonst sieht die Redaktion sie nicht
 
 ---

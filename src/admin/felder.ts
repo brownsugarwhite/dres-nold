@@ -215,10 +215,21 @@ function bildFeld(feld: Extract<Feld, { typ: 'bild' }>, wert: Wert, umgebung: Ei
     entfernen.hidden = !pfad;
     if (altFeld) altFeld.hidden = !pfad;
     if (art) {
-      /* Das Format des Platzes — „Wie das Foto" (0) hat ohne Ausschnitt keines */
+      /* Das Format des Platzes — bei „Wie das Foto" (0) ohne Ausschnitt
+         das des Fotos selbst, sobald die Vorschau geladen ist (Galerie,
+         20. Dezember 2026: Sie zeigt das ganze Foto) */
       const format = ausschnitt?.format ?? art.formate[0].format;
       if (pfad && format) bildRahmen.style.setProperty('--format', String(format));
       else bildRahmen.style.removeProperty('--format');
+      if (pfad && !format) {
+        const wieDasFoto = () => {
+          if (!ausschnitt && vorschau.naturalWidth) {
+            bildRahmen.style.setProperty('--format', String(vorschau.naturalWidth / vorschau.naturalHeight));
+          }
+        };
+        if (vorschau.complete) wieDasFoto();
+        else vorschau.addEventListener('load', wieDasFoto, { once: true });
+      }
       bildRahmen.toggleAttribute('data-zuschnitt', !!pfad);
       ausschnittZeigen(vorschau, ausschnitt);
       zuschneiden.hidden = !pfad;

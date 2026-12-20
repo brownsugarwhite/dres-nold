@@ -3443,3 +3443,50 @@ unabhängige Durchsicht des Server-Codes.
   - eine Rate-Limit-Regel für `/api/kontakt` (geht erst mit eigener
     Zone, nicht auf pages.dev),
   - HSTS.
+
+## Galerie: Parallaxe über die volle Bildbreite (20. Dezember 2026)
+
+Florian, nachdem die Praxis neue Praxisbilder eingestellt hatte (sechs
+Fotos in 16 : 9): „Auf Desktop sollten die Bilder bitte in voller Breite
+genutzt werden, dass der Parallaxe-Effekt gut sichtbar ist. Auf mobile
+bitte die Galeriebilder quadratisch anzeigen und auch mit mehr
+Parallaxe-Effekt."
+
+- **Volle Höhe, ganze Breite:** Jedes Bild steht in voller Rahmenhöhe und
+  in seinem eigenen Format im Rahmen. Was seitlich übersteht, wandert
+  beim Durchlaufen durch den Rahmen: Kommt der Rahmen rechts herein,
+  zeigt er die rechte Kante des Fotos, verlässt er das Fenster links, die
+  linke. So ist das ganze Foto zu sehen, und es zieht sichtbar langsamer
+  vorbei als sein Rahmen.
+  - Ein 16 : 9-Foto steht im 4 : 3-Rahmen (Desktop 573 × 430 px) um
+    191 px über. Bis zum 19./20. Dezember waren es feste 10 % Vergrößerung
+    und höchstens 4,5 % Weg (`--galerie-zoom`, `PARALLAXE` — beide
+    entfallen).
+  - Mindestens 10 % Überstand, damit sich auch ein Bild im Rahmenformat
+    bewegt. `cover` schneidet es dann oben und unten etwas ab.
+- **Handys quadratisch** statt 4 : 5. Im schmalen Rahmen steht ein
+  Querformat weit über (16 : 9 bei 390 px: 303 px) — „mehr Parallaxe"
+  ergibt sich daraus von selbst.
+- **Gemessen statt gerechnet:** Den Überstand misst die Bildschleife mit
+  (erst alles lesen, dann schreiben). So stimmt er nach dem Laden eines
+  Bildes und bei neuer Fenstergröße, ohne Fensterbeobachter, die sich bei
+  Seitenwechseln ansammeln würden.
+- **Breite und Höhe am `<img>`** liest die Komponente beim Bauen aus der
+  Datei (sharp). Das Bild hat damit schon vor dem Laden sein Format;
+  vorher standen dort feste Werte aus der Zeit der alten Fotos.
+- **Fassungen mit fester Höhe:** `PLAETZE.galerie` bekommt `hoehe: 1125`,
+  die Breite folgt dem Foto bzw. Ausschnitt (mindestens 1500). Ein
+  16 : 9-Foto wird wie bisher 2000 × 1125, ein 4 : 3-Foto 1500 × 1125.
+  Größer als das Original wird keine Fassung — `05.png` und
+  `06b.png` sind nur 1344 × 756 groß und auf Handys etwas weich.
+- **Zuschnitt in der Redaktion:**
+  - Wählbar sind „Wie das Foto" (Ausgangslage) und „4 : 3". Ein
+    Ausschnitt behält sein Format; je breiter er ist, desto mehr Weg hat
+    das Bild. Ein 4 : 3-Ausschnitt (wie bei `01.png`) steht auf dem
+    Desktop fast still, auf Handys wandert er noch um ein Drittel.
+  - Die gestrichelte Linie „Auf Handys" entfällt: Es gibt keinen festen
+    Ausschnitt mehr, den Handys zeigen.
+  - Die kleine Vorschau im Formular zeigt bei „Wie das Foto" das Format
+    des Fotos selbst (`felder.ts`), nicht mehr 4 : 3.
+- **„Bewegung reduzieren":** Dann steht das Bild mittig und füllt den
+  Rahmen wie früher (`cover`), ohne zu wandern.

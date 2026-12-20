@@ -25,17 +25,27 @@
  *
  * Die Bilder werden doppelt ausgegeben, damit der Übergang nahtlos ist.
  */
+import sharp from 'sharp';
 import galerie from '../content/galerie.json';
-import { bildFuer, type Ausschnitt } from '../lib/bilder';
-
-const bilder = galerie.eintraege
-  .filter((e) => e.aktiv)
-  .sort((a, b) => a.position - b.position);
+import { bildFuer } from '../lib/bilder';
 
 /** Die aufbereitete Fassung (lib/bilder.ts): mit gewähltem Ausschnitt
-    dessen Zuschnitt (4 : 3, auf Handys zeigt der Rahmen die Mitte davon
-    in 4 : 5), sonst das ganze Foto verkleinert */
-const quelle = (b: { bild: string; bild_ausschnitt?: Ausschnitt }) => bildFuer(b.bild, b.bild_ausschnitt, 'galerie').src;
+    dessen Zuschnitt, sonst das ganze Foto verkleinert. Breite und Höhe
+    stehen am <img>: Das Bild steht in voller Rahmenhöhe, seine Breite
+    ergibt sich aus dem Format — so stimmt sie schon, bevor es geladen ist. */
+const bilder = await Promise.all(
+  galerie.eintraege
+    .filter((e) => e.aktiv)
+    .sort((a, b) => a.position - b.position)
+    .map(async (b) => {
+      const { src } = bildFuer(b.bild, b.bild_ausschnitt, 'galerie');
+      const m = await sharp(`public${src}`).metadata().catch(() => null);
+      const gedreht = (m?.orientation ?? 1) >= 5;
+      const breite = (gedreht ? m?.height : m?.width) ?? 1600;
+      const hoehe = (gedreht ? m?.width : m?.height) ?? 900;
+      return { ...b, src, breite, hoehe };
+    }),
+);
 
 /** Zweistellig, damit der Zähler nicht springt */
 const zweistellig = (n: number) => String(n).padStart(2, '0');
@@ -48,12 +58,12 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
         {[...bilder, ...bilder].map((b, i) => (
           <figure class="galerie__bild">
             <img
-              src={quelle(b)}
+              src={b.src}
               alt={i < bilder.length ? b.alt : ''}
               aria-hidden={i >= bilder.length ? 'true' : undefined}
               loading="lazy"
-              width="1323"
-              height="1050"
+              width={b.breite}
+              height={b.hoehe}
             />
           </figure>
         ))}
@@ -107,16 +117,9 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
     animation: galerie-lauf 70s linear infinite;
   }
 
-  /* Feste Höhe wie `.swiper` der Vorlage, im Format 4 : 3 (Florian,
-     19. Dezember 2026; vorher 3 : 2). Das Bild ist darin um 10 % größer
-     als sein Rahmen und wandert beim Durchlaufen gegen das Band
-     (Parallaxe, Skript unten). Bis zum 19. Dezember waren es 30 % und
-     14 % Weg — das schnitt gut ein Drittel der Fotohöhe ab („bitte nicht
-     so sehr in der Höhe beschneiden"). `--galerie-zoom` und der Weg im
-     Skript (`PARALLAXE`) gehören zusammen: Der Weg darf höchstens die
-     Hälfte des Überstands sein, sonst blitzt der Rand. */
+  /* Feste Höhe wie `.swiper` der Vorlage, Rahmen im Format 4 : 3
+     (Florian, 19. Dezember 2026; vorher 3 : 2). */
   .galerie__bild {
-    --galerie-zoom: 1.1;
     flex: none;
     margin: 0;
     height: clamp(230px, 32vw, 430px);
@@ -124,26 +127,37 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
     overflow: hidden;
   }
 
+  /* Das Bild steht in voller Rahmenhöhe und in seiner ganzen Breite; was
+     rechts und links übersteht, wandert beim Durchlaufen durch den Rahmen
+     (Parallaxe, Skript unten — Florian, 20. Dezember 2026: „in voller
+     Breite genutzt, dass der Parallaxe-Effekt gut sichtbar ist"). Ein
+     16 : 9-Foto steht im 4 : 3-Rahmen um ein Drittel über.
+     Mindestens 10 % Überstand, damit sich auch ein Bild im Rahmenformat
+     noch bewegt — `cover` schneidet es dann oben und unten etwas ab.
+     Bis zum 20. Dezember stand jedes Bild 10 % vergrößert im Rahmen und
+     wanderte nur 4,5 % hin und her. */
   .galerie__bild img {
     display: block;
-    width: 100%;
+    width: auto;
     height: 100%;
+    min-width: 110%;
     max-width: none;
     object-fit: cover;
-    transform: translateX(var(--parallaxe, 0px)) scale(var(--galerie-zoom));
+    transform: translateX(var(--parallaxe, 0px));
     /* Sonst nimmt der Browser das Bild selbst als Ziehgut auf */
     -webkit-user-drag: none;
     user-select: none;
   }
 
-  /* Handys: ein Bild über die ganze Breite, hochkant 4 : 5 (Florian,
-     17. Oktober 2026). `--fensterbreite` ohne Rollleiste setzt
-     Oeffnungszeiten.astro. */
+  /* Handys: ein Bild über die ganze Breite, quadratisch (Florian,
+     20. Dezember 2026; vorher hochkant 4 : 5). Im schmalen Rahmen steht
+     ein Querformat weit über — dort wandert es entsprechend mehr.
+     `--fensterbreite` ohne Rollleiste setzt Oeffnungszeiten.astro. */
   @media (max-width: 767px) {
     .galerie__bild {
       width: var(--fensterbreite, 100vw);
       height: auto;
-      aspect-ratio: 4 / 5;
+      aspect-ratio: 1;
     }
   }
 
@@ -234,7 +248,8 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
 
   @media (prefers-reduced-motion: reduce) {
     .galerie__band { animation: none; }
-    .galerie__bild img { transform: none; }
+    /* Ohne Bewegung: die Mitte des Bildes, den Rahmen füllend */
+    .galerie__bild img { transform: none; width: 100%; min-width: 0; }
     .galerie__fenster { overflow-x: auto; }
     /* Ohne laufendes Band hat die Leiste nichts anzuzeigen */
     .galerie__leiste { display: none; }
@@ -294,28 +309,37 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
        sind im Band dieselbe Stelle, auf der Leiste aber nicht */
     let amEnde = false;
 
-    /* Parallaxe: Jedes Bild wandert in seinem Rahmen gegen die
-       Laufrichtung — um bis zu 4,5 % seiner Breite, je nachdem, wie weit
-       sein Rahmen von der Fenstermitte entfernt ist. Berechnet aus dem
-       Stand der Animation und der Lage im Band, ohne zu messen.
-       Höchstens die Hälfte des Überstands aus `--galerie-zoom` (1,1 →
-       5 % je Seite), sonst blitzt der Rand (bis 19. Dezember 2026: 14 %
-       bei 1,3 — das schnitt zu viel von der Höhe ab). */
-    const PARALLAXE = 0.045;
+    /* Parallaxe (Florian, 20. Dezember 2026): Jedes Bild steht in voller
+       Höhe und ganzer Breite in seinem Rahmen. Während der Rahmen einmal
+       durchs Fenster läuft — vom rechten Rand herein bis zum linken
+       hinaus —, wandert das Bild darin von seiner rechten bis zu seiner
+       linken Kante: Die ganze Breite wird gezeigt, und das Bild zieht
+       sichtbar langsamer vorbei als sein Rahmen. Je weiter es übersteht,
+       desto stärker — im quadratischen Rahmen der Handys am meisten.
+       Die Lage des Rahmens kommt aus dem Stand der Animation; den
+       Überstand misst die Schleife mit, so stimmt er auch nach dem Laden
+       eines Bildes und bei neuer Fenstergröße.
+       Bis zum 20. Dezember wanderte jedes Bild nur 4,5 % seiner Breite
+       um die Mitte, 10 % vergrößert (`--galerie-zoom`). */
     const rahmen = [...band.children] as HTMLElement[];
+    const fotos = rahmen.map((r) => r.querySelector('img'));
     const parallaxe = (a: number) => {
       const breite = document.documentElement.clientWidth;
       const fx = fenster?.getBoundingClientRect().left ?? 0;
-      const r1 = runde();
-      const versatz = r1 * a;
-      for (const r of rahmen) {
+      const versatz = runde() * a;
+      /* Erst alles lesen, dann schreiben — sonst rechnet der Browser
+         zwischendurch die Stile neu */
+      const wege = rahmen.map((r, i) => {
         const w = r.offsetWidth;
-        /* Die Lage des Rahmens im Fenster: das Band ist um `versatz`
+        const ueberstand = Math.max(0, (fotos[i]?.offsetWidth ?? 0) - w);
+        /* Linker Rand des Rahmens im Fenster — das Band ist um `versatz`
            nach links verschoben (Animation `galerie-lauf`) */
-        const mitte = fx + r.offsetLeft - versatz + w / 2;
-        const d = Math.max(-1, Math.min(1, (mitte - breite / 2) / breite));
-        r.style.setProperty('--parallaxe', `${(-d * PARALLAXE * w).toFixed(1)}px`);
-      }
+        const links = fx + r.offsetLeft - versatz;
+        /* 1: kommt gerade rechts herein · 0: verlässt gerade links das Fenster */
+        const p = Math.max(0, Math.min(1, (links + w) / (breite + w)));
+        return -p * ueberstand;
+      });
+      rahmen.forEach((r, i) => r.style.setProperty('--parallaxe', `${wege[i].toFixed(1)}px`));
     };
 
     const zeichnen = () => {

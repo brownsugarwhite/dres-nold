@@ -153,6 +153,12 @@ das Praxisteam getrennt. Leer heißt er „Tätigkeiten".
 Die Bilder laufen in der Reihenfolge der Liste durch. Ein Bild lässt sich
 ausblenden, ohne es zu löschen.
 
+> **Tipp:** Am schönsten wirken Fotos im Querformat (etwa 16 : 9) und
+> mindestens 2000 Bildpunkte breit. Im Band steht jedes Bild in voller
+> Höhe und wandert beim Durchlaufen von seiner rechten bis zur linken
+> Kante durch den Rahmen — je breiter das Foto, desto mehr Bewegung.
+> Kleinere Fotos wirken auf Handys etwas weich.
+
 ### Ein Stellenangebot veröffentlichen
 
 1. Im Seitenplan **„Stellenangebote"** anklicken.
@@ -259,10 +265,12 @@ können, und hilft bei Google. Kurz und sachlich, zum Beispiel
 
 **Ausschnitt wählen:** Jedes Foto steht auf der Website in einem festen
 Format — Karten breit (16 : 9), das Titelbild oben auf einer Seite noch
-flacher (2 : 1), Porträts im Team hochkant (3 : 4), die Praxisbilder im
-Band quer (4 : 3). Passt das Foto nicht genau, schneidet die Website von
-sich aus gleichmäßig an den Rändern ab. Was zu sehen sein soll, bestimmen
-Sie mit **„Ausschnitt wählen …"** unter dem Bild:
+flacher (2 : 1), Porträts im Team hochkant (3 : 4). Passt das Foto nicht
+genau, schneidet die Website von sich aus gleichmäßig an den Rändern ab.
+Die Praxisbilder im Band zeigt sie dagegen ganz: in voller Höhe, und beim
+Durchlaufen wandert das Foto durch den Rahmen (4 : 3, auf Handys
+quadratisch). Was zu sehen sein soll, bestimmen Sie mit **„Ausschnitt
+wählen …"** unter dem Bild:
 
 ![Der Dialog „Ausschnitt wählen": das ganze Foto, darüber der Rahmen; die gestrichelte Linie zeigt den Streifen, den die Seite selbst zeigt](./bilder/ausschnitt.webp)
 
@@ -275,9 +283,11 @@ Sie mit **„Ausschnitt wählen …"** unter dem Bild:
 
 - Beim **Bild neben einem Text** wählen Sie oben im Fenster außerdem das
   Format: quer, quadratisch, hochkant oder so, wie das Foto ist.
-- Die **gestrichelte Linie** zeigt, was ein zweiter Platz davon zeigt:
-  beim Titelbild den Streifen oben auf der Seite selbst, bei den
-  Praxisbildern den Teil, den Handys zeigen.
+- Bei den **Praxisbildern** gibt es „Wie das Foto" und „4 : 3". Je
+  breiter der Ausschnitt, desto mehr wandert das Bild; bei 4 : 3 steht es
+  auf großen Bildschirmen fast still.
+- Die **gestrichelte Linie** beim Titelbild zeigt den Streifen, den die
+  Seite selbst oben zeigt.
 - Das Foto selbst bleibt unverändert. **„Zurücksetzen"** stellt den
   Ausschnitt wieder mittig auf die ganze Größe; ein anderes Foto beginnt
   ohne Ausschnitt.

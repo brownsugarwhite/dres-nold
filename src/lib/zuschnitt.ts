@@ -52,10 +52,20 @@ export interface Ausschnitt {
  * `mittig`: Der Rahmen hat immer genau dieses Format und beschneidet mit
  * `cover`. Ohne Ausschnitt schneidet das Skript das Foto dann gleich
  * mittig auf dieses Format zu — Bild für Bild das, was die Seite ohnehin
- * zeigt, nur ohne die abgeschnittenen Ränder in der Datei. Galerie (4 : 3,
- * auf Handys 4 : 5), Text (Format oder „so hoch wie der Text") und Team
- * (eigenes Format) bekommen das ganze Foto.
+ * zeigt, nur ohne die abgeschnittenen Ränder in der Datei. Galerie (in
+ * voller Höhe, wandert durch den Rahmen), Text (Format oder „so hoch wie
+ * der Text") und Team (eigenes Format) bekommen das ganze Foto.
  */
+interface PlatzAngaben {
+  format: number;
+  breite: number;
+  mittig: boolean;
+  /** Nur die Galerie: Das Bild steht dort in voller Höhe und wandert
+      seitlich. Die Fassung bekommt diese Höhe, ihre Breite folgt dem Bild
+      (mindestens `breite`, damit auch ein Hochformat den Rahmen füllt). */
+  hoehe?: number;
+}
+
 export const PLAETZE = {
   /** Beitragskarte einer Kartenreihe (BeitragKarte.astro). Bei ein oder
       zwei Beiträgen ist eine Karte gut 600 px breit — doppelt so viel für
@@ -74,11 +84,16 @@ export const PLAETZE = {
       1500 statt der knappen Spaltenbreite mal zwei: Bei „So hoch wie der
       Text" kann der Rahmen höher sein als das Format. */
   text: { format: 0, breite: 1500, mittig: false },
-  /** Praxisbilder im Band (Galerie.astro) — 4 : 3 seit 19. Dezember 2026, vorher 3 : 2 */
-  galerie: { format: 4 / 3, breite: 1500, mittig: false },
+  /** Praxisbilder im Band (Galerie.astro): Rahmen 4 : 3, auf Handys
+      quadratisch. Das Bild steht darin in voller Höhe und wandert beim
+      Durchlaufen über seine ganze Breite (20. Dezember 2026; vorher fest
+      4 : 3, davor 3 : 2). 1125 Bildpunkte hoch — etwa so hoch, wie ein
+      Handy mit dreifacher Auflösung den quadratischen Rahmen zeigt.
+      `format: 0`: Ein Ausschnitt behält sein Format („Wie das Foto" oder 4 : 3). */
+  galerie: { format: 0, breite: 1500, hoehe: 1125, mittig: false },
   /** Porträt im Team (Team.astro) */
   team: { format: 3 / 4, breite: 820, mittig: false },
-} as const;
+} as const satisfies Record<string, PlatzAngaben>;
 
 export type Platz = keyof typeof PLAETZE;
 
@@ -127,11 +142,15 @@ export const ZUSCHNITTE = {
     hinweis: 'Bei „So hoch wie der Text" kann die Seite oben und unten oder seitlich noch etwas mehr abschneiden.',
     breite: PLAETZE.text.breite,
   },
-  /** Praxisbilder im Band: 4 : 3, auf Handys 4 : 5 */
+  /** Praxisbilder im Band: in voller Höhe, wandernd — Rahmen 4 : 3, auf Handys quadratisch */
   galerie: {
-    formate: [{ format: 4 / 3, label: '4 : 3' }],
-    hilfslinie: { format: 4 / 5, text: 'Auf Handys' },
-    hinweis: 'Im Band wandert das Bild beim Durchlaufen leicht hin und her — der Rand des Rahmens ist nicht immer zu sehen.',
+    formate: [
+      { format: 0, label: 'Wie das Foto' },
+      { format: 4 / 3, label: '4 : 3' },
+    ],
+    hinweis: 'Im Band steht das Bild in voller Höhe und wandert beim Durchlaufen von seiner rechten bis zur linken Kante '
+      + 'durch den Rahmen (4 : 3, auf Handys quadratisch). Je breiter der Ausschnitt, desto mehr Bewegung — '
+      + 'bei 4 : 3 steht es auf großen Bildschirmen fast still.',
     breite: PLAETZE.galerie.breite,
   },
   /** Porträt im Team: hochkant 3 : 4 */
@@ -217,11 +236,13 @@ function variantenPfad(bild: string, schluessel: string, breite: number): string
 export function zuschnittBild(bild: string | undefined, a: Ausschnitt | undefined | null, platz: Platz):
   { src: string; breite: number; hoehe: number; ausschnitt: Ausschnitt } | null {
   if (!bild || !a) return null;
-  const p = PLAETZE[platz];
+  const p: PlatzAngaben = PLAETZE[platz];
   const format = p.format || a.format;
   const ausschnitt = gerundet(fuerFormat(a, format));
-  const src = variantenPfad(bild, `${bild}|${JSON.stringify(ausschnitt)}|${p.breite}`, p.breite);
-  return src ? { src, breite: p.breite, hoehe: Math.round(p.breite / format), ausschnitt } : null;
+  /* Mit fester Höhe (Galerie) folgt die Breite dem Format des Ausschnitts */
+  const breite = p.hoehe ? Math.round(Math.max(p.breite, p.hoehe * format)) : p.breite;
+  const src = variantenPfad(bild, `${bild}|${JSON.stringify(ausschnitt)}|${breite}`, breite);
+  return src ? { src, breite, hoehe: Math.round(breite / format), ausschnitt } : null;
 }
 
 /**
@@ -231,7 +252,10 @@ export function zuschnittBild(bild: string | undefined, a: Ausschnitt | undefine
  */
 export function ganzesBild(bild: string | undefined, platz: Platz): { src: string } | null {
   if (!bild) return null;
-  const src = variantenPfad(bild, `${bild}|ganz|${platz}|${PLAETZE[platz].breite}`, PLAETZE[platz].breite);
+  const p: PlatzAngaben = PLAETZE[platz];
+  /* Die Höhe gehört zum Schlüssel: Ändert sie sich, entsteht eine neue Datei */
+  const schluessel = `${bild}|ganz|${platz}|${p.breite}${p.hoehe ? `|${p.hoehe}` : ''}`;
+  const src = variantenPfad(bild, schluessel, p.breite);
   return src ? { src } : null;
 }
 
@@ -242,7 +266,9 @@ export function ganzesBild(bild: string | undefined, platz: Platz): { src: strin
  * nie (`bildBreite` ist die Breite des Originals).
  */
 export function ganzBreite(bildBreite: number, bildFormat: number, platz: Platz): number {
-  const p = PLAETZE[platz];
+  const p: PlatzAngaben = PLAETZE[platz];
+  /* Feste Höhe (Galerie): so breit, wie das Bild bei dieser Höhe ist */
+  if (p.hoehe) return Math.min(bildBreite, Math.round(Math.max(p.breite, p.hoehe * bildFormat)));
   const rahmen = p.format || 4 / 3;
   return Math.min(bildBreite, Math.round(p.breite * Math.max(1, bildFormat / rahmen)));
 }
