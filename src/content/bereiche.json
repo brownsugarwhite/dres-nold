@@ -381,11 +381,11 @@
       "bild": "/bilder/bereiche/kieferorthopadie.png",
       "bild_alt": "Blick auf Röntgenaufnahme",
       "bild_ausschnitt": {
-        "links": 0.2909,
-        "oben": 0,
-        "breite": 0.5625,
-        "hoehe": 1,
-        "format": 0.75
+        "links": 0,
+        "oben": 0.0556,
+        "breite": 1,
+        "hoehe": 0.8889,
+        "format": 1.5
       },
       "bild_seite": "links",
       "knoepfe_text": "Mehr zu den kieferorthopädischen Leistungen für Kinder, Jugendliche und Erwachsene:",
