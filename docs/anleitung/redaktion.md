@@ -226,13 +226,22 @@ unserer Praxis".
      **„Bannerbild über die ganze Breite"** darüber, wie das Gruppenfoto
      beim Team, und wählt, ob die Überschrift **im Bild** (weiß) oder
      **darunter** steht.
-   - **„Kurzer Abschnitt"**: eine einzelne Karte, genau wie die
-     Ankündigung einer eigenen Seite — Bild, kleine Zeile, Überschrift,
-     **„Kurzer Text"** und bis zu drei **Knöpfe**. Das Bild steht links
-     oder rechts, sein Format wählen Sie mit „Ausschnitt wählen …"
-     (ohne Ausschnitt 16 : 9). Auf Handys steht die Überschrift über dem
-     Bild oder, wenn gewählt, darunter. Gut für kleine Hinweise und
-     Teaser.
+   - **„Kurzer Abschnitt"**: eine einzelne Karte wie die Ankündigung
+     einer eigenen Seite — Bild, kleine Zeile, Überschrift, **„Kurzer
+     Text"** und bis zu drei **Knöpfe**. Gut für kleine Hinweise und
+     Teaser. Eine Leerzeile im kurzen Text beginnt einen neuen Absatz.
+     Sobald ein Bild gewählt ist, stellen Sie darunter ein:
+     - **„Wo steht das Bild?"** — links oder rechts.
+     - **„Bildbreite"** — **schmal** (35 %), **mittel** (45 %) oder
+       **breit** wie die Ankündigung einer Seite. Für ein hochkantes Bild
+       passt „Schmal".
+     - **„Bildhöhe"** — **„Im eigenen Format"** oder **„So hoch wie der
+       Text"**: Dann reicht das Bild neben dem Text bis ganz nach unten
+       und wird dafür seitlich etwas beschnitten.
+     - **„Überschrift auf Handys"** — über oder unter dem Bild.
+
+     Das Format des Bildes wählen Sie mit „Ausschnitt wählen …" (ohne
+     Ausschnitt 16 : 9).
 4. **„Veröffentlichen"**.
 
 > **Tipp:** Steht die Überschrift im Bannerbild, wirkt ein Foto mit
@@ -303,8 +312,9 @@ wählen …"** unter dem Bild:
 - Beim **Bild neben einem Text** und beim **kurzen Abschnitt** wählen
   Sie oben im Fenster außerdem das Format: quer (4 : 3, 3 : 2 oder
   16 : 9), quadratisch, hochkant oder so, wie das Foto ist. Ein
-  **hochkantes** Bild steht neben dem Text schmaler: Es nimmt rund ein
-  Drittel der Breite (35 %), der Text zwei Drittel.
+  **hochkantes** Bild neben einem Text steht schmaler: Es nimmt rund ein
+  Drittel der Breite (35 %), der Text zwei Drittel. Beim kurzen Abschnitt
+  wählen Sie die Breite selbst („Bildbreite").
 - Bei den **Praxisbildern** gibt es „Wie das Foto", „Quer 16 : 9" und
   „Quer 4 : 3". Je breiter der Ausschnitt, desto mehr wandert das Bild;
   bei 4 : 3 steht es auf großen Bildschirmen fast still.

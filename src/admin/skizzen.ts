@@ -19,11 +19,25 @@ const flaeche = (x: number, y: number, b: number, h: number) =>
 
 const titel = (x: number, y: number, b: number) => `<line x1="${x}" y1="${y}" x2="${x + b}" y2="${y}" stroke-width="4"/>`;
 
+/** Eine Karte mit Bild links, `b` von 100 Einheiten breit — der Text nimmt den Rest */
+const breite = (b: number) => {
+  const x = 10 + b + 8;
+  const rest = 110 - x;
+  return svg(`${flaeche(10, 14, b, 44)}${titel(x, 20, Math.min(30, rest))}${zeilen(x, 32, 4, rest)}`);
+};
+
 export const SKIZZEN: Record<string, string> = {
   /* ---- Arten eigener Bereiche ---- */
   blog: svg(`${titel(10, 12, 40)}${flaeche(10, 22, 30, 20)}${flaeche(45, 22, 30, 20)}${flaeche(80, 22, 30, 20)}${zeilen(10, 50, 2, 30)}${zeilen(45, 50, 2, 30)}${zeilen(80, 50, 2, 30)}`),
   abschnitt: svg(`${titel(10, 12, 50)}${flaeche(10, 22, 46, 38)}${zeilen(64, 26, 5, 46)}`),
   seite: svg(`${flaeche(10, 10, 56, 52)}<line x1="74" y1="20" x2="96" y2="20" stroke-width="1"/>${titel(74, 32, 32)}${zeilen(74, 44, 2, 36)}<path d="M74 60 l14 0 m-4 -3 l4 3 l-4 3"/>`),
+
+  /* ---- Bild neben Text: Breite (kurzer Abschnitt) und Höhe ---- */
+  breiteSchmal: breite(34),
+  breiteMittel: breite(44),
+  breiteBreit: breite(56),
+  hoeheFormat: svg(`${flaeche(10, 12, 44, 30)}${titel(62, 16, 34)}${zeilen(62, 28, 5, 48)}`),
+  hoeheVoll: svg(`${flaeche(10, 12, 44, 46)}${titel(62, 16, 34)}${zeilen(62, 28, 5, 48)}`),
 
   /* ---- Abschnittsarten ---- */
   text: svg(`${flaeche(10, 12, 44, 46)}${titel(62, 16, 34)}${zeilen(62, 28, 5, 48)}`),

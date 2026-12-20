@@ -359,6 +359,18 @@ test('Eigene Bereiche: neue Felder haben Vorgaben, alte Inhalte bleiben gültig'
   assert.equal(s.titelbild_seite, 'links');
   assert.equal(a.handy_titel, 'ueber_bild', 'kurzer Abschnitt: Überschrift auf Handys über dem Bild');
   assert.equal(s.handy_titel, 'unter_bild', 'Ankündigung: wie bisher unter dem Bild');
+  /* Ohne Feld „mittel" wie bei neuen Abschnitten — die Redaktion zeigt dasselbe (`standard`) */
+  assert.equal(a.bild_breite, 'mittel');
+  assert.equal(a.bild_hoehe, 'format');
+});
+
+test('Kurzer Abschnitt: Bildbreite und Bildhöhe nur aus der Auswahl (20. Dezember 2026)', () => {
+  const pruefe = (b) => m.pruefen('bereiche', { eintraege: [{ typ: 'abschnitt', id: 'probe', titel: 'Probe', form: 'kurz', abschnitte: [], ...b }] });
+  for (const bild_breite of ['schmal', 'mittel', 'breit']) {
+    for (const bild_hoehe of ['format', 'voll']) assert.ok(pruefe({ bild_breite, bild_hoehe }).ok, `${bild_breite}/${bild_hoehe}`);
+  }
+  assert.ok(!pruefe({ bild_breite: 'riesig' }).ok);
+  assert.ok(!pruefe({ bild_hoehe: 'halb' }).ok);
 });
 
 test('Eigene Bereiche: Bildbeschreibung ist Pflicht — für die Bilder der gewählten Form', () => {

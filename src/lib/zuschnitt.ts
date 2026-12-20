@@ -164,7 +164,8 @@ export const ZUSCHNITTE = {
     breite: PLAETZE.galerie.breite,
   },
   /** Bild eines kurzen Abschnitts — die Karte der Ankündigung, aber im
-      Format frei wählbar (Florian, 20. Dezember 2026); ohne Ausschnitt 16 : 9 */
+      Format frei wählbar (Florian, 20. Dezember 2026); ohne Ausschnitt
+      16 : 9. Breite und Höhe auf der Karte wählt die Redaktion daneben. */
   karte: {
     formate: [
       { format: 16 / 9, label: 'Quer 16 : 9' },
@@ -174,7 +175,8 @@ export const ZUSCHNITTE = {
       { format: 3 / 4, label: 'Hoch 3 : 4' },
       { format: 0, label: 'Wie das Foto' },
     ],
-    hinweis: 'Die Karte zeigt den ganzen Rahmen, gut über die halbe Breite. Ein hohes Format macht die Karte höher.',
+    hinweis: 'Die Karte zeigt den ganzen Rahmen, so breit wie unter „Breite des Bildes" gewählt. Ein hohes Format macht die Karte höher; '
+      + 'bei „So hoch wie der Text" kann die Seite links und rechts noch etwas mehr abschneiden.',
     breite: PLAETZE.karteBreit.breite,
   },
   /** Bannerbild über einem eigenen Abschnitt: breit, auf Handys der mittlere Teil */

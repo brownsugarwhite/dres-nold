@@ -3785,3 +3785,70 @@ eigenen Seite und bei kurzen Abschnitten wählen können, ob die
   - Quadrat und Querformate bleiben bei der fließenden Spalte. Auf
     Handys gilt weiter eine Spalte.
   - Gemessen in der Probe bei 1440, 1000 und 801 px: 35 %.
+
+### Kurzer Abschnitt: Bildbreite und „So hoch wie der Text"; Kicker zweizeilig (20. Dezember 2026, abends)
+
+Florian: „Der kleinen Überschrift bitte etwas mehr Abstand geben, wenn sie
+zweizeilig wird. Kannst du beim kurzen Abschnitt noch das ‚So hoch wie
+der Text' einbauen, und dass man auswählen kann, wie breit das Bild ist.
+Alles schön ins Layout einarbeiten, dass es elegant und übersichtlich
+bleibt. Die Regel für das unterschiedliche Skalieren in der Breite kannst
+du dann wieder entfernen."
+
+- **Kicker** (`.kicker`, global.css): Zeilenhöhe `--zeilenhoehe-kicker`
+  (1,5 statt 1).
+  - Einzeilig bleibt alles, wo es war. Ein negativer Rand unten nimmt den
+    zusätzlichen Zeilenabstand wieder weg, `position: relative; top`
+    rückt die Schrift um dessen obere Hälfte zurück.
+  - Kein negativer Rand oben: Der schlug im ersten Versuch durch die
+    Abschnitte darüber durch und zog den Grund der Stellenangebote 3 px
+    hoch.
+  - Wer einem Kicker selbst einen Rand unten gibt, rechnet
+    `--kicker-ausgleich` mit hinein (Inhaltsseite, Stellen). In der
+    Redaktion steht der Kicker in einer Textzeile und bekommt den
+    Ausgleich nicht.
+  - Nachgemessen, alter gegen neuen Build: Startseite, Dentosophie,
+    Neuigkeit, Leistung, Impressum, Datenschutz in sechs Breiten. Alle
+    Teile liegen gleich, außer dort, wo ein Kicker zweizeilig ist —
+    Ankündigung „Atmung & Schlaf" bei 801 und 390 px, die Seite selbst
+    bei 390 px.
+  - Bildpunktvergleich einzeiliger Kicker: gleich. Nur der weiche
+    Schatten unter „Unser Team" weicht um 1–2 Helligkeitsstufen ab.
+- **Bildbreite** beim kurzen Abschnitt (`bild_breite`):
+  - schmal 35 %, mittel 45 %, breit 7/12 nach Abzug der Lücke, wie die
+    Ankündigung (rund 56 %).
+  - Der Anteil gilt auf jeder Breite bis zum Umspringen auf eine Spalte.
+    Die fließende Bildspalte (Nachtrag oben, 45 % bei 800 px) und die
+    feste 35-%-Spalte für Hochformate entfallen dort. Das Bild neben
+    einem Text behält seine Hochformat-Regel.
+  - Ohne Feld gilt „mittel", wie bei neuen kurzen Abschnitten. Die
+    Redaktion zeigt dann dasselbe: Ein Segmentfeld kann eine eigene
+    Vorgabe haben (`standard`), sonst wählt es ohne Wert die erste
+    Möglichkeit.
+  - Erst war „schmal" vorgesehen, weil „kiefer" damals hochkant mit 35 %
+    dastand. Kurz vor dem Veröffentlichen stellte die Redaktion seinen
+    Ausschnitt auf das ganze Foto um (4 : 3). Ein Querformat mit 35 % wäre
+    klein geworden; „mittel" passt zu beidem.
+- **Bildhöhe** (`bild_hoehe`), wie beim Text mit Bild:
+  - „So hoch wie der Text" zieht das Bild neben Kopf und Text bis ganz
+    nach unten; es wird dafür seitlich beschnitten.
+  - Flacher als sein Format wird es nie: Ist es darin höher als der Text,
+    bleibt es dabei, und der Text steht mittig daneben.
+  - In einer Spalte gilt immer das Format.
+  - Gemessen bei 1440 bis 801 px: Bildhöhe gleich Texthöhe, wo der Text
+    höher ist.
+- **Absätze im kurzen Text**: Eine Leerzeile im Feld „Kurzer Text"
+  beginnt einen neuen Absatz. Vorher lief alles in einem Absatz
+  zusammen, auch beim Abschnitt „kiefer", dessen zwei Absätze die
+  Redaktion schon mit Leerzeile getrennt hatte.
+- **Redaktion**: Lage, Breite, Höhe und „Überschrift auf Handys"
+  erscheinen erst, wenn ein Bild gewählt ist.
+  - Sie stehen paarweise nebeneinander (neue Feldangabe `halb`,
+    `.feldpaar`), auf schmalen Bildschirmen untereinander.
+  - Dasselbe gilt für Lage und Bildhöhe beim Text mit Bild und für die
+    Ankündigung einer Seite.
+  - Die Segmentknöpfe haben etwas größere Skizzen (52 statt 44 px) mit
+    kräftigerer Bildfläche, damit sich schmal, mittel und breit auf einen
+    Blick unterscheiden. Die Bildhöhe hat dafür eigene Skizzen.
+- Die Ankündigung einer Seite und die einzelne Neuigkeit behalten ihre
+  fließende Spalte. Dort ist die Breite nicht wählbar.

@@ -412,9 +412,9 @@ const blogBereich = z.object({
  *   abschnitte  Überschrift, darunter die Abschnitte; wahlweise mit
  *               einem Bannerbild wie beim Team, die Überschrift darin
  *               (weiß) oder darunter
- *   kurz        „Kurzer Abschnitt": eine Karte im Format der Ankündigung
- *               einer eigenen Seite — Bild gut über die Hälfte, links
- *               oder rechts, daneben Überschrift, kurzer Text und bis zu
+ *   kurz        „Kurzer Abschnitt": eine Karte wie die Ankündigung einer
+ *               eigenen Seite — Bild links oder rechts, schmal, mittel
+ *               oder breit, daneben Überschrift, kurzer Text und bis zu
  *               drei Knöpfe wie unter jedem Abschnitt. Der Textverweis
  *               „Mehr erfahren ›" bleibt Karten vorbehalten, die zu
  *               ihrem eigenen Inhalt führen (Leistung, Beitrag, Seite).
@@ -434,6 +434,15 @@ const abschnittBereich = z.object({
   bild_alt: text.default(''),
   bild_ausschnitt: ausschnitt.optional(),
   bild_seite: z.enum(['links', 'rechts']).default('links'),
+  /** Anteil des Bildes an der Breite der Karte: 35 %, 45 % oder 7/12 wie
+      die Ankündigung einer eigenen Seite (Florian, 20. Dezember 2026).
+      Fehlt das Feld, gilt „mittel" wie bei neuen Abschnitten; die
+      Redaktion zeigt dann dasselbe (`standard` in formulare.ts). */
+  bild_breite: z.enum(['schmal', 'mittel', 'breit']).default('mittel'),
+  /** Wie beim Text mit Bild: `format` behält das Seitenverhältnis, `voll`
+      zieht das Bild auf die Höhe des Textes daneben, höchstens bis zum
+      Format zusammen */
+  bild_hoehe: z.enum(['format', 'voll']).default('format'),
   /** Auf Handys: Überschrift über (Vorgabe, Florian) oder unter dem Bild */
   handy_titel: z.enum(['unter_bild', 'ueber_bild']).default('ueber_bild'),
   knoepfe_text: text.default(''),

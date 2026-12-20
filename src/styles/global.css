@@ -441,10 +441,22 @@ a, button, [role="button"], summary, label { -webkit-tap-highlight-color: transp
   margin-inline: auto;
 }
 
+/* Wird der Kicker zweizeilig, bekommen die Zeilen Luft
+   (`--zeilenhoehe-kicker`, Florian, 20. Dezember 2026). Einzeilig steht
+   alles wie vorher mit `line-height: 1`: Der negative Rand unten nimmt
+   den zusätzlichen Zeilenabstand wieder weg, und `top` rückt die Schrift
+   um dessen obere Hälfte zurück. Kein negativer Rand oben — der schlüge
+   durch die Abschnitte darüber durch und zöge deren Grund mit hoch.
+   Wer einem Kicker einen eigenen Rand unten gibt, rechnet
+   `--kicker-ausgleich` mit hinein (Inhaltsseite.astro, Stellen.astro). */
 .kicker {
+  --kicker-ausgleich: calc((1 - var(--zeilenhoehe-kicker)) * 1em);
+  position: relative;
+  top: calc(var(--kicker-ausgleich) / 2);
+  margin-bottom: var(--kicker-ausgleich);
   font-size: var(--text-kicker);
   font-weight: var(--gewicht-halbfett);
-  line-height: 1;
+  line-height: var(--zeilenhoehe-kicker);
   letter-spacing: var(--sperrung-kicker);
   text-transform: uppercase;
   color: var(--farbe-text-gedeckt);

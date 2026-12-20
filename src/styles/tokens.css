@@ -131,6 +131,10 @@
   --text-kicker-klein: 11.5px;
   --sperrung-kicker: 0.18em;
   --sperrung-kicker-klein: 0.14em;
+  /* Zeilenabstand, wenn der Kicker zweizeilig wird (Florian, 20. Dezember
+     2026; vorher 1 — die gesperrten Versalien stießen fast aneinander).
+     Einzeilig ändert er nichts, siehe `.kicker` in global.css. */
+  --zeilenhoehe-kicker: 1.5;
 
   /* Nur noch die große Telefonnummer im Kontakt ist leicht gesetzt */
   --gewicht-leicht: 300;

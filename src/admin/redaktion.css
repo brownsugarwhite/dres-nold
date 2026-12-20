@@ -474,6 +474,9 @@ body {
 .editor { min-width: 0; padding-bottom: 120px; }
 
 .ansicht__kopf { display: flex; align-items: center; gap: var(--abstand-s); margin-bottom: var(--abstand-m); }
+/* Der Kicker steht hier in einer Textzeile, nicht als eigener Kasten — ohne
+   den Ausgleich, den er auf der Seite für zwei Zeilen braucht (global.css) */
+.ansicht__kopf .kicker { position: static; margin: 0; line-height: 1; }
 .ansicht__kopf h1 { margin: 6px 0 0; font-size: var(--text-xl); }
 .ansicht__kopf h1:focus { outline: none; }
 .ansicht__skizze { flex: none; width: 96px; padding: 6px; border-radius: var(--radius-m); background: var(--farbe-flaeche); color: var(--farbe-primaer); border: 1px solid var(--farbe-linie); }
@@ -611,14 +614,20 @@ body {
 
 .feld__hilfe[data-art='fehler'] { color: var(--farbe-fehler); }
 
+/* Zwei kurze Felder nebeneinander (`halb`), auf schmalen Bildschirmen untereinander */
+.feldpaar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); column-gap: var(--abstand-l); }
+
 /* ---------- Segmentknöpfe (Bild links / rechts …) ---------- */
 .segment { display: flex; flex-wrap: wrap; gap: var(--abstand-2xs); }
 .segment__wahl { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--farbe-linie); border-radius: var(--radius-s); background: var(--farbe-flaeche); cursor: pointer; font-size: var(--text-s); }
 .segment__wahl input { position: absolute; opacity: 0; pointer-events: none; }
 .segment__wahl:has(input:checked) { border-color: var(--farbe-primaer); color: var(--farbe-primaer); background: var(--farbe-flaeche-hell); box-shadow: inset 0 0 0 1px var(--farbe-primaer); }
 .segment__wahl:has(input:focus-visible) { outline: 2px solid var(--farbe-primaer); outline-offset: 2px; }
-.segment__skizze { width: 44px; color: var(--farbe-primaer); }
+.segment__skizze { width: 52px; color: var(--farbe-primaer); }
 .segment__skizze .skizze { display: block; width: 100%; height: auto; }
+/* Im Knopf ist die Bildfläche kräftiger — sonst verschwindet sie auf dem hellen Grund,
+   und gerade dort unterscheiden sich die Möglichkeiten (schmal, mittel, breit) */
+.segment__skizze .skizze__flaeche { fill: var(--farbe-formlinie); }
 .skizze--gespiegelt { transform: scaleX(-1); }
 
 /* ---------- Skizzen ---------- */

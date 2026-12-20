@@ -38,13 +38,22 @@ interface Basis {
   /** Nur zeigen, wenn … — etwa die Felder einer Form, die gerade gewählt
       ist. Ein verstecktes Feld behält seinen Wert (Dezember 2026). */
   wenn?: (e: Eintrag) => boolean;
+  /** Halbe Breite: Zwei solche Felder hintereinander stehen nebeneinander,
+      auf schmalen Bildschirmen wieder untereinander — für kurze Wahlen wie
+      Lage und Breite des Bildes (Dezember 2026) */
+  halb?: boolean;
 }
 
 export type Feld =
   | (Basis & { typ: 'text' | 'mehrzeilig' | 'datum' | 'zahl' | 'liste'; gesperrt?: boolean; hoechstens?: number })
   | (Basis & { typ: 'schalter' })
   | (Basis & { typ: 'auswahl'; optionen: { wert: string; label: string }[] | ((umgebung: Eintrag) => { wert: string; label: string }[]) })
-  | (Basis & { typ: 'segment'; optionen: { wert: string; label: string; skizze?: string }[] })
+  | (Basis & {
+      typ: 'segment'; optionen: { wert: string; label: string; skizze?: string }[];
+      /** Gewählt, solange der Eintrag keinen Wert hat — dieselbe Vorgabe wie
+          im Schema. Ohne Angabe die erste Möglichkeit. */
+      standard?: string;
+    })
   | (Basis & { typ: 'richtext'; ohneBild?: boolean; ohneTabelle?: boolean; ordner?: string; klein?: boolean })
   | (Basis & {
       typ: 'bild'; ordner: string; altName?: string;
@@ -151,7 +160,10 @@ function segmentFeld(feld: Extract<Feld, { typ: 'segment' }>, wert: Wert): Baust
     gruppe.append(label);
     return eingabe;
   });
-  if (!knoepfe.some((k) => k.checked) && knoepfe[0]) knoepfe[0].checked = true;
+  if (!knoepfe.some((k) => k.checked)) {
+    const vorgabe = knoepfe.find((k) => k.value === feld.standard) ?? knoepfe[0];
+    if (vorgabe) vorgabe.checked = true;
+  }
   return {
     el: el('div', { class: 'feld' }, [el('span', { class: 'feld__label', text: feld.label }), gruppe, feld.hilfe ? el('p', { class: 'feld__hilfe', text: feld.hilfe }) : null]),
     lesen: () => knoepfe.find((k) => k.checked)?.value ?? '',
@@ -361,7 +373,16 @@ export function formularBauen(felder: Feld[], objekt: Eintrag, umfeld: Umfeld, n
     if (f.name === 'titel') titelBaustein = b;
     bausteine.push([f.name, b]);
   }
-  const huelle = el('div', { class: 'formular__felder' }, bausteine.map(([, b]) => b.el));
+  /* Felder mit `halb` paarweise in eine Reihe */
+  const halb = (f: Feld | undefined) => !!f && 'halb' in f && !!f.halb;
+  const kinder: HTMLElement[] = [];
+  felder.forEach((f, i) => {
+    const b = bausteine[i][1];
+    const paar = kinder.at(-1);
+    if (halb(f) && halb(felder[i - 1]) && paar?.classList.contains('feldpaar') && paar.childElementCount < 2) paar.append(b.el);
+    else kinder.push(halb(f) ? el('div', { class: 'feldpaar' }, [b.el]) : b.el);
+  });
+  const huelle = el('div', { class: 'formular__felder' }, kinder);
   const lesen = () => {
     const ergebnis: Eintrag = { ...objekt };
     for (const [name, b] of bausteine) {
@@ -603,6 +624,13 @@ export const KNOEPFE: Feld = {
 
 export const SATZ: Feld = { typ: 'text', name: 'knoepfe_text', label: 'Satz über den Knöpfen (freiwillig)', platzhalter: 'z. B. „Mehr dazu erfahren Sie hier:"' };
 
+/** Bild neben einem Text — im eigenen Format oder so hoch wie der Text
+    (Text mit Bild und kurzer Abschnitt) */
+export const BILDHOEHE = [
+  { wert: 'format', label: 'Im eigenen Format', skizze: SKIZZEN.hoeheFormat },
+  { wert: 'voll', label: 'So hoch wie der Text', skizze: SKIZZEN.hoeheVoll },
+];
+
 const IM_MENUE: Feld = { typ: 'schalter', name: 'im_menue', label: 'Als Unterpunkt im Menü zeigen', hilfe: 'Braucht eine Überschrift. Ein Klick darauf führt genau hierher.' };
 
 /** Die Felder je Art eines Abschnitts */
@@ -636,13 +664,10 @@ export function abschnittFelder(art: string, ordner: string): Feld[] {
     { typ: 'richtext', name: 'text', label: 'Text', ohneBild: true, ordner },
     { typ: 'bild', name: 'bild', label: 'Bild neben dem Text (freiwillig)', ordner, altName: 'bild_alt', zuschnitt: { name: 'bild_ausschnitt', art: 'text' } },
     {
-      typ: 'segment', name: 'bild_seite', label: 'Wo steht das Bild?',
+      typ: 'segment', name: 'bild_seite', label: 'Wo steht das Bild?', halb: true,
       optionen: [{ wert: 'links', label: 'Links', skizze: SKIZZEN.text }, { wert: 'rechts', label: 'Rechts', skizze: SKIZZEN.text.replace('<svg class="skizze"', '<svg class="skizze skizze--gespiegelt"') }],
     },
-    {
-      typ: 'segment', name: 'bild_hoehe', label: 'Bildhöhe',
-      optionen: [{ wert: 'format', label: 'Im eigenen Format' }, { wert: 'voll', label: 'So hoch wie der Text' }],
-    },
+    { typ: 'segment', name: 'bild_hoehe', label: 'Bildhöhe', optionen: BILDHOEHE, halb: true },
     IM_MENUE, SATZ, KNOEPFE,
   ];
 }

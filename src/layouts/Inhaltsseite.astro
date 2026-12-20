@@ -152,7 +152,7 @@ const anhaenge = dateien.filter((d) => d.datei);
      sein als ein Beitrag */
   .beitrag--breit { width: min(100% - 2 * var(--abstand-m), 72rem); }
 
-  .beitrag__kicker { display: block; margin-bottom: 14px; }
+  .beitrag__kicker { display: block; margin-bottom: calc(14px + var(--kicker-ausgleich)); }
 
   .beitrag {
     /* Gruppe für den Übergang, siehe styles/uebergaenge.css */
