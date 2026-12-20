@@ -16,11 +16,18 @@
  *
  * Das Bild steht ohne Ausschnitt in 16 : 9 wie auf der Ankündigung; mit
  * Ausschnitt in dessen Format — quer, quadratisch, hochkant oder wie das
- * Foto (`--bildformat`). Im HTML steht es immer vorn; „rechts" tauscht
- * nur die Spalten, damit Vorleseprogramme dieselbe Reihenfolge hören.
+ * Foto (`--bildformat`).
  *
- * Maße und das Wachsen beim Scrollen sind die der breiten Karte in
- * BeitragKarte.astro: Wer dort am Format etwas ändert, ändert es hier mit.
+ * Schmalere Fenster (Florian, ebenfalls 20. Dezember):
+ * - Das Bild schrumpft schneller als der Text: auf breiten Schirmen 7 : 5
+ *   wie die Ankündigung, kurz vor dem Umspringen auf eine Spalte etwa
+ *   45 % Bild zu 55 % Text (`--bildspalte`).
+ * - Das Bild steht oben, nicht mittig. Ist der Text höher als das Bild,
+ *   bleibt das Bild oben bündig; ist das Bild höher, steht der Text wie
+ *   bisher mittig daneben (zwei mitwachsende Leerzeilen im Raster).
+ * - In einer Spalte stehen kleine Zeile und Überschrift über dem Bild,
+ *   Text und Knöpfe darunter. Im HTML kommt die Überschrift deshalb
+ *   zuerst — so hören es auch Vorleseprogramme.
  */
 import Knopfzeile from './Knopfzeile.astro';
 import { bildFuer } from '../lib/bilder';
@@ -38,11 +45,23 @@ const { bereich: b } = Astro.props;
 const fassung = b.bild ? bildFuer(b.bild, b.bild_ausschnitt, b.bild_ausschnitt ? 'kurz' : 'karteBreit') : null;
 const masse = fassung?.zuschnitt ?? { breite: 1600, hoehe: 900 };
 const stil = fassung?.zuschnitt ? `--bildformat: ${masse.breite} / ${masse.hoehe}` : undefined;
+/* Hochkant gewählt (etwa „Hoch 3 : 4"): schmalere Bildspalte, 35 % */
+const hochformat = !!fassung?.zuschnitt && masse.breite < masse.hoehe;
 ---
 
 <section class="kurz bereich" id={b.id} aria-label={b.titel}>
   <div class="bereich__inhalt">
-    <article class="kurz__karte" data-bild={fassung ? b.bild_seite : 'ohne'} data-rein>
+    <article
+      class="kurz__karte"
+      data-bild={fassung ? b.bild_seite : 'ohne'}
+      data-hochformat={hochformat ? '' : undefined}
+      data-handy-titel={b.handy_titel}
+      data-rein
+    >
+      <div class="kurz__kopf">
+        {b.kicker && <span class="kurz__kicker kicker kicker--klein">{b.kicker}</span>}
+        <h2 class="kurz__titel ohne-verlauf">{trennenTitel(b.titel)}</h2>
+      </div>
       {fassung && (
         <div class="kurz__ausschnitt">
           {/* Der Läufer wächst über den Scrollweg (scripts/bildlauf.ts) — wie auf der breiten Karte */}
@@ -52,8 +71,6 @@ const stil = fassung?.zuschnitt ? `--bildformat: ${masse.breite} / ${masse.hoehe
         </div>
       )}
       <div class="kurz__text">
-        {b.kicker && <span class="kurz__kicker kicker kicker--klein">{b.kicker}</span>}
-        <h2 class="kurz__titel ohne-verlauf">{trennenTitel(b.titel)}</h2>
         {b.kurz && <p class="kurz__kurz blocksatz">{trennen(b.kurz)}</p>}
         <Knopfzeile satz={b.knoepfe_text} knoepfe={b.knoepfe} allein={!b.kurz} />
       </div>
@@ -62,24 +79,61 @@ const stil = fassung?.zuschnitt ? `--bildformat: ${masse.breite} / ${masse.hoehe
 </section>
 
 <style>
-  /* Bild links über gut die Hälfte, Text rechts daneben, mittig zueinander */
+  /* Bild links, daneben Kopf und Text. Die Bildspalte ist auf breiten
+     Schirmen 7/12 wie bei der Ankündigung (BeitragKarte, 7fr : 5fr nach
+     Abzug der Lücke) und schrumpft zum Handy hin schneller als der Text,
+     bis 45 % bei 800 px. Die mitwachsenden Zeilen oben und unten halten
+     Kopf und Text mittig neben einem höheren Bild; ist der Text höher,
+     fallen sie weg und das Bild steht oben. */
   .kurz__karte {
+    --kurz-luecke: clamp(28px, 4vw, 64px);
+    --bildspalte: clamp(45%, calc(45% + (100vw - 800px) * 0.287), calc((100% - var(--kurz-luecke)) * 7 / 12));
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(28px, 4vw, 64px);
-    align-items: center;
+    grid-template-columns: var(--bildspalte) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas:
+      'bild .'
+      'bild kopf'
+      'bild text'
+      'bild .';
+    column-gap: var(--kurz-luecke);
     margin: 0;
   }
 
-  .kurz__karte[data-bild='rechts'] { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .kurz__karte[data-bild='rechts'] .kurz__ausschnitt { grid-column: 2; grid-row: 1; }
-  .kurz__karte[data-bild='rechts'] .kurz__text { grid-column: 1; grid-row: 1; }
+  /* Hochformat: Das Bild nimmt nur 35 % der Breite, der Text 65 %
+     (Florian, 20. Dezember 2026) — ein hohes Bild in der breiten Spalte
+     würde die Karte sonst übermäßig hoch machen */
+  .kurz__karte[data-hochformat] { --bildspalte: 35%; }
 
-  /* Ohne Bild: nur der Text, auf Lesebreite */
-  .kurz__karte[data-bild='ohne'] { grid-template-columns: minmax(0, 1fr); }
-  .kurz__karte[data-bild='ohne'] .kurz__text { max-width: 46rem; }
+  .kurz__karte[data-bild='rechts'] {
+    grid-template-columns: minmax(0, 1fr) var(--bildspalte);
+    grid-template-areas:
+      '. bild'
+      'kopf bild'
+      'text bild'
+      '. bild';
+  }
 
-  .kurz__ausschnitt { overflow: hidden; }
+  /* Ohne Bild: nur Kopf und Text, auf Lesebreite */
+  .kurz__karte[data-bild='ohne'] {
+    grid-template-columns: minmax(0, 46rem);
+    grid-template-rows: auto auto;
+    grid-template-areas: 'kopf' 'text';
+  }
+
+  .kurz__kopf {
+    grid-area: kopf;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .kurz__ausschnitt {
+    grid-area: bild;
+    align-self: start;
+    overflow: hidden;
+  }
 
   .kurz__lauf {
     display: block;
@@ -95,10 +149,12 @@ const stil = fassung?.zuschnitt ? `--bildformat: ${masse.breite} / ${masse.hoehe
   }
 
   .kurz__text {
+    grid-area: text;
     display: flex;
     flex-direction: column;
     gap: 14px;
     min-width: 0;
+    padding-top: 14px;
   }
 
   .kurz__kicker { letter-spacing: 0.16em; }
@@ -119,18 +175,27 @@ const stil = fassung?.zuschnitt ? `--bildformat: ${masse.breite} / ${masse.hoehe
     line-height: var(--zeilenhoehe-lese);
   }
 
-  /* Schmale Schirme: untereinander, das Bild immer zuerst */
+  /* Eine Spalte: kleine Zeile und Überschrift über dem Bild, Text und
+     Knöpfe darunter — oder, wenn die Redaktion es so gewählt hat, die
+     Überschrift unter dem Bild wie bei der Ankündigung (`handy_titel`) */
   @media (max-width: 800px) {
     .kurz__karte,
     .kurz__karte[data-bild='rechts'] {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      grid-template-areas: 'kopf' 'bild' 'text';
     }
 
-    .kurz__text { padding-top: 22px; gap: 11px; }
-    .kurz__karte[data-bild='ohne'] .kurz__text { padding-top: 0; }
+    .kurz__kopf { gap: 11px; padding-bottom: 20px; }
+    .kurz__text { gap: 11px; padding-top: 22px; }
+
+    .kurz__karte[data-handy-titel='unter_bild'] { grid-template-areas: 'bild' 'kopf' 'text'; }
+    .kurz__karte[data-handy-titel='unter_bild'] .kurz__kopf { padding: 22px 0 0; }
+    .kurz__karte[data-handy-titel='unter_bild'] .kurz__text { padding-top: 11px; }
+
+    .kurz__karte[data-bild='ohne'] { grid-template-areas: 'kopf' 'text'; }
+    .kurz__karte[data-bild='ohne'] .kurz__kopf { padding: 0; }
+    .kurz__karte[data-bild='ohne'] .kurz__text { padding-top: 14px; }
   }
 
   @media (prefers-reduced-motion: reduce) {

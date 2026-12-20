@@ -378,6 +378,8 @@ const seiteBereich = z.object({
   titelbild_ausschnitt: ausschnitt.optional(),
   /** Wo das Bild auf der Ankündigungskarte steht (Dezember 2026) */
   titelbild_seite: z.enum(['links', 'rechts']).default('links'),
+  /** Auf Handys: Überschrift der Karte unter (wie bisher) oder über dem Bild */
+  handy_titel: z.enum(['unter_bild', 'ueber_bild']).default('unter_bild'),
   abschnitte,
   dateien: z.array(anhang).default([]),
 });
@@ -432,6 +434,8 @@ const abschnittBereich = z.object({
   bild_alt: text.default(''),
   bild_ausschnitt: ausschnitt.optional(),
   bild_seite: z.enum(['links', 'rechts']).default('links'),
+  /** Auf Handys: Überschrift über (Vorgabe, Florian) oder unter dem Bild */
+  handy_titel: z.enum(['unter_bild', 'ueber_bild']).default('ueber_bild'),
   knoepfe_text: text.default(''),
   knoepfe,
   abschnitte,

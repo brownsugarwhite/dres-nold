@@ -204,7 +204,8 @@ der Startseite kündigt die Seite an.
    aufbauen (siehe [Abschnitte](#abschnitte)).
 6. Im Teil **„Ankündigung auf der Startseite"** den **„Kurztext der
    Karte"** schreiben und wählen, ob das Bild auf der Karte **links oder
-   rechts** steht.
+   rechts** steht — und ob die Überschrift auf Handys **über oder unter
+   dem Bild** steht.
 7. **„Veröffentlichen"**.
 
 **„Seite ist online"** schaltet die ganze Seite ein und aus. Soll die
@@ -229,7 +230,9 @@ unserer Praxis".
      Ankündigung einer eigenen Seite — Bild, kleine Zeile, Überschrift,
      **„Kurzer Text"** und bis zu drei **Knöpfe**. Das Bild steht links
      oder rechts, sein Format wählen Sie mit „Ausschnitt wählen …"
-     (ohne Ausschnitt 16 : 9). Gut für kleine Hinweise und Teaser.
+     (ohne Ausschnitt 16 : 9). Auf Handys steht die Überschrift über dem
+     Bild oder, wenn gewählt, darunter. Gut für kleine Hinweise und
+     Teaser.
 4. **„Veröffentlichen"**.
 
 > **Tipp:** Steht die Überschrift im Bannerbild, wirkt ein Foto mit
@@ -299,7 +302,9 @@ wählen …"** unter dem Bild:
 
 - Beim **Bild neben einem Text** und beim **kurzen Abschnitt** wählen
   Sie oben im Fenster außerdem das Format: quer (4 : 3, 3 : 2 oder
-  16 : 9), quadratisch, hochkant oder so, wie das Foto ist.
+  16 : 9), quadratisch, hochkant oder so, wie das Foto ist. Ein
+  **hochkantes** Bild steht neben dem Text schmaler: Es nimmt rund ein
+  Drittel der Breite (35 %), der Text zwei Drittel.
 - Bei den **Praxisbildern** gibt es „Wie das Foto", „Quer 16 : 9" und
   „Quer 4 : 3". Je breiter der Ausschnitt, desto mehr wandert das Bild;
   bei 4 : 3 steht es auf großen Bildschirmen fast still.

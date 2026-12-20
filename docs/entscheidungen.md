@@ -3723,3 +3723,65 @@ Node 24 laufen. Beide stehen jetzt auf `@v7`, der neuesten Hauptversion.
   veröffentlicht nichts auf npm (`NODE_AUTH_TOKEN`, v7).
 - Die Node-Fassung für den Bau bleibt 22.
 - Nachziehen künftig wie bei wrangler: `docs/betrieb.md`, „Regelmäßig".
+
+### Kurzer Abschnitt auf schmaleren Fenstern (20. Dezember 2026)
+
+Florian: „Beim kurzen Abschnitt soll bei schmaleren Screens das Bild oben
+und nicht zentriert sein, und das Bild soll etwas mehr skalieren als der
+Text, dass es vor dem Umspringen auf eine Zeile etwa 45 % Bild und 55 %
+Text Breite ist. Beim Umspringen auf eine Zeile soll die Überschrift
+dann über dem Bild stehen."
+
+- **Bildspalte fließend** (`--bildspalte` in `KurzerAbschnitt.astro`):
+  - auf breiten Schirmen 7/12 nach Abzug der Lücke, wie die Ankündigung
+    (1440 px: 56 %);
+  - darunter schrumpft sie schneller als der Text: 1100 px 54 %,
+    900 px 49 %, 801 px 45 %.
+- **Bild oben:** Das Raster hat oben und unten je eine mitwachsende
+  Leerzeile neben dem Bild. Ist das Bild höher, halten sie Kopf und Text
+  mittig daneben. Ist der Text höher, fallen sie weg, und das Bild steht
+  oben bündig.
+- **Eine Spalte (bis 800 px):** kleine Zeile und Überschrift über dem
+  Bild, Text und Knöpfe darunter. Im HTML steht der Kopf deshalb zuerst;
+  so hören es auch Vorleseprogramme. Die Bildseite links/rechts gilt nur
+  nebeneinander.
+- Die Ankündigung einer eigenen Seite (`BeitragKarte`, breit) bleibt wie
+  sie war — die Änderung gilt nur für den kurzen Abschnitt.
+
+### Ankündigung und einzelne Neuigkeit wie der kurze Abschnitt; Überschrift auf Handys wählbar (20. Dezember 2026)
+
+Florian: „Bitte auch das Gleiche bei einer einzelnen Neuigkeit und der
+Vorschaukachel. Das Bild soll oben stehen, und der Text soll am Ende des
+Skalierens 55 % Breite haben. Für mobile soll man bei der Vorschau der
+eigenen Seite und bei kurzen Abschnitten wählen können, ob die
+Überschrift über oder unter dem Bild angezeigt wird."
+
+- **Breite Karte** (`BeitragKarte`, breit — Ankündigung einer eigenen
+  Seite und einzelne Neuigkeit): dasselbe Raster wie der kurze Abschnitt.
+  - Die Bildspalte geht von 7/12 auf 45 % bei 800 px zurück.
+  - Das Bild steht oben; neben einem höheren Bild bleibt der Text mittig.
+  - Vorher stand das Bild mittig und rutschte bei 900 px neben langem
+    Text 215 px nach unten (Bildschirmfoto von Florian).
+- **Kopf und Text getrennt** (`.beitrag__kopf`, `.beitrag__text`), damit
+  die Überschrift auf Handys über das Bild kann.
+  - Die Karten im Beitragsraster sind dadurch nicht verändert: In vier
+    Breiten liegen alle Teile auf ein Zehntel Pixel gleich, alte gegen
+    neue Fassung gemessen.
+  - Morph und Rückweg geprüft (Desktop, Handy).
+- **`handy_titel`** (`unter_bild` | `ueber_bild`):
+  - bei der Seite Vorgabe `unter_bild` (wie bisher), Redaktion „Überschrift
+    auf Handys" im Teil „Ankündigung auf der Startseite";
+  - beim kurzen Abschnitt Vorgabe `ueber_bild` (so von Florian gewünscht),
+    wählbar wie bei der Seite.
+  - Die einzelne Neuigkeit hat keine Wahl und bleibt bei „unter dem Bild".
+- **Hochformat** (Florian, am selben Tag: „wenn ich bei Bildern das
+  Hochkant-Format einstelle … soll die Breite des Bildes nur noch 35 %
+  und Text 65 % einnehmen"):
+  - Ist der gewählte Ausschnitt schmaler als hoch (etwa „Hoch 3 : 4" oder
+    „Wie das Foto" bei einem Hochkantfoto), bekommt das Bild 35 % der
+    Breite, der Text 65 %.
+  - Das gilt beim kurzen Abschnitt (`--bildspalte: 35%`) und beim Bild
+    neben einem Text (`.block[data-hochformat]`).
+  - Quadrat und Querformate bleiben bei der fließenden Spalte. Auf
+    Handys gilt weiter eine Spalte.
+  - Gemessen in der Probe bei 1440, 1000 und 801 px: 35 %.

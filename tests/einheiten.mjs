@@ -357,6 +357,8 @@ test('Eigene Bereiche: neue Felder haben Vorgaben, alte Inhalte bleiben gültig'
   assert.equal(a.banner_titel, 'im_bild');
   assert.equal(a.bild_seite, 'links');
   assert.equal(s.titelbild_seite, 'links');
+  assert.equal(a.handy_titel, 'ueber_bild', 'kurzer Abschnitt: Überschrift auf Handys über dem Bild');
+  assert.equal(s.handy_titel, 'unter_bild', 'Ankündigung: wie bisher unter dem Bild');
 });
 
 test('Eigene Bereiche: Bildbeschreibung ist Pflicht — für die Bilder der gewählten Form', () => {

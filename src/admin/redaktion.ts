@@ -388,7 +388,7 @@ const FELDNAMEN: Record<string, string> = {
   menue: 'Menüpunkt', strasse: 'Straße', plz: 'Postleitzahl', ort: 'Ort', telefon: 'Telefon', fax: 'Fax',
   bild_ausschnitt: 'Ausschnitt', titelbild_ausschnitt: 'Ausschnitt', foto_ausschnitt: 'Ausschnitt',
   banner: 'Bannerbild', banner_alt: 'Beschreibung des Bannerbilds', banner_ausschnitt: 'Ausschnitt des Bannerbilds',
-  form: 'Form',
+  form: 'Form', handy_titel: 'Überschrift auf Handys',
 };
 
 /** „bereiche → eintraege.3.abschnitte.2.bild_alt: …" in Worten */

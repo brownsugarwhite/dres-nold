@@ -60,8 +60,8 @@ const bilder = abschnitte.map((a) => {
   if (a.art !== 'text' || !a.bild) return null;
   const { src, zuschnitt: z } = bildFuer(a.bild, a.bild_ausschnitt, 'text');
   return z
-    ? { src, breite: z.breite, hoehe: z.hoehe, stil: `--bildformat: ${z.breite} / ${z.hoehe}` }
-    : { src, breite: 900, hoehe: 675, stil: undefined };
+    ? { src, breite: z.breite, hoehe: z.hoehe, stil: `--bildformat: ${z.breite} / ${z.hoehe}`, hoch: z.breite < z.hoehe }
+    : { src, breite: 900, hoehe: 675, stil: undefined, hoch: false };
 });
 ---
 
@@ -77,7 +77,7 @@ const bilder = abschnitte.map((a) => {
       )}
 
       {a.art === 'text' && (
-        <div class="block" data-bild={seite(a)} data-hoehe={a.bild_hoehe === 'voll' ? 'voll' : 'format'} data-rein>
+        <div class="block" data-bild={seite(a)} data-hochformat={bilder[i]?.hoch ? '' : undefined} data-hoehe={a.bild_hoehe === 'voll' ? 'voll' : 'format'} data-rein>
           {a.bild && (
             <div class="block__bild">
               {/* Der Läufer wächst über den Scrollweg (scripts/bildlauf.ts),
@@ -178,6 +178,11 @@ const bilder = abschnitte.map((a) => {
 
   .block[data-bild='rechts'] .block__bild { grid-column: 2; grid-row: 1; }
   .block[data-bild='rechts'] .block__text { grid-column: 1; grid-row: 1; }
+
+  /* Hochformat gewählt (etwa „Hoch 3 : 4"): Das Bild nimmt nur 35 % der
+     Breite, der Text 65 % (Florian, 20. Dezember 2026) */
+  .block[data-hochformat] { grid-template-columns: 35% minmax(0, 1fr); }
+  .block[data-hochformat][data-bild='rechts'] { grid-template-columns: minmax(0, 1fr) 35%; }
 
   /* Ohne Bild: nur Text, auf Lesebreite */
   .block[data-bild='ohne'] { grid-template-columns: minmax(0, 1fr); }
@@ -289,7 +294,9 @@ const bilder = abschnitte.map((a) => {
      könnte — dort gilt immer das Format des Bildes. */
   @media (max-width: 800px) {
     .block,
-    .block[data-bild='rechts'] {
+    .block[data-bild='rechts'],
+    .block[data-hochformat],
+    .block[data-hochformat][data-bild='rechts'] {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--abstand-m);
     }

@@ -351,6 +351,12 @@ const BILDSEITE = [
 /* Ein eigener Abschnitt hat zwei Formen (Dezember 2026); jedes Feld
    erscheint nur bei der Form, zu der es gehört */
 const istKurz = (e: Eintrag) => e.form === 'kurz';
+
+/** Auf Handys steht die Karte in einer Spalte — die Überschrift über oder unter dem Bild */
+const HANDY_TITEL = {
+  unter: { wert: 'unter_bild', label: 'Unter dem Bild' },
+  ueber: { wert: 'ueber_bild', label: 'Über dem Bild' },
+};
 const mitAbschnitten = (e: Eintrag) => e.form !== 'kurz';
 
 function eigenerBereich(id: string, typ: string, inhalte: () => Inhalte): Ansicht {
@@ -418,6 +424,7 @@ function eigenerBereich(id: string, typ: string, inhalte: () => Inhalte): Ansich
           { typ: 'mehrzeilig', name: 'kurz', label: 'Kurzer Text', wenn: istKurz },
           { typ: 'bild', name: 'bild', label: 'Bild', ordner: 'bereiche', altName: 'bild_alt', zuschnitt: { name: 'bild_ausschnitt', art: 'karte' }, wenn: istKurz },
           { typ: 'segment', name: 'bild_seite', label: 'Wo steht das Bild?', optionen: BILDSEITE, wenn: istKurz },
+          { typ: 'segment', name: 'handy_titel', label: 'Überschrift auf Handys', optionen: [HANDY_TITEL.ueber, HANDY_TITEL.unter], wenn: istKurz },
           { ...SATZ, wenn: istKurz } as Feld,
           { ...KNOEPFE, label: 'Knöpfe (freiwillig)', wenn: istKurz } as Feld,
         ];
@@ -430,6 +437,7 @@ function eigenerBereich(id: string, typ: string, inhalte: () => Inhalte): Ansich
         { typ: 'schalter', name: 'auf_startseite', label: 'Mit einer Karte auf der Startseite ankündigen', hilfe: 'Die Karte zeigt Titelbild, Überschrift und den Kurztext. Ein Klick öffnet die Seite.' },
         { typ: 'mehrzeilig', name: 'kurz', label: 'Kurztext der Karte', wenn: (e) => e.auf_startseite !== false },
         { typ: 'segment', name: 'titelbild_seite', label: 'Wo steht das Bild auf der Karte?', optionen: BILDSEITE, wenn: (e) => e.auf_startseite !== false },
+        { typ: 'segment', name: 'handy_titel', label: 'Überschrift auf Handys', optionen: [HANDY_TITEL.unter, HANDY_TITEL.ueber], wenn: (e) => e.auf_startseite !== false },
       ],
     });
   }
@@ -475,9 +483,9 @@ export function neuerBereich(typ: string, id: string, titel: string): Eintrag {
   const basis = { typ, id, aktiv: true, titel, kicker: '' };
   const erster = { art: 'text', id: 'einleitung', titel: '', im_menue: false, text: '', bild: '', bild_alt: '', bild_seite: 'links', bild_hoehe: 'format', knoepfe_text: '', knoepfe: [] };
   if (typ === 'blog') return { ...basis, einleitung: '', beitraege: [] };
-  if (typ === 'seite') return { ...basis, auf_startseite: true, kurz: '', titelbild: '', titelbild_alt: '', titelbild_seite: 'links', abschnitte: [erster], dateien: [] };
+  if (typ === 'seite') return { ...basis, auf_startseite: true, kurz: '', titelbild: '', titelbild_alt: '', titelbild_seite: 'links', handy_titel: 'unter_bild', abschnitte: [erster], dateien: [] };
   return {
     ...basis, form: 'abschnitte', banner: '', banner_alt: '', banner_titel: 'im_bild',
-    kurz: '', bild: '', bild_alt: '', bild_seite: 'links', knoepfe_text: '', knoepfe: [], abschnitte: [erster],
+    kurz: '', bild: '', bild_alt: '', bild_seite: 'links', handy_titel: 'ueber_bild', knoepfe_text: '', knoepfe: [], abschnitte: [erster],
   };
 }

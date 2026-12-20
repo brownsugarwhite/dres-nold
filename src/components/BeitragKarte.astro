@@ -41,9 +41,11 @@ interface Props {
   breit?: boolean;
   /** Nur die breite Karte: Bild links (wie bisher) oder rechts (Dezember 2026) */
   bildSeite?: 'links' | 'rechts';
+  /** Nur die breite Karte, auf Handys: Überschrift unter (wie bisher) oder über dem Bild */
+  titelHandy?: 'unter_bild' | 'ueber_bild';
 }
 
-const { href, bild = '', bild_alt = '', ausschnitt, datum = '', kicker = '', titel, kurz = '', mehr = 'Beitrag lesen', ebene = 'h3', breit = false, bildSeite = 'links' } = Astro.props;
+const { href, bild = '', bild_alt = '', ausschnitt, datum = '', kicker = '', titel, kurz = '', mehr = 'Beitrag lesen', ebene = 'h3', breit = false, bildSeite = 'links', titelHandy = 'unter_bild' } = Astro.props;
 const Titel = ebene;
 const name = morphName(href);
 
@@ -56,7 +58,12 @@ const alsDatum = (iso: string) =>
   iso ? new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
 ---
 
-<article class:list={['beitrag', { 'beitrag--breit': breit }]} data-bild={breit && bild ? bildSeite : undefined} data-rein>
+<article
+  class:list={['beitrag', { 'beitrag--breit': breit }]}
+  data-bild={breit ? (bild ? bildSeite : 'ohne') : undefined}
+  data-handy-titel={breit ? titelHandy : undefined}
+  data-rein
+>
   <a class="beitrag__link" data-karte href={href} transition:name={`beitrag-${name}`}>
     {bild && (
       <span class="beitrag__ausschnitt" transition:name={`beitrag-bild-${name}`}>
@@ -79,10 +86,14 @@ const alsDatum = (iso: string) =>
         </span>
       </span>
     )}
-    <span class="beitrag__text">
+    {/* Kopf und Text getrennt: Die breite Karte stellt die Überschrift
+        auf Handys wahlweise über das Bild (Dezember 2026) */}
+    <span class="beitrag__kopf">
       {datum && <time class="beitrag__datum kicker kicker--klein" datetime={datum}>{alsDatum(datum)}</time>}
       {!datum && kicker && <span class="beitrag__datum kicker kicker--klein">{kicker}</span>}
       <Titel class="beitrag__titel ohne-verlauf">{titel}</Titel>
+    </span>
+    <span class="beitrag__text">
       {kurz && <span class="beitrag__kurz">{trennen(kurz)}</span>}
       <span class="beitrag__mehr">
         <span class="tl">
@@ -210,13 +221,23 @@ const alsDatum = (iso: string) =>
      zur Karte, machen deren Bewegung und Skalierung mit und blenden
      dabei aus — siehe styles/uebergaenge.css */
   /* Kein Innenabstand seitlich mehr — der Text steht bündig unter dem
-     Bild, weil es keinen Kasten gibt, von dem er einrücken müsste. */
+     Bild, weil es keinen Kasten gibt, von dem er einrücken müsste.
+     Kopf (Zeile, Überschrift) und Text (Anriss, „Beitrag lesen") sind
+     zwei Teile; in der Karte im Raster stehen sie untereinander wie ein
+     Block, mit denselben Abständen wie vorher in einem. */
+  .beitrag__kopf {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding-top: 22px;
+  }
+
   .beitrag__text {
     display: flex;
     flex-direction: column;
     flex: 1;
     gap: 11px;
-    padding: 22px 0 0;
+    padding-top: 11px;
   }
 
   .beitrag__datum { letter-spacing: 0.16em; }
@@ -253,20 +274,54 @@ const alsDatum = (iso: string) =>
     .beitrag__link:focus-visible .beitrag__bild { transform: none; }
   }
 
-  /* ---- Die breite Karte: Ankündigung einer eigenen Seite ----
+  /* ---- Die breite Karte: Ankündigung einer eigenen Seite, einzelne
+     Neuigkeit ----
      Eine einzelne Karte im Raster der Beiträge ließe zwei Drittel der
      Zeile leer. Breit steht das Bild links über gut die Hälfte, der
-     Text rechts daneben, unten bündig (Oktober 2026). */
+     Text rechts daneben (Oktober 2026).
+
+     Schmalere Fenster (Florian, 20. Dezember 2026 — wie der kurze
+     Abschnitt, KurzerAbschnitt.astro, dessen Maße hier mitgehen):
+     - Die Bildspalte ist auf breiten Schirmen 7/12 nach Abzug der Lücke
+       (wie vorher 7fr : 5fr) und schrumpft zum Handy hin schneller als
+       der Text, bis 45 % bei 800 px — der Text hat dann 55 %.
+     - Das Bild steht oben. Zwei mitwachsende Leerzeilen halten Kopf und
+       Text mittig neben einem höheren Bild; ist der Text höher, fallen
+       sie weg, und das Bild bleibt oben bündig. Vorher stand es mittig
+       und rutschte neben langem Text weit nach unten. */
   .beitrag--breit .beitrag__link {
+    --karte-luecke: clamp(28px, 4vw, 64px);
+    --bildspalte: clamp(45%, calc(45% + (100vw - 800px) * 0.287), calc((100% - var(--karte-luecke)) * 7 / 12));
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(28px, 4vw, 64px);
-    align-items: center;
+    grid-template-columns: var(--bildspalte) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas:
+      'bild .'
+      'bild kopf'
+      'bild text'
+      'bild .';
+    column-gap: var(--karte-luecke);
+  }
+
+  .beitrag--breit .beitrag__ausschnitt { grid-area: bild; align-self: start; }
+
+  .beitrag--breit .beitrag__kopf {
+    grid-area: kopf;
+    padding: 0;
+    gap: 14px;
   }
 
   .beitrag--breit .beitrag__text {
-    padding: 0;
+    grid-area: text;
+    padding-top: 14px;
     gap: 14px;
+  }
+
+  /* Ohne Bild: Kopf und Text allein, auf Lesebreite */
+  .beitrag--breit[data-bild='ohne'] .beitrag__link {
+    grid-template-columns: minmax(0, 46rem);
+    grid-template-rows: auto auto;
+    grid-template-areas: 'kopf' 'text';
   }
 
   .beitrag--breit .beitrag__titel {
@@ -284,17 +339,35 @@ const alsDatum = (iso: string) =>
 
   /* Bild rechts (Dezember 2026): nur die Spalten tauschen — im HTML bleibt
      das Bild vorn, Vorleseprogramme hören immer dieselbe Reihenfolge */
-  .beitrag--breit[data-bild='rechts'] .beitrag__link { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .beitrag--breit[data-bild='rechts'] .beitrag__ausschnitt { grid-column: 2; grid-row: 1; }
-  .beitrag--breit[data-bild='rechts'] .beitrag__text { grid-column: 1; grid-row: 1; }
+  .beitrag--breit[data-bild='rechts'] .beitrag__link {
+    grid-template-columns: minmax(0, 1fr) var(--bildspalte);
+    grid-template-areas:
+      '. bild'
+      'kopf bild'
+      'text bild'
+      '. bild';
+  }
 
+  /* Eine Spalte: das Bild, darunter Kopf und Text wie in der Karte im
+     Raster — oder, wenn die Redaktion es so gewählt hat, die Überschrift
+     über dem Bild (`titelHandy`, Dezember 2026) */
   @media (max-width: 800px) {
-    .beitrag--breit .beitrag__link {
-      display: flex;
-      gap: 0;
+    .beitrag--breit .beitrag__link,
+    .beitrag--breit[data-bild='rechts'] .beitrag__link {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      grid-template-areas: 'bild' 'kopf' 'text';
     }
 
-    .beitrag--breit .beitrag__text { padding-top: 22px; gap: 11px; }
+    .beitrag--breit .beitrag__kopf { padding-top: 22px; gap: 11px; }
+    .beitrag--breit .beitrag__text { padding-top: 11px; gap: 11px; }
+
+    .beitrag--breit[data-handy-titel='ueber_bild'] .beitrag__link { grid-template-areas: 'kopf' 'bild' 'text'; }
+    .beitrag--breit[data-handy-titel='ueber_bild'] .beitrag__kopf { padding: 0 0 20px; }
+    .beitrag--breit[data-handy-titel='ueber_bild'] .beitrag__text { padding-top: 22px; }
+
+    .beitrag--breit[data-bild='ohne'] .beitrag__link { grid-template-areas: 'kopf' 'text'; }
+    .beitrag--breit[data-bild='ohne'] .beitrag__kopf { padding: 0; }
   }
 </style>
 
