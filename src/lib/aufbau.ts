@@ -95,7 +95,8 @@ export function sichtbareBloecke(d: Daten): SichtbarerBlock[] {
         const bereich = bereiche.get(block.id);
         if (!bereich?.aktiv) break;
         if (bereich.typ === 'blog' && aktiveBeitraege(bereich).length === 0) break;
-        if (bereich.typ === 'abschnitt' && bereich.abschnitte.length === 0) break;
+        /* Ein kurzer Abschnitt ist eine Karte und braucht keine Abschnitte */
+        if (bereich.typ === 'abschnitt' && bereich.form !== 'kurz' && bereich.abschnitte.length === 0) break;
         const aufStartseite = bereich.typ !== 'seite' || bereich.auf_startseite;
         if (!aufStartseite && !block.menue) break;
         ergebnis.push({ block, bereich, aufStartseite });
@@ -157,7 +158,8 @@ function automatischeUnterpunkte(d: Daten, s: SichtbarerBlock): Unterpunkt[] {
       .map((k) => ({ titel: k.titel, kurz: k.kurz, ziel: `/#leistungen-${k.id}` }));
   }
   const b = s.bereich;
-  if (!b || b.typ === 'blog') return [];
+  /* Ein kurzer Abschnitt zeigt seine Abschnitte nicht — keine Sprungmarken */
+  if (!b || b.typ === 'blog' || (b.typ === 'abschnitt' && b.form === 'kurz')) return [];
   return b.abschnitte
     .filter((a) => a.im_menue && a.titel.trim())
     .map((a) => ({ titel: a.titel, kurz: '', ziel: abschnittZiel(b, a) }));

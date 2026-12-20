@@ -344,4 +344,52 @@ test('Verweise und Pfade: „//anderer-server" und „..“ gelten nicht als eig
   }
 });
 
+/* ---- Eigene Abschnitte: kurzer Abschnitt, Bannerbild; Bildseite der Ankündigung (20. Dezember 2026) ---- */
+
+test('Eigene Bereiche: neue Felder haben Vorgaben, alte Inhalte bleiben gültig', () => {
+  const r = m.pruefen('bereiche', { eintraege: [
+    { typ: 'abschnitt', id: 'probe-a', titel: 'Probe', abschnitte: [] },
+    { typ: 'seite', id: 'probe-s', titel: 'Probe' },
+  ] });
+  assert.ok(r.ok, r.fehler?.join(' | '));
+  const [a, s] = r.daten.eintraege;
+  assert.equal(a.form, 'abschnitte');
+  assert.equal(a.banner_titel, 'im_bild');
+  assert.equal(a.bild_seite, 'links');
+  assert.equal(s.titelbild_seite, 'links');
+});
+
+test('Eigene Bereiche: Bildbeschreibung ist Pflicht — für die Bilder der gewählten Form', () => {
+  const fehler = (b) => m.pruefen('bereiche', { eintraege: [{ id: 'probe', titel: 'Probe', abschnitte: [], ...b }] }).fehler?.join(' ') ?? '';
+  assert.match(fehler({ typ: 'abschnitt', banner: '/bilder/x.jpg' }), /Bildbeschreibung ist Pflicht/);
+  assert.match(fehler({ typ: 'abschnitt', form: 'kurz', bild: '/bilder/x.jpg' }), /Bildbeschreibung ist Pflicht/);
+  assert.equal(fehler({ typ: 'abschnitt', form: 'kurz', banner: '/bilder/x.jpg', bild: '/bilder/y.jpg', bild_alt: 'Y' }), '', 'Banner gehört zur anderen Form');
+});
+
+test('Kurzer Abschnitt: steht ohne Abschnitte auf der Seite und bringt keine Sprungmarken ins Menü', async () => {
+  const daten = Object.fromEntries(
+    await Promise.all(['seitenaufbau', 'bereiche', 'leistungen', 'galerie', 'team', 'stellen'].map(async (n) => [n, m.pruefen(n, await json(n)).daten])),
+  );
+  daten.bereiche.eintraege.push({
+    typ: 'abschnitt', id: 'probe-kurz', aktiv: true, titel: 'Probe', kicker: '', form: 'kurz', kurz: '', bild: '', bild_alt: '', bild_seite: 'rechts', ziel: '', mehr: '',
+    banner: '', banner_alt: '', banner_titel: 'im_bild',
+    abschnitte: [{ art: 'kapitel', id: 'versteckt', titel: 'Versteckt', im_menue: true, text: '', knoepfe_text: '', knoepfe: [] }],
+  });
+  daten.seitenaufbau.bloecke.push({ id: 'probe-kurz', art: 'bereich', aktiv: true, menue: { titel: 'Probe', symbol: '', unterpunkte: [] }, ziel: '' });
+  assert.ok(m.sichtbareBloecke(daten).some((s) => s.block.id === 'probe-kurz'), 'sichtbar');
+  const punkt = m.menueBauen(daten).find((p) => p.id === 'probe-kurz');
+  assert.ok(punkt, 'im Menü');
+  assert.ok(!JSON.stringify(punkt).includes('versteckt'), 'keine Sprungmarke eines nicht gezeigten Abschnitts');
+  daten.bereiche.eintraege.at(-1).form = 'abschnitte';
+  daten.bereiche.eintraege.at(-1).abschnitte = [];
+  assert.ok(!m.sichtbareBloecke(daten).some((s) => s.block.id === 'probe-kurz'), 'ohne Abschnitte und nicht kurz: ausgeblendet wie bisher');
+});
+
+test('Bildfassungen: Banner 5 : 2, Karte des kurzen Abschnitts 16 : 9', () => {
+  const a = { links: 0, oben: 0.1, breite: 1, hoehe: 0.5, format: 2.5 };
+  assert.equal(m.zuschnittBild('/bilder/x.jpg', a, 'banner').hoehe, Math.round(2400 / 2.5));
+  assert.equal(m.ZUSCHNITTE.banner.formate[0].format, 5 / 2);
+  assert.equal(m.ZUSCHNITTE.karte.formate[0].format, 16 / 9);
+});
+
 test.after(() => rm(ordner, { recursive: true, force: true }));

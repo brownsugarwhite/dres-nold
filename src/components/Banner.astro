@@ -1,0 +1,125 @@
+---
+/**
+ * Ein Bannerbild über die ganze Fensterbreite — wie das Gruppenfoto im
+ * Team (Team.astro), für eigene Abschnitte der Startseite (Florian,
+ * 20. Dezember 2026: „so wie das breite Bild bei Team").
+ *
+ * Steht die Überschrift im Bild, dann unten links auf der Inhaltsbreite,
+ * in Weiß, über einem sehr leichten Verlauf und mit weichem Schatten —
+ * dieselben Werte wie beim Team (tokens.css: `--verlauf-banner`,
+ * `--schatten-banner-*`, `--hoehe-banner`). Sonst steht das Bild allein,
+ * und die Überschrift folgt darunter wie in jedem Abschnitt.
+ *
+ * Beim Scrollen wächst das Bild langsam (Ablauf a-3, scripts/bildlauf.ts)
+ * wie die Kartenbilder. Das Gruppenfoto im Team hat dafür ein eigenes
+ * Skript, das zugleich absinkt — es gehört zu genau diesem Foto.
+ */
+import { bildFuer, type Ausschnitt } from '../lib/bilder';
+import { trennenTitel } from '../lib/silben';
+
+interface Props {
+  bild: string;
+  alt: string;
+  ausschnitt?: Ausschnitt;
+  /** Überschrift im Bild; leer: Das Bild steht allein */
+  titel?: string;
+  kicker?: string;
+}
+
+const { bild, alt, ausschnitt, titel = '', kicker = '' } = Astro.props;
+
+/* Die Fassung im Format 5 : 2, 2400 px breit (lib/zuschnitt.ts, PLAETZE.banner) */
+const src = bildFuer(bild, ausschnitt, 'banner').src;
+---
+
+<div class="banner">
+  <span class="banner__lauf" data-bildlauf>
+    <img class="banner__bild" src={src} alt={alt} width="2400" height="960" loading="lazy" />
+  </span>
+  {titel && <span class="banner__schleier" aria-hidden="true"></span>}
+  {titel && (
+    <div class="banner__text">
+      {kicker && <div class="banner__kicker kicker">{kicker}</div>}
+      <h2 class="banner__titel ohne-verlauf">{trennenTitel(titel)}</h2>
+    </div>
+  )}
+</div>
+
+<style>
+  /* Über die ganze Fensterbreite: Der Bereich darum hat seitlichen
+     Innenabstand (global.css, `.bereich`), das Banner reicht darüber
+     hinaus bis an den Rand — wie das Gruppenfoto im Team */
+  .banner {
+    position: relative;
+    height: var(--hoehe-banner);
+    margin-inline: calc(-1 * var(--abstand-seitenrand));
+    overflow: hidden;
+  }
+
+  .banner__lauf {
+    display: block;
+    height: 100%;
+    transform: scale(var(--bild-groesse, 1));
+  }
+
+  .banner__bild {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .banner__schleier {
+    position: absolute;
+    inset: auto 0 0;
+    height: 55%;
+    background: var(--verlauf-banner);
+    pointer-events: none;
+  }
+
+  /* Kicker und Titel links unten, auf der Inhaltsbreite */
+  .banner__text {
+    position: absolute;
+    inset: auto 0 clamp(28px, 4vw, 52px);
+    width: min(100% - 2 * var(--abstand-seitenrand), var(--breite-inhalt));
+    margin-inline: auto;
+  }
+
+  .banner__kicker {
+    color: var(--farbe-text-invers);
+    text-shadow: var(--schatten-banner-kicker);
+  }
+
+  .banner__titel {
+    margin: 8px 0 0;
+    color: var(--farbe-text-invers);
+    font-size: var(--text-banner);
+    font-weight: var(--gewicht-titel);
+    line-height: 1.02;
+    letter-spacing: -0.010em;
+    text-align: left;
+    text-shadow: var(--schatten-banner-titel);
+    text-wrap: balance;
+  }
+
+  /* Handys: im Format wie beim Team. Die Überschrift so groß wie die
+     anderen Abschnittstitel — eine frei gewählte Überschrift darf länger
+     sein als „Unser Team" und muss ins flachere Bild passen. */
+  @media (max-width: 767px) {
+    .banner {
+      height: auto;
+      aspect-ratio: var(--format-banner-handy);
+    }
+
+    .banner__titel { font-size: var(--text-titel); line-height: 1.1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .banner__lauf { transform: none; }
+  }
+</style>
+
+<script>
+  /* Ablauf a-3: das gemeinsame Skript scripts/bildlauf.ts */
+  import '../scripts/bildlauf';
+</script>

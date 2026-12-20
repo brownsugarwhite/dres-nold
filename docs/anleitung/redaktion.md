@@ -203,7 +203,8 @@ der Startseite kündigt die Seite an.
 5. **„Titelbild"** wählen und unter **„Abschnitte der Seite"** den Inhalt
    aufbauen (siehe [Abschnitte](#abschnitte)).
 6. Im Teil **„Ankündigung auf der Startseite"** den **„Kurztext der
-   Karte"** schreiben.
+   Karte"** schreiben und wählen, ob das Bild auf der Karte **links oder
+   rechts** steht.
 7. **„Veröffentlichen"**.
 
 **„Seite ist online"** schaltet die ganze Seite ein und aus. Soll die
@@ -218,9 +219,22 @@ unserer Praxis".
 
 1. **„+ Neuer Bereich"** und **„Abschnitt auf der Startseite"** wählen.
 2. Überschrift und Platz wählen, **„Anlegen"**.
-3. Den Inhalt mit Abschnitten aufbauen — meist ein **Text** mit Bild
-   daneben.
+3. Unter **„Form"** wählen, wie er aussieht:
+   - **„Abschnitte"**: Überschrift, darunter der Inhalt aus Abschnitten —
+     meist ein **Text** mit Bild daneben. Wer mag, setzt ein
+     **„Bannerbild über die ganze Breite"** darüber, wie das Gruppenfoto
+     beim Team, und wählt, ob die Überschrift **im Bild** (weiß) oder
+     **darunter** steht.
+   - **„Kurzer Abschnitt"**: eine einzelne Karte, genau wie die
+     Ankündigung einer eigenen Seite — Bild, kleine Zeile, Überschrift,
+     **„Kurzer Text"** und ein **„Verweis"**. Das Bild steht links oder
+     rechts. Gut für kleine Hinweise und Teaser.
 4. **„Veröffentlichen"**.
+
+> **Tipp:** Steht die Überschrift im Bannerbild, wirkt ein Foto mit
+> ruhiger Fläche unten links am besten — dort steht die Schrift. Mit
+> **„Ausschnitt wählen …"** lässt sich das Foto passend verschieben; die
+> gestrichelten Linien zeigen, was Handys davon zeigen.
 
 Eine weitere Reihe von Beiträgen, etwa „Ratgeber", legen Sie genauso an:
 **„+ Neuer Bereich"** und **„Beiträge (Blog)"**.
@@ -265,8 +279,9 @@ können, und hilft bei Google. Kurz und sachlich, zum Beispiel
 
 **Ausschnitt wählen:** Jedes Foto steht auf der Website in einem festen
 Format — Karten breit (16 : 9), das Titelbild oben auf einer Seite noch
-flacher (2 : 1), Porträts im Team hochkant (3 : 4). Passt das Foto nicht
-genau, schneidet die Website von sich aus gleichmäßig an den Rändern ab.
+flacher (2 : 1), Bannerbilder sehr breit (5 : 2), Porträts im Team
+hochkant (3 : 4). Passt das Foto nicht genau, schneidet die Website von
+sich aus gleichmäßig an den Rändern ab.
 Die Praxisbilder im Band zeigt sie dagegen ganz: in voller Höhe, und beim
 Durchlaufen wandert das Foto durch den Rahmen (4 : 3, auf Handys
 quadratisch). Was zu sehen sein soll, bestimmen Sie mit **„Ausschnitt
@@ -286,8 +301,9 @@ wählen …"** unter dem Bild:
 - Bei den **Praxisbildern** gibt es „Wie das Foto" und „4 : 3". Je
   breiter der Ausschnitt, desto mehr wandert das Bild; bei 4 : 3 steht es
   auf großen Bildschirmen fast still.
-- Die **gestrichelte Linie** beim Titelbild zeigt den Streifen, den die
-  Seite selbst oben zeigt.
+- Die **gestrichelte Linie** zeigt, was ein zweiter Platz davon zeigt:
+  beim Titelbild den Streifen oben auf der Seite selbst, beim Bannerbild
+  den Teil, den Handys zeigen.
 - Das Foto selbst bleibt unverändert. **„Zurücksetzen"** stellt den
   Ausschnitt wieder mittig auf die ganze Größe; ein anderes Foto beginnt
   ohne Ausschnitt.

@@ -55,6 +55,16 @@
   /* Der weiße Schleier hinter dem offenen Handy-Menü */
   --farbe-schleier-hell: rgb(255 255 255 / 60%);
 
+  /* Bannerbild mit weißer Überschrift — Gruppenfoto im Team und eigene
+     Abschnitte mit Banner (Banner.astro). Ein SEHR leichter Verlauf über
+     der unteren Hälfte und ein weicher Schatten hinter der Schrift:
+     gerade so viel, dass Weiß sicher lesbar bleibt, ohne das Foto
+     abzudunkeln (Florian, 17. September 2026; als Token seit dem
+     20. Dezember 2026, damit beide Banner gleich bleiben). */
+  --verlauf-banner: linear-gradient(to top, rgb(30 8 22 / 46%), rgb(30 8 22 / 18%) 45%, rgb(30 8 22 / 0));
+  --schatten-banner-kicker: 0 0 18px rgb(0 0 0 / 55%);
+  --schatten-banner-titel: 0 0 20px rgb(0 0 0 / 55%);
+
   /* Linien in drei Stärken, alle aus der Aubergine-Familie. Das
      frühere neutrale #dddddd stach daneben als kühler Fremdkörper
      heraus. */
@@ -180,6 +190,11 @@
      und sollen als Paar gelesen werden (Florian, 18. September 2026). */
   --breite-leiste: 980px;
   --breite-text: 68ch;
+  /* Bannerbild über die ganze Breite (Team, eigene Abschnitte): auf
+     breiten Schirmen diese Höhe, auf Handys (bis 767 px) dieses Format —
+     in Bildpunkten würde der Ausschnitt mit schmaleren Fenstern enger */
+  --hoehe-banner: clamp(340px, 42vw, 560px);
+  --format-banner-handy: 1.55 / 1;
   /* Lesebreite eines Absatzes — so lang, dass das Auge die nächste
      Zeile noch sicher findet */
   --breite-absatz: 34rem;

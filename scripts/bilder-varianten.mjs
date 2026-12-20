@@ -78,6 +78,9 @@ for (const b of bereiche.eintraege) {
   if (b.typ === 'seite' && b.titelbild) {
     auftraege.push([b.titelbild, b.titelbild_ausschnitt, 'karteBreit'], [b.titelbild, b.titelbild_ausschnitt, 'titelBreit']);
   }
+  /* Eigener Abschnitt: die Karte eines kurzen Abschnitts, das Bannerbild */
+  if (b.typ === 'abschnitt' && b.bild) auftraege.push([b.bild, b.bild_ausschnitt, 'karteBreit']);
+  if (b.typ === 'abschnitt' && b.banner) auftraege.push([b.banner, b.banner_ausschnitt, 'banner']);
   textbilder(b.abschnitte);
 }
 for (const p of team.eintraege) if (p.foto) auftraege.push([p.foto, p.foto_ausschnitt, 'team']);

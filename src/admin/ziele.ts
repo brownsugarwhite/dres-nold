@@ -50,7 +50,8 @@ export function zieleSammeln(d: ZielDaten): Zielgruppe[] {
       const b = bereiche.get(block.id);
       if (!b || b.typ === 'seite') continue; // Seiten stehen bei den Seiten
       start.push({ titel: b.titel, ziel: `/#${b.id}`, tiefe: 0, ausgeblendet: !block.aktiv || !b.aktiv });
-      if (b.typ === 'abschnitt') {
+      /* Ein kurzer Abschnitt zeigt seine Abschnitte nicht */
+      if (b.typ === 'abschnitt' && b.form !== 'kurz') {
         for (const a of b.abschnitte.filter((a) => a.titel.trim())) start.push({ titel: a.titel, ziel: abschnittZiel(b, a), tiefe: 1 });
       }
       continue;

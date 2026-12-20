@@ -376,6 +376,8 @@ const seiteBereich = z.object({
   titelbild: pfad.default(''),
   titelbild_alt: text.default(''),
   titelbild_ausschnitt: ausschnitt.optional(),
+  /** Wo das Bild auf der Ankündigungskarte steht (Dezember 2026) */
+  titelbild_seite: z.enum(['links', 'rechts']).default('links'),
   abschnitte,
   dateien: z.array(anhang).default([]),
 });
@@ -401,15 +403,42 @@ const blogBereich = z.object({
   beitraege: z.array(beitragSchema).default([]),
 });
 
-/** Text und Bilder direkt auf der Startseite */
+/**
+ * Text und Bilder direkt auf der Startseite — in einer von zwei Formen
+ * (Florian, 20. Dezember 2026):
+ *
+ *   abschnitte  Überschrift, darunter die Abschnitte; wahlweise mit
+ *               einem Bannerbild wie beim Team, die Überschrift darin
+ *               (weiß) oder darunter
+ *   kurz        „Kurzer Abschnitt": eine Karte im Format der Ankündigung
+ *               einer eigenen Seite — Bild gut über die Hälfte, links
+ *               oder rechts, daneben Überschrift, kurzer Text, Verweis
+ *
+ * Die Felder der jeweils anderen Form bleiben beim Wechsel erhalten.
+ */
 const abschnittBereich = z.object({
   typ: z.literal('abschnitt'),
   ...bereichBasis,
+  form: z.enum(['abschnitte', 'kurz']).default('abschnitte'),
+  banner: pfad.default(''),
+  banner_alt: text.default(''),
+  banner_ausschnitt: ausschnitt.optional(),
+  banner_titel: z.enum(['im_bild', 'darunter']).default('im_bild'),
+  kurz: text.default(''),
+  bild: pfad.default(''),
+  bild_alt: text.default(''),
+  bild_ausschnitt: ausschnitt.optional(),
+  bild_seite: z.enum(['links', 'rechts']).default('links'),
+  /** Wohin die Karte führt; leer: Sie steht nur da */
+  ziel: ziel.default(''),
+  /** Text des Verweises; leer: „Mehr erfahren" */
+  mehr: text.default(''),
   abschnitte,
 });
 
 /** Bildbeschreibung ist Pflicht, sobald ein Bild gewählt ist (Barrierefreiheit) */
-function bildbeschreibungen(b: { abschnitte?: unknown[]; titelbild?: string; titelbild_alt?: string;
+function bildbeschreibungen(b: { typ: string; form?: string; abschnitte?: unknown[]; titelbild?: string; titelbild_alt?: string;
+  banner?: string; banner_alt?: string; bild?: string; bild_alt?: string;
   beitraege?: { bild: string; bild_alt: string; abschnitte: unknown[] }[] }, ctx: z.RefinementCtx) {
   const fehlt = (pfadTeile: (string | number)[]) =>
     ctx.addIssue({ code: 'custom', path: pfadTeile, message: 'Bildbeschreibung ist Pflicht, sobald ein Bild gewählt ist (Barrierefreiheit)' });
@@ -419,6 +448,13 @@ function bildbeschreibungen(b: { abschnitte?: unknown[]; titelbild?: string; tit
       if (t.art === 'text' && t.bild && !t.bild_alt?.trim()) fehlt([...vorne, 'abschnitte', i, 'bild_alt']);
     });
   if (b.titelbild && !b.titelbild_alt?.trim()) fehlt(['titelbild_alt']);
+  /* Ein eigener Abschnitt: nur die Bilder der gewählten Form — die der
+     anderen sind in der Redaktion gerade gar nicht zu sehen */
+  if (b.typ === 'abschnitt' && b.form === 'kurz') {
+    if (b.bild && !b.bild_alt?.trim()) fehlt(['bild_alt']);
+    return;
+  }
+  if (b.typ === 'abschnitt' && b.banner && !b.banner_alt?.trim()) fehlt(['banner_alt']);
   if (b.abschnitte) inAbschnitten(b.abschnitte, []);
   b.beitraege?.forEach((p, i) => {
     if (p.bild && !p.bild_alt.trim()) fehlt(['beitraege', i, 'bild_alt']);

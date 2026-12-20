@@ -93,6 +93,10 @@ export const PLAETZE = {
   galerie: { format: 0, breite: 1500, hoehe: 1125, mittig: false },
   /** Porträt im Team (Team.astro) */
   team: { format: 3 / 4, breite: 820, mittig: false },
+  /** Bannerbild über einem eigenen Abschnitt (Banner.astro), über die
+      ganze Fensterbreite wie das Gruppenfoto im Team — auf breiten
+      Schirmen etwa 5 : 2, auf Handys 1,55 : 1 aus der Mitte */
+  banner: { format: 5 / 2, breite: 2400, mittig: true },
 } as const satisfies Record<string, PlatzAngaben>;
 
 export type Platz = keyof typeof PLAETZE;
@@ -152,6 +156,20 @@ export const ZUSCHNITTE = {
       + 'durch den Rahmen (4 : 3, auf Handys quadratisch). Je breiter der Ausschnitt, desto mehr Bewegung — '
       + 'bei 4 : 3 steht es auf großen Bildschirmen fast still.',
     breite: PLAETZE.galerie.breite,
+  },
+  /** Bild eines kurzen Abschnitts — dieselbe Karte wie die Ankündigung einer Seite, aber ohne Seite dahinter */
+  karte: {
+    formate: [{ format: 16 / 9, label: '16 : 9' }],
+    hinweis: 'Die Karte auf der Startseite zeigt den ganzen Rahmen.',
+    breite: PLAETZE.karteBreit.breite,
+  },
+  /** Bannerbild über einem eigenen Abschnitt: breit, auf Handys der mittlere Teil */
+  banner: {
+    formate: [{ format: 5 / 2, label: 'Banner 5 : 2' }],
+    hilfslinie: { format: 1.55, text: 'Auf Handys' },
+    hinweis: 'Sehr breite Bildschirme zeigen oben und unten etwas weniger, Handys den Teil zwischen den Linien. '
+      + 'Steht die Überschrift im Bild, steht sie unten links — dort sollte das Foto ruhig sein.',
+    breite: PLAETZE.banner.breite,
   },
   /** Porträt im Team: hochkant 3 : 4 */
   team: {

@@ -1,0 +1,193 @@
+---
+/**
+ * Ein kurzer Abschnitt auf der Startseite (Florian, 20. Dezember 2026:
+ * „für kleine Teaser … das exakte Format der Vorschau der eigenen
+ * Seite"): eine Karte wie die Ankündigung einer eigenen Seite
+ * (BeitragKarte.astro, `breit`) — das Bild gut über die Hälfte, links
+ * oder rechts, daneben die kleine Zeile, die Überschrift, ein kurzer
+ * Text und der Verweis.
+ *
+ * Anders als die Ankündigung morpht sie nicht: Hinter ihr liegt keine
+ * Seite mit demselben Bild, sondern ein beliebiges Ziel. Mit Ziel ist
+ * die ganze Karte ein Verweis — fremde Seiten öffnen in einem neuen
+ * Fenster, Dateien laden herunter (lib/verweise.ts) —, ohne Ziel steht
+ * sie nur da. Im HTML steht das Bild immer vorn; „rechts" tauscht nur
+ * die Spalten, damit Vorleseprogramme dieselbe Reihenfolge hören.
+ *
+ * Maße und Bewegungen sind die der breiten Karte in BeitragKarte.astro:
+ * Wer dort am Format etwas ändert, ändert es hier mit.
+ */
+import { bildFuer } from '../lib/bilder';
+import { trennen, trennenTitel } from '../lib/silben';
+import { verweisArt } from '../lib/verweise';
+import type { Bereich } from '../content/schema';
+
+interface Props {
+  bereich: Extract<Bereich, { typ: 'abschnitt' }>;
+}
+
+const { bereich: b } = Astro.props;
+
+/* Dieselbe Fassung wie die breite Ankündigungskarte: 16 : 9, 1600 px */
+const bild = b.bild ? bildFuer(b.bild, b.bild_ausschnitt, 'karteBreit').src : '';
+const art = b.ziel ? verweisArt(b.ziel) : null;
+const Huelle = b.ziel ? 'a' : 'div';
+const verweis = b.ziel
+  ? {
+      href: b.ziel,
+      download: art === 'datei' ? '' : undefined,
+      target: art === 'extern' ? '_blank' : undefined,
+      rel: art === 'extern' ? 'noopener' : undefined,
+    }
+  : {};
+---
+
+<section class="kurz bereich" id={b.id} aria-label={b.titel}>
+  <div class="bereich__inhalt">
+    <article class="kurz__karte" data-bild={bild ? b.bild_seite : 'ohne'} data-rein>
+      <Huelle class="kurz__link" {...verweis}>
+        {bild && (
+          <span class="kurz__ausschnitt">
+            {/* Der Läufer wächst über den Scrollweg (scripts/bildlauf.ts),
+                das Bild darin beim Zeigen — wie auf der breiten Karte */}
+            <span class="kurz__lauf" data-bildlauf>
+              <img class="kurz__bild" src={bild} alt={b.bild_alt} width="1600" height="900" loading="lazy" />
+            </span>
+          </span>
+        )}
+        <div class="kurz__text">
+          {b.kicker && <span class="kurz__kicker kicker kicker--klein">{b.kicker}</span>}
+          <h2 class="kurz__titel ohne-verlauf">{trennenTitel(b.titel)}</h2>
+          {b.kurz && <span class="kurz__kurz blocksatz">{trennen(b.kurz)}</span>}
+          {b.ziel && (
+            <span class="kurz__mehr">
+              <span class="tl">
+                {b.mehr.trim() || 'Mehr erfahren'}
+                <span class="tl__pfeil" aria-hidden="true">
+                  <svg viewBox="0 0 9 14" focusable="false">
+                    <polyline fill="none" stroke="currentColor" stroke-miterlimit="10" points="2 2 7 7 2 12" />
+                  </svg>
+                </span>
+              </span>
+              {art === 'extern' && <span class="nur-vorleser"> (öffnet in neuem Fenster)</span>}
+            </span>
+          )}
+        </div>
+      </Huelle>
+    </article>
+  </div>
+</section>
+
+<style>
+  .kurz__karte { margin: 0; }
+
+  /* Bild links über gut die Hälfte, Text rechts daneben, mittig zueinander */
+  .kurz__link {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(28px, 4vw, 64px);
+    align-items: center;
+    color: var(--farbe-text);
+    text-decoration: none;
+    transition: transform 0.45s var(--verlauf-betont);
+  }
+
+  .kurz__karte[data-bild='rechts'] .kurz__link { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .kurz__karte[data-bild='rechts'] .kurz__ausschnitt { grid-column: 2; grid-row: 1; }
+  .kurz__karte[data-bild='rechts'] .kurz__text { grid-column: 1; grid-row: 1; }
+
+  /* Ohne Bild: nur der Text, auf Lesebreite */
+  .kurz__karte[data-bild='ohne'] .kurz__link { grid-template-columns: minmax(0, 1fr); }
+  .kurz__karte[data-bild='ohne'] .kurz__text { max-width: 46rem; }
+
+  /* Zeige-Zustände nur als Verweis und nur, wo es einen Zeiger gibt
+     (wie BeitragKarte: auf Touch-Geräten löste der Tipp sonst beides aus) */
+  a.kurz__link:focus-visible { transform: translateY(-3px); }
+
+  @media (hover: hover) {
+    a.kurz__link:hover { transform: translateY(-3px); }
+  }
+
+  .kurz__ausschnitt {
+    display: block;
+    overflow: hidden;
+  }
+
+  .kurz__lauf {
+    display: block;
+    transform: scale(var(--bild-groesse, 1));
+  }
+
+  .kurz__bild {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: transform 0.55s var(--verlauf-betont);
+  }
+
+  a.kurz__link:focus-visible .kurz__bild { transform: scale(1.07); }
+
+  @media (hover: hover) {
+    a.kurz__link:hover .kurz__bild { transform: scale(1.07); }
+  }
+
+  .kurz__text {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .kurz__kicker { letter-spacing: 0.16em; }
+
+  .kurz__titel {
+    margin: 0;
+    color: var(--farbe-primaer);
+    font-size: var(--text-titel);
+    font-weight: var(--gewicht-titel);
+    line-height: 1.12;
+    letter-spacing: -0.010em;
+  }
+
+  .kurz__kurz {
+    /* Als Block, damit der Blocksatz (global.css) greift */
+    display: block;
+    color: var(--farbe-text-gedeckt);
+    font-size: 17px;
+    line-height: var(--zeilenhoehe-lese);
+  }
+
+  .kurz__mehr {
+    margin-top: 8px;
+    padding-top: 10px;
+  }
+
+  /* Schmale Schirme: untereinander, das Bild immer zuerst */
+  @media (max-width: 800px) {
+    .kurz__link,
+    .kurz__karte[data-bild='rechts'] .kurz__link {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .kurz__text { padding-top: 22px; gap: 11px; }
+    .kurz__karte[data-bild='ohne'] .kurz__text { padding-top: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kurz__link,
+    .kurz__bild { transition: none; }
+    .kurz__lauf { transform: none; }
+    a.kurz__link:hover,
+    a.kurz__link:focus-visible { transform: none; }
+    a.kurz__link:hover .kurz__bild,
+    a.kurz__link:focus-visible .kurz__bild { transform: none; }
+  }
+</style>
+
+<script>
+  /* Ablauf a-3 auf dem Kartenbild: das gemeinsame Skript scripts/bildlauf.ts */
+  import '../scripts/bildlauf';
+</script>

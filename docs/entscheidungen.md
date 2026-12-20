@@ -3490,3 +3490,72 @@ Parallaxe-Effekt."
     des Fotos selbst (`felder.ts`), nicht mehr 4 : 3.
 - **„Bewegung reduzieren":** Dann steht das Bild mittig und füllt den
   Rahmen wie früher (`cover`), ohne zu wandern.
+
+## Eigene Abschnitte: kurzer Abschnitt und Bannerbild; Bildseite der Ankündigung (20. Dezember 2026)
+
+Florian:
+- „Bei einer eigenen Seite … möchte ich einstellen können, ob das Bild
+  auf der Startseite links oder rechts steht."
+- „Bei einem eigenen Abschnitt auf der Startseite soll man auch ‚kurzer
+  Abschnitt' auswählen können … für kleine Teaser … das exakte Format
+  der Vorschau der eigenen Seite."
+- „Beim eigenen Abschnitt … die Auswahl für ein Bannerbild so wie das
+  breite Bild bei Team, und man kann auswählen, ob die Überschrift darin
+  oder darunter steht."
+
+**Ankündigungskarte, Bild links oder rechts:**
+- Neues Feld `titelbild_seite` (Vorgabe links). `BeitragKarte`
+  (breit) tauscht dafür nur die Spalten — im HTML bleibt das Bild vorn,
+  Vorleseprogramme hören immer dieselbe Reihenfolge.
+- Auf Handys steht das Bild weiter oben.
+
+**Eigener Abschnitt mit zwei Formen** (`form`):
+- **`abschnitte`** (bisher): Überschrift, darunter die Abschnitte.
+- **`kurz`, „Kurzer Abschnitt":** eine Karte im Format der
+  Ankündigung — Bild 7 : 5 neben dem Text, links oder rechts, kleine
+  Zeile, Überschrift (h2), kurzer Text, Verweis.
+  - Eine Form des ganzen Bereichs, keine weitere Abschnittsart: Die
+    Ankündigung hat keine eigene Überschrift über der Karte, und genau
+    so soll der kurze Abschnitt aussehen.
+  - Eigene Komponente `KurzerAbschnitt.astro` statt `BeitragKarte`.
+    Dahinter liegt keine Seite mit demselben Bild, also kein Morph; die
+    Übergangsnamen und das Klickverhalten der Karte wären hier falsch.
+  - Maße und Bewegungen sind von der breiten Karte übernommen. Wer dort
+    etwas ändert, ändert es hier mit — beide Komponenten sagen das.
+  - Mit Ziel ist die ganze Karte ein Verweis: fremde Seiten in neuem
+    Fenster, Dateien laden herunter. Ohne Ziel steht sie nur da.
+  - Abschnitte bleiben beim Wechsel der Form erhalten, werden aber nicht
+    gezeigt. Deshalb kommen ihre Sprungmarken weder ins Menü
+    (`aufbau.ts`) noch in die Zielauswahl (`ziele.ts`). Ein kurzer
+    Abschnitt steht auch ohne Abschnitte auf der Seite.
+
+**Bannerbild** (`banner`, `banner_alt`, `banner_ausschnitt`,
+`banner_titel: im_bild | darunter`):
+- Über die ganze Fensterbreite, Höhe und Handyformat wie beim
+  Gruppenfoto im Team.
+- Überschrift im Bild: unten links in Weiß, mit demselben sehr leichten
+  Verlauf und Schatten wie beim Team. Dafür stehen die Werte jetzt als
+  Tokens in `tokens.css` (`--verlauf-banner`, `--schatten-banner-*`,
+  `--hoehe-banner`, `--format-banner-handy`); das Team nutzt dieselben,
+  sichtbar unverändert.
+- Auf Handys steht eine Überschrift im Banner in der Größe der
+  Abschnittstitel. Eine frei gewählte Überschrift kann länger sein als
+  „Wir freuen uns auf Sie" und muss ins flachere Bild passen.
+- Zuschnitt 5 : 2 mit Hilfslinie „Auf Handys" (1,55 : 1), Fassung
+  2400 px breit (`PLAETZE.banner`).
+- Bewegung: das gemeinsame Wachsen beim Scrollen (`bildlauf.ts`). Das
+  Absinken des Gruppenfotos gehört zu dessen eigenem Skript.
+
+**Redaktion:**
+- Felder können eine Bedingung haben (`wenn` in `felder.ts`). Ein Feld
+  erscheint dann nur bei der Form, zu der es gehört; versteckt behält
+  es seinen Wert. Ausgewertet wird bei Auswahl, Schalter und Bild, nicht
+  bei jedem Tastendruck.
+- Die Bildbeschreibung ist Pflicht für die Bilder der gewählten Form —
+  ein verstecktes Banner meldet sich nicht.
+
+**Nebenbei gefunden, nicht Teil dieser Änderung:** Mit „Bewegung
+reduzieren" (etwa iPhone, Bedienungshilfen) bleibt das große Startlogo
+fest in der Fenstermitte stehen und liegt beim Scrollen über dem Inhalt,
+etwa über der Karte „Atmung & Schlaf" (geprüft auf
+dres-nold.pages.dev, Chromium mit `reducedMotion: 'reduce'`).

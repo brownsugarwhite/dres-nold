@@ -3,7 +3,9 @@
  * Ein eigener Bereich auf der Startseite — je nach Art:
  *
  *   abschnitt  Überschrift und Abschnitte direkt auf der Startseite
- *              (früher „freie Abschnitte", components/Abschnitte.astro)
+ *              (früher „freie Abschnitte", components/Abschnitte.astro),
+ *              wahlweise mit Bannerbild (Banner.astro) — oder als
+ *              „kurzer Abschnitt" eine Karte (KurzerAbschnitt.astro)
  *   blog       die Beiträge als Karten (Blog.astro)
  *   seite      die Ankündigungskarte einer eigenen Seite (SeitenTeaser.astro)
  *
@@ -11,6 +13,8 @@
  */
 import Blog from './Blog.astro';
 import SeitenTeaser from './SeitenTeaser.astro';
+import KurzerAbschnitt from './KurzerAbschnitt.astro';
+import Banner from './Banner.astro';
 import Abschnitte from './bausteine/Abschnitte.astro';
 import { abschnittAnker } from '../lib/aufbau';
 import { trennenTitel } from '../lib/silben';
@@ -21,18 +25,45 @@ interface Props {
 }
 
 const { bereich } = Astro.props;
+
+/* Bannerbild über einem eigenen Abschnitt — die Überschrift darin oder darunter */
+const mitBanner = bereich.typ === 'abschnitt' && bereich.form !== 'kurz' && !!bereich.banner;
+const titelImBild = mitBanner && bereich.typ === 'abschnitt' && bereich.banner_titel === 'im_bild';
 ---
 
 {bereich.typ === 'blog' && <Blog bereich={bereich} />}
 
 {bereich.typ === 'seite' && bereich.auf_startseite && <SeitenTeaser bereich={bereich} />}
 
-{bereich.typ === 'abschnitt' && (
-  <section class="eigener-bereich bereich" id={bereich.id}>
+{bereich.typ === 'abschnitt' && bereich.form === 'kurz' && <KurzerAbschnitt bereich={bereich} />}
+
+{bereich.typ === 'abschnitt' && bereich.form !== 'kurz' && (
+  <section
+    class:list={['eigener-bereich', 'bereich', { 'bereich--banner': mitBanner, 'bereich--titel-im-bild': titelImBild }]}
+    id={bereich.id}
+  >
+    {mitBanner && (
+      <Banner
+        bild={bereich.banner}
+        alt={bereich.banner_alt}
+        ausschnitt={bereich.banner_ausschnitt}
+        titel={titelImBild ? bereich.titel : ''}
+        kicker={titelImBild ? bereich.kicker : ''}
+      />
+    )}
     <div class="bereich__inhalt">
-      {bereich.kicker && <div class="kicker" data-rein>{bereich.kicker}</div>}
-      <h2 class="bereich__titel" data-rein>{trennenTitel(bereich.titel)}</h2>
+      {!titelImBild && bereich.kicker && <div class="kicker" data-rein>{bereich.kicker}</div>}
+      {!titelImBild && <h2 class="bereich__titel" data-rein>{trennenTitel(bereich.titel)}</h2>}
       <Abschnitte abschnitte={bereich.abschnitte} ebene={3} anker={(a) => abschnittAnker(bereich, a)} />
     </div>
   </section>
 )}
+
+<style>
+  /* Mit Bannerbild: Es beginnt oben am Bereich wie das Gruppenfoto im
+     Team, der Inhalt folgt mit Luft. Steht die Überschrift im Bild,
+     folgen gleich die Abschnitte (sie bringen eigenen Abstand mit). */
+  .bereich--banner { padding-top: 0; }
+  .bereich--banner .bereich__inhalt { padding-top: clamp(56px, 7vw, 96px); }
+  .bereich--titel-im-bild .bereich__inhalt { padding-top: clamp(16px, 3vw, 48px); }
+</style>

@@ -215,7 +215,7 @@ const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
   .team__kopf {
     position: relative;
     width: 100%;
-    height: clamp(340px, 42vw, 560px);
+    height: var(--hoehe-banner);
     overflow: hidden;
   }
 
@@ -249,12 +249,7 @@ const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
     position: absolute;
     inset: auto 0 0;
     height: 55%;
-    background: linear-gradient(
-      to top,
-      rgb(30 8 22 / 46%),
-      rgb(30 8 22 / 18%) 45%,
-      rgb(30 8 22 / 0)
-    );
+    background: var(--verlauf-banner);
     pointer-events: none;
   }
 
@@ -268,7 +263,7 @@ const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
 
   .team__kicker {
     color: var(--farbe-text-invers);
-    text-shadow: 0 0 18px rgb(0 0 0 / 55%);
+    text-shadow: var(--schatten-banner-kicker);
   }
 
   .team__titel {
@@ -280,7 +275,7 @@ const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
     line-height: 1.02;
     letter-spacing: -0.010em;
     text-align: left;
-    text-shadow: 0 0 20px rgb(0 0 0 / 55%);
+    text-shadow: var(--schatten-banner-titel);
   }
 
   /* ---------- Porträts ---------- */
@@ -607,7 +602,7 @@ const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
        schmaler das Fenster, desto enger der Ausschnitt. */
     .team__kopf {
       height: auto;
-      aspect-ratio: 1.55 / 1;
+      aspect-ratio: var(--format-banner-handy);
     }
 
     /* Auf Handys steht alles mittig (Florian, 26. September 2026):

@@ -338,8 +338,20 @@ function eingebaut(art: string, inhalte: () => Inhalte): Ansicht {
 export const BEREICHSARTEN: Record<string, { titel: string; text: string; skizze: string }> = {
   seite: { titel: 'Eigene Seite', text: 'Eine Seite mit eigener Adresse, z. B. dres-nold.de/dentosophie — auf der Startseite mit einer Karte angekündigt.', skizze: SKIZZEN.seite },
   blog: { titel: 'Beiträge (Blog)', text: 'Mehrere Beiträge mit Datum und Bild, wie die Neuigkeiten. Jeder Beitrag öffnet als eigene Seite.', skizze: SKIZZEN.blog },
-  abschnitt: { titel: 'Abschnitt auf der Startseite', text: 'Überschrift, Text und Bilder direkt auf der Startseite.', skizze: SKIZZEN.abschnitt },
+  abschnitt: { titel: 'Abschnitt auf der Startseite', text: 'Überschrift, Text und Bilder direkt auf der Startseite — wahlweise mit Bannerbild, oder als kurzer Abschnitt im Format einer Ankündigungskarte.', skizze: SKIZZEN.abschnitt },
 };
+
+/** Bild links oder rechts — die Skizze einer Karte, für „rechts" gespiegelt */
+const gespiegelt = (skizze: string) => skizze.replace('<svg class="skizze"', '<svg class="skizze skizze--gespiegelt"');
+const BILDSEITE = [
+  { wert: 'links', label: 'Links', skizze: SKIZZEN.seite },
+  { wert: 'rechts', label: 'Rechts', skizze: gespiegelt(SKIZZEN.seite) },
+];
+
+/* Ein eigener Abschnitt hat zwei Formen (Dezember 2026); jedes Feld
+   erscheint nur bei der Form, zu der es gehört */
+const istKurz = (e: Eintrag) => e.form === 'kurz';
+const mitAbschnitten = (e: Eintrag) => e.form !== 'kurz';
 
 function eigenerBereich(id: string, typ: string, inhalte: () => Inhalte): Ansicht {
   const pfad = () => {
@@ -384,8 +396,30 @@ function eigenerBereich(id: string, typ: string, inhalte: () => Inhalte): Ansich
       ]
         : [
           { typ: 'schalter', name: 'aktiv', label: 'Auf der Startseite zeigen' },
+          {
+            typ: 'segment', name: 'form', label: 'Form',
+            optionen: [
+              { wert: 'abschnitte', label: 'Abschnitte', skizze: SKIZZEN.abschnitt },
+              { wert: 'kurz', label: 'Kurzer Abschnitt', skizze: SKIZZEN.seite },
+            ],
+            hilfe: 'Kurzer Abschnitt: eine Karte wie die Ankündigung einer eigenen Seite — Bild, Überschrift, kurzer Text und ein Verweis. Gut für kleine Hinweise und Teaser.',
+          },
           ...kopf,
-          { typ: 'abschnitte', name: 'abschnitte', label: 'Abschnitte' },
+          {
+            typ: 'bild', name: 'banner', label: 'Bannerbild über die ganze Breite (freiwillig)', ordner: 'bereiche', altName: 'banner_alt',
+            hilfe: 'Wie das Gruppenfoto beim Team.', zuschnitt: { name: 'banner_ausschnitt', art: 'banner' }, wenn: mitAbschnitten,
+          },
+          {
+            typ: 'segment', name: 'banner_titel', label: 'Wo steht die Überschrift?',
+            optionen: [{ wert: 'im_bild', label: 'Im Bild, weiß' }, { wert: 'darunter', label: 'Darunter' }],
+            wenn: (e) => mitAbschnitten(e) && !!e.banner,
+          },
+          { typ: 'abschnitte', name: 'abschnitte', label: 'Abschnitte', wenn: mitAbschnitten },
+          { typ: 'mehrzeilig', name: 'kurz', label: 'Kurzer Text', wenn: istKurz },
+          { typ: 'bild', name: 'bild', label: 'Bild', ordner: 'bereiche', altName: 'bild_alt', zuschnitt: { name: 'bild_ausschnitt', art: 'karte' }, wenn: istKurz },
+          { typ: 'segment', name: 'bild_seite', label: 'Wo steht das Bild?', optionen: BILDSEITE, wenn: istKurz },
+          { typ: 'ziel', name: 'ziel', label: 'Verweis (freiwillig)', hilfe: 'Mit Verweis ist die ganze Karte anklickbar.', wenn: istKurz },
+          { typ: 'text', name: 'mehr', label: 'Text des Verweises', platzhalter: 'Mehr erfahren', wenn: (e) => istKurz(e) && !!e.ziel },
         ];
 
   const teile: Teil[] = [{ titel: 'Inhalt', datei: 'bereiche', pfad, felder: inhalt }];
@@ -394,7 +428,8 @@ function eigenerBereich(id: string, typ: string, inhalte: () => Inhalte): Ansich
       titel: 'Ankündigung auf der Startseite', datei: 'bereiche', pfad,
       felder: [
         { typ: 'schalter', name: 'auf_startseite', label: 'Mit einer Karte auf der Startseite ankündigen', hilfe: 'Die Karte zeigt Titelbild, Überschrift und den Kurztext. Ein Klick öffnet die Seite.' },
-        { typ: 'mehrzeilig', name: 'kurz', label: 'Kurztext der Karte' },
+        { typ: 'mehrzeilig', name: 'kurz', label: 'Kurztext der Karte', wenn: (e) => e.auf_startseite !== false },
+        { typ: 'segment', name: 'titelbild_seite', label: 'Wo steht das Bild auf der Karte?', optionen: BILDSEITE, wenn: (e) => e.auf_startseite !== false },
       ],
     });
   }
@@ -440,6 +475,9 @@ export function neuerBereich(typ: string, id: string, titel: string): Eintrag {
   const basis = { typ, id, aktiv: true, titel, kicker: '' };
   const erster = { art: 'text', id: 'einleitung', titel: '', im_menue: false, text: '', bild: '', bild_alt: '', bild_seite: 'links', bild_hoehe: 'format', knoepfe_text: '', knoepfe: [] };
   if (typ === 'blog') return { ...basis, einleitung: '', beitraege: [] };
-  if (typ === 'seite') return { ...basis, auf_startseite: true, kurz: '', titelbild: '', titelbild_alt: '', abschnitte: [erster], dateien: [] };
-  return { ...basis, abschnitte: [erster] };
+  if (typ === 'seite') return { ...basis, auf_startseite: true, kurz: '', titelbild: '', titelbild_alt: '', titelbild_seite: 'links', abschnitte: [erster], dateien: [] };
+  return {
+    ...basis, form: 'abschnitte', banner: '', banner_alt: '', banner_titel: 'im_bild',
+    kurz: '', bild: '', bild_alt: '', bild_seite: 'links', ziel: '', mehr: '', abschnitte: [erster],
+  };
 }

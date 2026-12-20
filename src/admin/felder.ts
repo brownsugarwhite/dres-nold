@@ -35,6 +35,9 @@ interface Basis {
   /** Ein kurzer Satz unter dem Feld — nur, wo es ohne nicht geht */
   hilfe?: string;
   platzhalter?: string;
+  /** Nur zeigen, wenn … — etwa die Felder einer Form, die gerade gewählt
+      ist. Ein verstecktes Feld behält seinen Wert (Dezember 2026). */
+  wenn?: (e: Eintrag) => boolean;
 }
 
 export type Feld =
@@ -358,18 +361,35 @@ export function formularBauen(felder: Feld[], objekt: Eintrag, umfeld: Umfeld, n
     if (f.name === 'titel') titelBaustein = b;
     bausteine.push([f.name, b]);
   }
-  return {
-    el: el('div', { class: 'formular__felder' }, bausteine.map(([, b]) => b.el)),
-    lesen: () => {
-      const ergebnis: Eintrag = { ...objekt };
-      for (const [name, b] of bausteine) {
-        if (name.startsWith('_')) continue;
-        ergebnis[name] = b.lesen();
-        Object.assign(ergebnis, b.mehr?.() ?? {});
-      }
-      return ergebnis;
-    },
+  const huelle = el('div', { class: 'formular__felder' }, bausteine.map(([, b]) => b.el));
+  const lesen = () => {
+    const ergebnis: Eintrag = { ...objekt };
+    for (const [name, b] of bausteine) {
+      if (name.startsWith('_')) continue;
+      ergebnis[name] = b.lesen();
+      Object.assign(ergebnis, b.mehr?.() ?? {});
+    }
+    return ergebnis;
   };
+
+  /* Felder mit Bedingung folgen der Auswahl. Nicht bei jedem
+     Tastendruck in einem Textfeld — davon hängt keine Bedingung ab, und
+     das Formular auszulesen kostet bei langen Abschnittslisten Zeit. */
+  const bedingt = felder.flatMap((f, i) => ('wenn' in f && f.wenn ? [[f.wenn, bausteine[i][1]] as const] : []));
+  if (bedingt.length) {
+    const anpassen = (ereignis?: Event) => {
+      const ziel = ereignis?.target as HTMLElement | null;
+      if (ziel && (ziel.isContentEditable || ziel instanceof HTMLTextAreaElement
+        || (ziel instanceof HTMLInputElement && !['radio', 'checkbox'].includes(ziel.type)))) return;
+      const werte = lesen();
+      for (const [wenn, b] of bedingt) b.el.hidden = !wenn(werte);
+    };
+    huelle.addEventListener('input', anpassen);
+    huelle.addEventListener('change', anpassen);
+    anpassen();
+  }
+
+  return { el: huelle, lesen };
 }
 
 function gruppeFeld(feld: Extract<Feld, { typ: 'gruppe' }>, wert: Wert, umfeld: Umfeld): Baustein {

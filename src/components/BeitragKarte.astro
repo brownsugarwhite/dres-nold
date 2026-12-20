@@ -39,9 +39,11 @@ interface Props {
   /** Die Überschriftenebene: h3 in einer Liste, h2 als Ankündigung */
   ebene?: 'h2' | 'h3';
   breit?: boolean;
+  /** Nur die breite Karte: Bild links (wie bisher) oder rechts (Dezember 2026) */
+  bildSeite?: 'links' | 'rechts';
 }
 
-const { href, bild = '', bild_alt = '', ausschnitt, datum = '', kicker = '', titel, kurz = '', mehr = 'Beitrag lesen', ebene = 'h3', breit = false } = Astro.props;
+const { href, bild = '', bild_alt = '', ausschnitt, datum = '', kicker = '', titel, kurz = '', mehr = 'Beitrag lesen', ebene = 'h3', breit = false, bildSeite = 'links' } = Astro.props;
 const Titel = ebene;
 const name = morphName(href);
 
@@ -54,7 +56,7 @@ const alsDatum = (iso: string) =>
   iso ? new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
 ---
 
-<article class:list={['beitrag', { 'beitrag--breit': breit }]} data-rein>
+<article class:list={['beitrag', { 'beitrag--breit': breit }]} data-bild={breit && bild ? bildSeite : undefined} data-rein>
   <a class="beitrag__link" data-karte href={href} transition:name={`beitrag-${name}`}>
     {bild && (
       <span class="beitrag__ausschnitt" transition:name={`beitrag-bild-${name}`}>
@@ -279,6 +281,12 @@ const alsDatum = (iso: string) =>
   }
 
   .beitrag--breit .beitrag__mehr { margin-top: 8px; }
+
+  /* Bild rechts (Dezember 2026): nur die Spalten tauschen — im HTML bleibt
+     das Bild vorn, Vorleseprogramme hören immer dieselbe Reihenfolge */
+  .beitrag--breit[data-bild='rechts'] .beitrag__link { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .beitrag--breit[data-bild='rechts'] .beitrag__ausschnitt { grid-column: 2; grid-row: 1; }
+  .beitrag--breit[data-bild='rechts'] .beitrag__text { grid-column: 1; grid-row: 1; }
 
   @media (max-width: 800px) {
     .beitrag--breit .beitrag__link {
