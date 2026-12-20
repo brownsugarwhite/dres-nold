@@ -105,7 +105,9 @@
       "gruppe": "team",
       "name": "Elif",
       "funktion": "Auszubildende",
-      "taetigkeiten": [],
+      "taetigkeiten": [
+        "Zahnärztliche & Kieferorthopädische Assistenz"
+      ],
       "foto": "/bilder/team/elif.webp",
       "foto_alt": "",
       "foto_ausschnitt": {
