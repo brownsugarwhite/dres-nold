@@ -5,36 +5,50 @@
       "id": "bild-2",
       "aktiv": true,
       "position": 1,
-      "bild": "/bilder/galerie/gallery02.jpg",
+      "bild": "/bilder/galerie/04.png",
       "alt": "Blick in die Praxisräume"
     },
     {
       "id": "bild-3",
       "aktiv": true,
       "position": 2,
-      "bild": "/bilder/galerie/gallery03.jpg",
-      "alt": "Blick in die Praxisräume"
+      "bild": "/bilder/galerie/01.png",
+      "alt": "Blick in die Praxisräume",
+      "bild_ausschnitt": {
+        "links": 0.1273,
+        "oben": 0,
+        "breite": 0.75,
+        "hoehe": 1,
+        "format": 1.3333
+      }
     },
     {
       "id": "bild-4",
       "aktiv": true,
       "position": 3,
-      "bild": "/bilder/galerie/gallery04.jpg",
+      "bild": "/bilder/galerie/05.png",
       "alt": "Blick in die Praxisräume"
     },
     {
       "id": "bild-5",
       "aktiv": true,
       "position": 4,
-      "bild": "/bilder/galerie/gallery05.jpg",
+      "bild": "/bilder/galerie/02.png",
       "alt": "Blick in die Praxisräume"
     },
     {
       "id": "bild-6",
       "aktiv": true,
       "position": 5,
-      "bild": "/bilder/galerie/gallery06.jpg",
+      "bild": "/bilder/galerie/03.png",
       "alt": "Blick in die Praxisräume"
+    },
+    {
+      "id": "behandlungszimmer-mit-blick-aus-dem-fenster",
+      "aktiv": true,
+      "position": 6,
+      "bild": "/bilder/galerie/06.png",
+      "alt": "Behandlungszimmer mit Blick aus dem Fenster"
     }
   ]
 }
