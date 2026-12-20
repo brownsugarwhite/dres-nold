@@ -389,6 +389,8 @@
         "format": 1.3333
       },
       "bild_seite": "links",
+      "bild_breite": "mittel",
+      "bild_hoehe": "voll",
       "handy_titel": "ueber_bild",
       "knoepfe_text": "Mehr zu den kieferorthopädischen Leistungen für Kinder, Jugendliche und Erwachsene:",
       "knoepfe": [
