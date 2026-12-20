@@ -31,11 +31,14 @@ jobs:
   bauen-und-aufspielen:
     runs-on: ubuntu-latest
     steps:
+      # Die Actions von GitHub stehen auf ihrer Hauptversion (v7 seit
+      # Dezember 2026). Nachziehen, wenn ein Lauf meldet, dass sie auf
+      # einer veralteten Node-Fassung laufen: docs/betrieb.md.
       - name: Code holen
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Node einrichten
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm

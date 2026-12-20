@@ -134,6 +134,14 @@ Jede Änderung ist ein Commit im GitHub-Repo. Auf github.com unter
   die Zahl in `.github/workflows/veroeffentlichen.yml` auf die aktuelle
   Fassung setzen (`npm view wrangler version`) und den nächsten Lauf unter
   GitHub → Actions beobachten.
+- **Die Actions von GitHub** im selben Workflow (`actions/checkout`,
+  `actions/setup-node`) stehen auf ihrer Hauptversion, seit Dezember 2026
+  `@v7`. Zeigt ein Lauf unter GitHub → Actions den Hinweis, dass sie auf
+  einer veralteten Node-Fassung laufen („Node.js … is deprecated"), die
+  Zahl auf die neueste Hauptversion setzen (Releases unter
+  github.com/actions/checkout und github.com/actions/setup-node; vorher
+  die Hinweise zu „Breaking Changes" lesen) und den nächsten Lauf
+  beobachten.
 - **Jährlich:** Resend-Konto und Domain-Rechnung im Blick behalten. Das
   GitHub-Token läuft seit Dezember 2026 nicht mehr ab (siehe oben).
 

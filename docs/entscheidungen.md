@@ -3709,3 +3709,17 @@ optimalen Resultate für die Website zu erhalten."
 - Seitenverhältnisse wie „16 : 9" stehen in der Anleitung mit
   geschützten Leerzeichen (U+00A0): Sie sehen aus wie normale, brechen
   aber nicht mehr mitten im Verhältnis um.
+
+## Workflow: Actions von GitHub auf v7 (20. Dezember 2026)
+
+Der Lauf „Veröffentlichen" meldete, dass `actions/checkout@v4` und
+`actions/setup-node@v4` noch für Node 20 gebaut sind und zwangsweise auf
+Node 24 laufen. Beide stehen jetzt auf `@v7`, der neuesten Hauptversion.
+
+- Geprüft anhand der Änderungshinweise v5 bis v7, nichts davon trifft
+  diesen Workflow: Er pusht nicht selbst (checkout v6 legt die
+  Zugangsdaten anders ab), läuft nicht für fremde Pull-Requests (v7),
+  setzt `cache: npm` selbst (automatisches Caching ab setup-node v5) und
+  veröffentlicht nichts auf npm (`NODE_AUTH_TOKEN`, v7).
+- Die Node-Fassung für den Bau bleibt 22.
+- Nachziehen künftig wie bei wrangler: `docs/betrieb.md`, „Regelmäßig".
