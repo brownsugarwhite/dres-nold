@@ -132,8 +132,12 @@ export const hinweisSchema = z.object({
   text: richtext,
   von: datum,
   bis: datum,
-  mehr_erfahren_text: text,
-  mehr_erfahren_ziel: ziel,
+  /** Knöpfe wie unter jedem Abschnitt (Dezember 2026, lib/hinweis.ts) */
+  knoepfe: z.array(knopf).max(3, 'Höchstens drei Knöpfe').optional(),
+  /** Alte Fassung: ein Knopf aus Beschriftung und Ziel. Gilt nur, solange
+      es `knoepfe` nicht gibt; die Redaktion übernimmt ihn in die Liste. */
+  mehr_erfahren_text: text.default(''),
+  mehr_erfahren_ziel: ziel.default(''),
   einmal_pro_besuch: z.boolean(),
 });
 

@@ -25,6 +25,7 @@ await build({
       export * from './src/lib/aufbau.ts';
       export * from './src/lib/verweise.ts';
       export * from './src/lib/zuschnitt.ts';
+      export * from './src/lib/hinweis.ts';
       export { pfad as pfadSchema, pruefen, zusatzregeln, zusammenhangPruefen } from './src/content/schema.ts';
       export { anfangPasst, ENDUNGEN, erlaubteEndungen, nameBereinigen, svgPruefen, onRequestPost as hochladen } from './functions/api/hochladen.ts';
       export { githubFehler } from './src/server/github.ts';
@@ -426,3 +427,57 @@ test('Kurzer Abschnitt: Knöpfe statt Verweis, höchstens drei', () => {
 });
 
 test.after(() => rm(ordner, { recursive: true, force: true }));
+
+/* ---- Absätze im Redaktionstext (20. Dezember 2026) ---- */
+
+test('Absätze: loser Text nach einer Zwischenüberschrift kommt in einen Absatz, leere Absätze fallen weg', () => {
+  /* So stand es im Beitrag „40 Jahre" — der erste Absatz im Flattersatz */
+  assert.equal(
+    m.absaetzeOrdnen('<p></p><h3>Dank:</h3>Mit ihrer Loyalität …<p></p><p>Danke auch.</p>'),
+    '<h3>Dank:</h3><p>Mit ihrer Loyalität …</p><p>Danke auch.</p>',
+  );
+  assert.equal(m.absaetzeOrdnen('Nur Text mit <strong>Fett</strong>'), '<p>Nur Text mit <strong>Fett</strong></p>');
+  assert.equal(m.absaetzeOrdnen('<p>A</p><p><br></p><p>&nbsp;</p><p>B</p>'), '<p>A</p><p>B</p>');
+  assert.equal(m.absaetzeOrdnen(''), '');
+});
+
+test('Absätze: sauberer Text bleibt, wie er ist — Listen in Listen und Tabellen eingeschlossen', () => {
+  const sauber = [
+    '<p>Eins</p><h3>Titel</h3><ul><li>a<ul><li>b</li></ul></li><li>c</li></ul><p>Zwei</p>',
+    '<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table><p>Danach</p>',
+    '<ol><li>x</li></ol><h4>Klein</h4><p><a href="/x/">Verweis</a></p>',
+  ];
+  for (const html of sauber) assert.equal(m.absaetzeOrdnen(html), html);
+});
+
+test('Absätze: alle vorhandenen Redaktionstexte bleiben gültig', async () => {
+  for (const datei of ['bereiche', 'leistungen', 'hinweis', 'stellen']) {
+    const sammeln = (w, aus = []) => {
+      if (typeof w === 'string' && /<(p|h3|ul|ol|table)\b/.test(w)) aus.push(w);
+      else if (w && typeof w === 'object') Object.values(w).forEach((x) => sammeln(x, aus));
+      return aus;
+    };
+    for (const html of sammeln(await json(datei))) assert.deepEqual(m.richtextPruefen(m.absaetzeOrdnen(html)), [], datei);
+  }
+});
+
+/* ---- Hinweis: Knöpfe wie unter jedem Abschnitt (20. Dezember 2026) ---- */
+
+test('Hinweis: Knopfliste geht vor; ohne Liste gilt der eine Knopf der alten Fassung', () => {
+  const alt = { mehr_erfahren_text: 'Vertretung', mehr_erfahren_ziel: 'https://example.com' };
+  assert.deepEqual(m.hinweisKnoepfe(alt), [{ text: 'Vertretung', ziel: 'https://example.com' }]);
+  assert.deepEqual(m.hinweisKnoepfe({ mehr_erfahren_text: '', mehr_erfahren_ziel: '/#contact' }), [{ text: 'Mehr erfahren', ziel: '/#contact' }]);
+  assert.deepEqual(m.hinweisKnoepfe({ mehr_erfahren_text: 'X', mehr_erfahren_ziel: '' }), []);
+  /* Liste vorhanden — auch leer: der alte Knopf ist dann gelöscht */
+  assert.deepEqual(m.hinweisKnoepfe({ ...alt, knoepfe: [] }), []);
+  assert.deepEqual(m.hinweisKnoepfe({ ...alt, knoepfe: [{ text: 'A', ziel: '/a/' }] }), [{ text: 'A', ziel: '/a/' }]);
+});
+
+test('Hinweis: Schema nimmt alte und neue Fassung, Knöpfe wie überall geprüft', () => {
+  const basis = { aktiv: true, titel: 'Urlaub', text: '<p>Zu</p>', von: '2026-08-01', bis: '2026-08-20', einmal_pro_besuch: true };
+  assert.ok(m.pruefen('hinweis', { ...basis, mehr_erfahren_text: 'X', mehr_erfahren_ziel: 'https://example.com' }).ok);
+  assert.ok(m.pruefen('hinweis', { ...basis, knoepfe: [{ text: 'Vertretung', ziel: 'tel:+4972457171' }] }).ok);
+  assert.ok(m.pruefen('hinweis', { ...basis }).ok, 'ohne Knopf');
+  assert.ok(!m.pruefen('hinweis', { ...basis, knoepfe: [{ text: 'Ohne Ziel', ziel: '' }] }).ok);
+  assert.ok(!m.pruefen('hinweis', { ...basis, knoepfe: [1, 2, 3, 4].map((i) => ({ text: `K${i}`, ziel: '/' })) }).ok, 'höchstens drei');
+});

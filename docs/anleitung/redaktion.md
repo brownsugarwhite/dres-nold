@@ -85,8 +85,10 @@ Hinweis, wie es um ihn steht: **„aus"**, **„ab …"** (geplant),
 > aber bis in den Vormittag ziehen. Soll der Hinweis sicher ab dem frühen
 > Morgen zu sehen sein, den Vortag als Beginn eintragen.
 
-Auf Wunsch bekommt der Hinweis einen Knopf: **„Knopf: Beschriftung"** und
-**„Knopf: führt zu"**, etwa zur Website der Vertretung.
+Auf Wunsch bekommt der Hinweis bis zu drei **Knöpfe**, genau wie ein
+Abschnitt: **„+ Neuer Knopf"**, dann **„Beschriftung"** und **„Führt
+zu"**, etwa zur Website der Vertretung. Der erste Knopf ist gefüllt.
+Einen Knopf löschen Sie über seinen Eintrag in der Liste.
 
 ### Sprechzeiten ändern
 

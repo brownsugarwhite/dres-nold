@@ -5,6 +5,7 @@
  * angescrollt oder mit Übergang geöffnet, scripts/anker.ts).
  */
 import { trennenHtml } from './silben';
+import { absaetzeOrdnen } from './richtext-pruefen';
 
 export type VerweisArt = 'intern' | 'datei' | 'extern' | 'kontakt';
 
@@ -42,5 +43,5 @@ export function tabellenEinhuellen(html: string): string {
   return html.replace(/<table>[\s\S]*?<\/table>/g, (t) => `<div class="tabelle">${t}</div>`);
 }
 
-/** Redaktionstext fertig für die Seite: Silbentrennung, Verweise, Tabellen */
-export const redaktionsHtml = (html: string) => tabellenEinhuellen(verweiseAufbereiten(trennenHtml(html)));
+/** Redaktionstext fertig für die Seite: Absätze, Silbentrennung, Verweise, Tabellen */
+export const redaktionsHtml = (html: string) => tabellenEinhuellen(verweiseAufbereiten(trennenHtml(absaetzeOrdnen(html))));

@@ -3852,3 +3852,123 @@ du dann wieder entfernen."
     Blick unterscheiden. Die Bildhöhe hat dafür eigene Skizzen.
 - Die Ankündigung einer Seite und die einzelne Neuigkeit behalten ihre
   fließende Spalte. Dort ist die Breite nicht wählbar.
+
+## Begrüßung, Bilderband, Absätze, Hinweis-Knöpfe (20. Dezember 2026, abends)
+
+### Begrüßung: rechts so hoch wie die Schrift links
+
+Florian: „Auch bei breitem Bildschirm sollte es ausgewogener und eleganter
+sein, und Text und Buttons sollten zusammen die gleiche Höhe haben wie das
+‚Willkommen in unserer Praxis Dres. Nold' daneben." Dazu bei mittleren
+Fenstern: Der Begrüßungstext mit den Knöpfen sah nicht gut aus.
+
+- **Ab 1100 px zwei Spalten**, ausgerichtet an der Schrift statt an den
+  Kästen:
+  - Der Satz beginnt auf der Höhe der Großbuchstaben von „Willkommen".
+  - Die Knöpfe enden auf der Grundlinie von „Praxis Dres. Nold".
+  - Die Haarlinie reicht genau so weit.
+  - Vorher lagen Text und Knöpfe bündig mit den Zeilenkästen der
+    Überschrift: bei 1440 px rund 10 px über den Großbuchstaben und
+    17 px unter der Grundlinie.
+- **Wie gerechnet wird:** Die Ränder der rechten Spalte kommen aus den
+  Maßen der Schrift (Source Sans 3) mal den Größen der beiden Zeilen.
+  - Die Größen setzt das Skript als `--klein` und `--gross`.
+  - Rechenweg in `Willkommen.astro` beim Stil `.willkommen__rechts`.
+  - Gemessen bei 1100–1920 px: höchstens 0,7 px Abweichung
+    (`tests/verhalten.mjs` misst Versaloberkante und Grundlinie über die
+    Schrift).
+- **Der Satz steht in einer Zeile** neben der kleinen Zeile, die Knöpfe
+  neben der großen.
+  - Vorher brach er im Blocksatz zweier schmaler Zeilen um und riss
+    Lücken („Zahnmedizin   und   Kieferorthopädie   unter").
+  - Die rechte Spalte ist so breit wie der Satz, höchstens 36 rem.
+  - Reicht der Platz nicht, wird die große Zeile kleiner (1100 px:
+    65 statt 72,6 px).
+- **Mittlere Fenster (768–1099 px)** wie Handys, nur größer:
+  - Beide Zeilen der Überschrift füllen die Breite, höchstens 46 rem
+    (`--titelbreite`).
+  - Darunter eine waagerechte Haarlinie so breit wie die Überschrift,
+    dann Satz und Knöpfe.
+  - Bei 768 px dieselbe Größe wie bei 767 px auf dem Handy (98 px).
+  - Vorher stand dort eine kleine Überschrift (56–67 px) links, rechts
+    daneben blieb alles leer.
+- **Das Messen der Zeilen misst die Schrift, nicht den Kasten**
+  (`schriftbreite`). Auf mittleren Fenstern ist der Kasten breiter als
+  die Zeile; mit `scrollWidth` kamen dort zu kleine Größen heraus.
+
+### Bilderband: mehr Höhe auf mittleren Fenstern
+
+- Rahmenhöhe jetzt `clamp(340px, 45vw, 430px)`, vorher
+  `clamp(230px, 32vw, 430px)`. Volle Höhe ab etwa 960 px.
+- Bei 768 px 346 statt 246 px. Darunter, auf Handys, steht das Bild
+  quadratisch über die ganze Breite; daran ändert sich nichts.
+
+### Bilderband: das Aufblitzen auf Handys
+
+Florian: „In der Slider-Galerie sehe ich beim schnellen Durchswipen
+einmal alle paar Bilder ein helles Aufblitzen. Ich glaube, es ist immer
+beim gleichen Bild" — betrifft nur Handys.
+
+- **Ursache 1, Rundenende:** Das Band ist doppelt bestückt und springt
+  am Rundenende um eine Runde zurück. Die Kopie eines Bildes zeigte dann
+  einen Augenblick lang den Parallaxe-Ausschnitt ihrer alten Stelle weit
+  außerhalb des Fensters. Daher „alle paar Bilder" und „immer dasselbe".
+  - Jetzt rechnen Original und Kopie mit derselben, in eine Runde
+    gefalteten Lage.
+- **Ursache 2, Nachhinken:** Beim Wischen rechnete die Schleife die
+  Parallaxe im selben Bild noch für die alte Stelle, bevor der Schwung
+  das Band weiterschob. Auf Handys lag der Ausschnitt so 25–37 px
+  daneben.
+  - Jetzt stellt `zeitSetzen` die Parallaxe sofort mit.
+- **Warum nur auf Handys sichtbar:** Im quadratischen Rahmen steht ein
+  Querformat um rund 300 px über, auf dem Desktop um rund 190 px.
+- **Nachgemessen** nach jedem gezeichneten Bild, beim schnellen Wischen:
+  - vorher 1 056 Abweichungen über 2 px (Handy) und 1 709 (Desktop),
+    darunter Sprünge bis 163 px;
+  - jetzt keine.
+
+### Absätze im Redaktionstext
+
+Florian: „Kann es sein, dass bei den Neuigkeiten kein Blocksatz gilt?"
+
+- **Befund:** Im Beitrag „40 Jahre" stand der erste Absatz nicht als
+  Absatz im Text, sondern lose hinter der Zwischenüberschrift; dazu zwei
+  leere Absätze.
+  - Der Blocksatz gilt nur für Absätze (`.redaktionstext p`), deshalb
+    stand er dort im Flattersatz und etwas kleiner.
+  - Entstanden vermutlich, als die erste Zeile eines Absatzes mit
+    Zeilenumbruch zur Zwischenüberschrift wurde: `formatBlock` lässt den
+    Rest dann ohne Absatz stehen.
+- **`absaetzeOrdnen()`** (`lib/richtext-pruefen.ts`): Loser Text kommt
+  in einen Absatz, leere Absätze fallen weg (sie hatten keine Höhe).
+  - Beim Bauen über jeden Redaktionstext (`redaktionsHtml`).
+  - In der Redaktion beim Öffnen und Speichern, nicht beim Einfügen:
+    Dort teilte ein eingefügtes Stück sonst den Absatz.
+  - Betroffen von 44 Texten mit Auszeichnung: zwei — der Beitrag und ein
+    leerer Absatz im abgelaufenen Hinweis.
+  - Die Inhaltsdateien sind nicht angefasst.
+
+### Hinweis: Knöpfe wie überall; keine Bilder in kurzen Texten
+
+Florian: „Beim Hinweis kann ich den Knopf nicht entfernen. Man kann nicht
+nachträglich das Ziel löschen. Es sollte so wie bei den anderen Knöpfen
+gemacht sein, und Bilder sollten nicht direkt über Textfelder einbaubar
+sein wie bei Stellenangeboten oder Hinweisen."
+
+- **Der Hinweis hat jetzt eine Knopfliste** wie jeder Abschnitt:
+  - bis zu drei Knöpfe, der erste gefüllt (`knoepfe`);
+  - angelegt mit „+ Neuer Knopf", gelöscht über den Eintrag.
+- **Die alte Fassung** (ein Knopf aus `mehr_erfahren_text` und
+  `mehr_erfahren_ziel`) gilt, solange es die Liste nicht gibt
+  (`lib/hinweis.ts`).
+  - Die Redaktion zeigt ihn beim Öffnen als ersten Eintrag; dafür hat
+    ein Teil der Redaktion jetzt `einlesen`.
+  - Gespeichert wird die Liste erst, wenn jemand daran etwas ändert —
+    die Inhaltsdatei musste niemand umbauen.
+- **Knöpfe nach draußen** öffnen im Hinweis jetzt wie überall in einem
+  neuen Fenster.
+- **„Bild …" fehlt jetzt in der Textleiste** von Hinweis,
+  Stellenbeschreibung und Erklärtext der Leistungsgruppen.
+  - Kein Text nutzte dort ein Bild.
+  - Die Leistungsseiten behalten „Bild …": Sie haben kein eigenes
+    Bildfeld.

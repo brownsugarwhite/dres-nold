@@ -252,7 +252,8 @@ function oeffnen() {
   for (const teil of ansicht.teile) {
     const pfad = teil.pfad();
     if (!pfad) continue;
-    const formular = formularBauen(teil.felder, (holen(teil.datei, pfad) ?? {}) as Eintrag, umfeld);
+    const eintrag = (holen(teil.datei, pfad) ?? {}) as Eintrag;
+    const formular = formularBauen(teil.felder, teil.einlesen ? teil.einlesen(eintrag) : eintrag, umfeld);
     offen.push({ teil, lesen: formular.lesen, zuletzt: formular.lesen() });
     teile.push(el('section', { class: 'teil' }, [
       teil.titel ? el('h2', { class: 'teil__titel', text: teil.titel }) : null,

@@ -320,7 +320,7 @@ Die wichtigste Funktion für die Praxis: eine weiße Karte in der Mitte des Fens
 - Wurde sie weggeklickt, bleibt sie für diesen Besuch fort (nur im Browser des Besuchers vermerkt, nichts wird übertragen)
 - Ändert sich Titel oder Zeitraum, meldet sie sich erneut
 - Schließen per Knopf, Klick auf den Hintergrund oder Escape-Taste; das Schließkreuz ist dasselbe wie in der Einstiegskarte (`.schliessen--fest`) und dreht sich beim Zeigen (aus `a-34`/`a-35`)
-- Optional ein runder „mehr erfahren"-Knopf, wenn ein Ziel eingetragen ist
+- Optional bis zu drei Knöpfe wie unter jedem Abschnitt, der erste gefüllt (`knoepfe`, seit 20. Dezember 2026). Fehlt die Liste, gilt noch der eine Knopf der alten Fassung (`mehr_erfahren_text`, `mehr_erfahren_ziel`); die Redaktion zeigt ihn als ersten Eintrag (`src/lib/hinweis.ts`)
 
 **Wichtig:** Die Auswertung geschieht beim Erzeugen der Seite. Damit sie am Stichtag umschaltet, baut der GitHub-Workflow die Seite jede Nacht um 03:00 UTC neu.
 

@@ -13,7 +13,7 @@
  * Websites, E-Mail und Telefon. Ein Verweis lässt sich nachträglich
  * ändern und wieder entfernen.
  */
-import { BILD, ERLAUBT as ERLAUBT_SERVER, VERWEIS } from '../lib/richtext-pruefen';
+import { BILD, ERLAUBT as ERLAUBT_SERVER, VERWEIS, absaetzeOrdnen } from '../lib/richtext-pruefen';
 import { el, neueId } from './werkzeug';
 import { zielWaehlen, dateiWaehlen, formularDialog } from './dialoge';
 import { zielBeschreiben, type ZielDaten } from './ziele';
@@ -206,7 +206,11 @@ export function texteditor(wert: string, optionen: TextOptionen): { el: HTMLElem
     auswahl?.removeAllRanges();
     auswahl?.addRange(bereich);
   };
-  inhalt.innerHTML = htmlBereinigen(wert ?? '') || LEER;
+  /* Loser Text kommt beim Öffnen und Speichern in einen eigenen Absatz,
+     leere Absätze fallen weg (lib/richtext-pruefen.ts, `absaetzeOrdnen`) —
+     nicht schon beim Einfügen: Dort teilte ein eingefügtes Stück Text
+     sonst den Absatz, in den es gesetzt wird */
+  inhalt.innerHTML = absaetzeOrdnen(htmlBereinigen(wert ?? '')) || LEER;
   leerZeigen();
 
   const melden = () => inhalt.dispatchEvent(new Event('input', { bubbles: true }));
@@ -423,6 +427,6 @@ export function texteditor(wert: string, optionen: TextOptionen): { el: HTMLElem
   return {
     el: el('div', { class: 'richtext' }, [leiste, inhalt, zielZeile]),
     inhalt,
-    lesen: () => htmlBereinigen(inhalt.innerHTML),
+    lesen: () => absaetzeOrdnen(htmlBereinigen(inhalt.innerHTML)),
   };
 }

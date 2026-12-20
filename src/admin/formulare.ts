@@ -13,6 +13,7 @@
  */
 import type { Datei } from '../content/schema';
 import { BILDHOEHE, KNOEPFE, SATZ, type Feld, type Eintrag } from './felder';
+import { hinweisKnoepfe } from '../lib/hinweis';
 import { BLOCKNAMEN } from './ziele';
 import { SKIZZEN } from './skizzen';
 
@@ -26,6 +27,10 @@ export interface Teil {
       Positionen durch Verschieben ändern */
   pfad: () => Pfad | null;
   felder: Feld[];
+  /** Bereitet den Eintrag fürs Formular auf, ohne die Datei zu ändern —
+      etwa einen Knopf der alten Fassung als Eintrag der Knopfliste. Gespeichert
+      wird nur, was jemand im Formular ändert. */
+  einlesen?: (e: Eintrag) => Eintrag;
 }
 
 export interface Ansicht {
@@ -118,14 +123,16 @@ export const HINWEIS: Ansicht = {
   skizze: SKIZZEN.hinweis,
   teile: [{
     datei: 'hinweis', pfad: () => [],
+    /* Der eine Knopf der alten Fassung erscheint als Eintrag der Liste (lib/hinweis.ts) */
+    einlesen: (e) => ({ ...e, knoepfe: hinweisKnoepfe(e) }),
     felder: [
       { typ: 'schalter', name: 'aktiv', label: 'Hinweis eingeschaltet', hilfe: 'Er erscheint nur im Zeitraum unten — und verschwindet danach von selbst.' },
       { typ: 'text', name: 'titel', label: 'Überschrift' },
-      { typ: 'richtext', name: 'text', label: 'Text', ordner: 'allgemein', ohneTabelle: true },
+      { typ: 'richtext', name: 'text', label: 'Text', ohneBild: true, ohneTabelle: true },
       { typ: 'datum', name: 'von', label: 'Sichtbar ab' },
       { typ: 'datum', name: 'bis', label: 'Sichtbar bis einschließlich' },
-      { typ: 'text', name: 'mehr_erfahren_text', label: 'Knopf: Beschriftung (freiwillig)', platzhalter: 'Mehr erfahren' },
-      { typ: 'ziel', name: 'mehr_erfahren_ziel', label: 'Knopf: führt zu', hilfe: 'Ohne Ziel gibt es keinen Knopf.' },
+      /* Wie unter jedem Abschnitt: anlegen, ändern, löschen (Florian, 20. Dezember 2026) */
+      { ...KNOEPFE, label: 'Knöpfe (freiwillig)', hilfe: 'Der erste ist gefüllt, weitere stehen daneben.' } as Feld,
       { typ: 'schalter', name: 'einmal_pro_besuch', label: 'Nur einmal pro Besuch zeigen', hilfe: 'Wurde der Hinweis weggeklickt, bleibt er für diesen Besuch fort.' },
     ],
   }],
@@ -247,7 +254,7 @@ function eingebaut(art: string, inhalte: () => Inhalte): Ansicht {
               felder: [
                 { typ: 'text', name: 'titel', label: 'Titel' },
                 { typ: 'text', name: 'kurz', label: 'Zusatzzeile im Menü', platzhalter: 'z. B. „Vorsorge, Zahnerhalt und Zahnersatz"' },
-                { typ: 'richtext', name: 'beschreibung', label: 'Erklärtext über den Kacheln (freiwillig)', ordner: 'allgemein', ohneTabelle: true, klein: true },
+                { typ: 'richtext', name: 'beschreibung', label: 'Erklärtext über den Kacheln (freiwillig)', ohneBild: true, ohneTabelle: true, klein: true },
               ],
               neu: () => ({ titel: '', kurz: '', beschreibung: '' }),
             },
@@ -308,7 +315,7 @@ function eingebaut(art: string, inhalte: () => Inhalte): Ansicht {
             felder: [
               { typ: 'text', name: 'titel', label: 'Bezeichnung' },
               { typ: 'text', name: 'umfang', label: 'Umfang', platzhalter: 'z. B. Vollzeit oder Teilzeit' },
-              { typ: 'richtext', name: 'beschreibung', label: 'Beschreibung', ordner: 'allgemein' },
+              { typ: 'richtext', name: 'beschreibung', label: 'Beschreibung', ohneBild: true },
               { typ: 'text', name: 'ansprechpartner', label: 'Ansprechperson' },
               { typ: 'datei', name: 'pdf_datei', label: 'Ausführliche Anzeige zum Herunterladen (freiwillig)' },
             ],

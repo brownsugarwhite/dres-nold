@@ -118,11 +118,15 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
   }
 
   /* Feste Höhe wie `.swiper` der Vorlage, Rahmen im Format 4 : 3
-     (Florian, 19. Dezember 2026; vorher 3 : 2). */
+     (Florian, 19. Dezember 2026; vorher 3 : 2). Volle Höhe schon ab
+     etwa 960 px, darunter 45 % der Fensterbreite, mindestens 340 px
+     (Florian, 20. Dezember 2026: „verliert bei mittleren Screens zu sehr
+     an Höhe" — vorher 32 % und mindestens 230 px, bei 768 px nur 246 px
+     hoch, auf Handys darunter dagegen 767 px). */
   .galerie__bild {
     flex: none;
     margin: 0;
-    height: clamp(230px, 32vw, 430px);
+    height: clamp(340px, 45vw, 430px);
     aspect-ratio: 4 / 3;
     overflow: hidden;
   }
@@ -326,7 +330,8 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
     const parallaxe = (a: number) => {
       const breite = document.documentElement.clientWidth;
       const fx = fenster?.getBoundingClientRect().left ?? 0;
-      const versatz = runde() * a;
+      const r1 = runde();
+      const versatz = r1 * a;
       /* Erst alles lesen, dann schreiben — sonst rechnet der Browser
          zwischendurch die Stile neu */
       const wege = rahmen.map((r, i) => {
@@ -334,7 +339,17 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
         const ueberstand = Math.max(0, (fotos[i]?.offsetWidth ?? 0) - w);
         /* Linker Rand des Rahmens im Fenster — das Band ist um `versatz`
            nach links verschoben (Animation `galerie-lauf`) */
-        const links = fx + r.offsetLeft - versatz;
+        let links = fx + r.offsetLeft - versatz;
+        /* Am Rundenende springt das Band um eine Runde zurück; dann steht
+           die Kopie eines Bildes dort, wo eben das Original stand. Beide
+           rechnen deshalb mit derselben, in eine Runde gefalteten Lage —
+           sonst zeigte die Kopie einen Augenblick lang den Ausschnitt
+           ihrer alten Stelle weit außerhalb des Fensters: Auf Handys, wo
+           ein Bild weit übersteht, blitzte es beim schnellen Wischen
+           (Florian, 20. Dezember 2026). Nur, wenn eine Runde länger ist
+           als Fenster und Rahmen zusammen — bei sehr wenigen Bildern
+           stünden Original und Kopie sonst beide im Fenster. */
+        if (r1 >= breite + w) links = ((((links + w) % r1) + r1) % r1) - w;
         /* 1: kommt gerade rechts herein · 0: verlässt gerade links das Fenster */
         const p = Math.max(0, Math.min(1, (links + w) / (breite + w)));
         return -p * ueberstand;
@@ -358,12 +373,17 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
     };
 
     /** Setzt die Animationszeit; Rundenanfang und -ende sind dieselbe
-        Stelle, der Wert wird deshalb in eine Runde zurückgefaltet. */
+        Stelle, der Wert wird deshalb in eine Runde zurückgefaltet. Die
+        Parallaxe zieht sofort mit: Sonst rechnete die Schleife sie im
+        selben Bild noch für die alte Stelle, und beim schnellen Wischen
+        hinkte der Ausschnitt jedes Mal ein Bild hinterher (auf Handys
+        über 30 px). */
     const zeitSetzen = (zeit: number) => {
       const spiel = lauf();
       if (!spiel) return;
       const d = dauer();
       spiel.currentTime = (((zeit % d) + d) % d);
+      if (laeuft) parallaxe(anteil());
     };
 
     /** Setzt das Band auf einen Stand 0 … 1 der Runde. */

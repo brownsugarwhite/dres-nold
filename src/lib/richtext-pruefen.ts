@@ -22,6 +22,71 @@ export const ERLAUBT: Record<string, string[]> = {
   img: ['src', 'alt'],
 };
 
+/** Was auf der obersten Ebene eines Redaktionstexts als Block stehen darf */
+const OBERSTE_BLOECKE = ['p', 'h3', 'h4', 'ul', 'ol', 'table'];
+const LEER = /^(\s|&nbsp;|<br\s*\/?>)*$/i;
+
+/**
+ * Ordnet Redaktionstext in Absätze (Florian, 20. Dezember 2026).
+ *
+ * Macht man im Texteditor aus der ersten Zeile eines Absatzes eine
+ * Zwischenüberschrift, lässt der Browser den Rest als losen Text dahinter
+ * stehen — ohne Absatz. Dort griffen weder Blocksatz noch Absatzabstand
+ * (Beitrag „40 Jahre", erster Absatz im Flattersatz). Loser Text zwischen
+ * den Blöcken kommt deshalb in einen eigenen Absatz. Leere Absätze fallen
+ * weg; sie haben keine Höhe und zeigen nichts.
+ *
+ * Läuft beim Bauen über jeden Redaktionstext (lib/verweise.ts) und in der
+ * Redaktion beim Öffnen und Speichern (admin/richtext.ts). Ein Parser ist
+ * nicht nötig: Die Redaktion speichert nur schlichtes, wohlgeformtes HTML
+ * (siehe `richtextPruefen`). Nur die oberste Ebene wird angefasst.
+ */
+export function absaetzeOrdnen(html: string): string {
+  const teile: string[] = [];
+  let lose = '';
+  const loseAbschliessen = () => {
+    const inhalt = lose.trim();
+    lose = '';
+    if (!LEER.test(inhalt)) teile.push(`<p>${inhalt}</p>`);
+  };
+
+  const anfang = new RegExp(`<(${OBERSTE_BLOECKE.join('|')})(\\s[^>]*)?>`, 'iy');
+  let i = 0;
+  while (i < html.length) {
+    anfang.lastIndex = i;
+    const start = anfang.exec(html);
+    if (!start) {
+      /* Kein Block: bis zum nächsten Tag gehört es zum losen Text */
+      const naechstes = html.indexOf('<', i + 1);
+      const ende = naechstes === -1 ? html.length : naechstes;
+      lose += html.slice(i, ende);
+      i = ende;
+      continue;
+    }
+
+    /* Das passende Ende — gleichnamige Blöcke darin mitgezählt (Liste in Liste) */
+    const tag = start[1].toLowerCase();
+    const suche = new RegExp(`<(/?)${tag}(\\s[^>]*)?>`, 'gi');
+    suche.lastIndex = i + start[0].length;
+    let tiefe = 1;
+    let schluss: RegExpExecArray | null = null;
+    for (let t = suche.exec(html); t; t = suche.exec(html)) {
+      tiefe += t[1] ? -1 : 1;
+      if (tiefe === 0) { schluss = t; break; }
+    }
+    loseAbschliessen();
+    /* Ohne Ende (kommt aus der Redaktion nicht vor): unverändert lassen */
+    if (!schluss) { teile.push(html.slice(i)); break; }
+
+    const ende = schluss.index + schluss[0].length;
+    const innen = html.slice(i + start[0].length, schluss.index);
+    if (!(tag === 'p' && LEER.test(innen))) teile.push(html.slice(i, ende));
+    i = ende;
+  }
+  loseAbschliessen();
+  return teile.join('');
+}
+
 /** Ziel eines Verweises: eigene Seite, Sprungmarke, Web, E-Mail, Telefon.
     Eine eigene Seite beginnt mit genau einem „/" — „//anderer-server.de"
     wäre ein fremder Server, der wie ein eigener aussieht. */

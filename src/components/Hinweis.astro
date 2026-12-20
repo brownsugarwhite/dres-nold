@@ -18,6 +18,12 @@ import { trennenHtml } from '../lib/silben';
  * Einstiegskarte, mit fertig gezeichnetem Kreis.
  */
 import daten from '../content/hinweis.json';
+import { hinweisKnoepfe } from '../lib/hinweis';
+import { verweisArt } from '../lib/verweise';
+
+/* Bis zu drei Knöpfe wie unter jedem Abschnitt, der erste gefüllt —
+   oder der eine Knopf der alten Fassung (lib/hinweis.ts) */
+const knoepfe = hinweisKnoepfe(daten);
 
 const heute = new Date().toISOString().slice(0, 10);
 const sichtbar =
@@ -52,12 +58,23 @@ const kennung = `hinweis-${daten.von}-${daten.bis}-${daten.titel}`;
       <h2 class="hinweis__titel verlauf" id="hinweis-titel">{daten.titel}</h2>
       <div class="hinweis__text redaktionstext" set:html={trennenHtml(daten.text)} />
 
-      {daten.mehr_erfahren_ziel && (
+      {knoepfe.length > 0 && (
         <div class="hinweis__mehr">
-          <a class="kn kn--voll" href={daten.mehr_erfahren_ziel}>
-            <span class="kn__f" aria-hidden="true"></span>
-            {daten.mehr_erfahren_text || 'Mehr erfahren'}
-          </a>
+          {knoepfe.map((k, i) => {
+            const art = verweisArt(k.ziel);
+            return (
+              <a
+                class:list={['kn', { 'kn--voll': i === 0 }]}
+                href={k.ziel}
+                download={art === 'datei' ? '' : undefined}
+                target={art === 'extern' ? '_blank' : undefined}
+                rel={art === 'extern' ? 'noopener' : undefined}
+              >
+                <span class="kn__f" aria-hidden="true"></span>{k.text}
+                {art === 'extern' && <span class="nur-vorleser"> (öffnet in neuem Fenster)</span>}
+              </a>
+            );
+          })}
         </div>
       )}
     </div>
