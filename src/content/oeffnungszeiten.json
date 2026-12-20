@@ -15,7 +15,7 @@
       },
       {
         "tag": "Mittwoch",
-        "vormittag": "8.00 - 14.00 Uhr",
+        "vormittag": "8.00 - 13.00 Uhr",
         "nachmittag": ""
       },
       {
@@ -25,11 +25,11 @@
       },
       {
         "tag": "Freitag",
-        "vormittag": "8.00 - 13.00 Uhr",
+        "vormittag": "8.00 - 12.00 Uhr",
         "nachmittag": ""
       }
     ],
-    "zusatz": ""
+    "zusatz": "... und nach Vereinbarung."
   },
   "kieferorthopaedisch": {
     "titel": "Kieferorthopädische Sprechstunde",
