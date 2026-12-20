@@ -45,13 +45,6 @@
       "ziel": ""
     },
     {
-      "id": "noch-ein-test",
-      "art": "bereich",
-      "aktiv": true,
-      "menue": null,
-      "ziel": ""
-    },
-    {
       "id": "dentosophie",
       "art": "bereich",
       "aktiv": true,
@@ -82,13 +75,6 @@
         "symbol": "/icons/navigation/team.svg",
         "unterpunkte": []
       },
-      "ziel": ""
-    },
-    {
-      "id": "test",
-      "art": "bereich",
-      "aktiv": true,
-      "menue": null,
       "ziel": ""
     },
     {
