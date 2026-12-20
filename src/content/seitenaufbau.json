@@ -78,6 +78,13 @@
       "ziel": ""
     },
     {
+      "id": "test",
+      "art": "bereich",
+      "aktiv": true,
+      "menue": null,
+      "ziel": ""
+    },
+    {
       "id": "stellen",
       "art": "stellen",
       "aktiv": true,

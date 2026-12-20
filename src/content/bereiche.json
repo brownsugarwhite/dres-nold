@@ -123,7 +123,7 @@
               "ziel": "/#leistungen-kieferorthopaedie"
             },
             {
-              "text": "Dentosophie",
+              "text": "Atmung & Schlaf",
               "ziel": "/dentosophie/"
             }
           ],
@@ -377,6 +377,28 @@
         }
       ],
       "dateien": []
+    },
+    {
+      "typ": "abschnitt",
+      "id": "test",
+      "aktiv": true,
+      "titel": "test",
+      "kicker": "",
+      "abschnitte": [
+        {
+          "art": "text",
+          "id": "einleitung",
+          "titel": "",
+          "im_menue": false,
+          "knoepfe_text": "",
+          "knoepfe": [],
+          "text": "",
+          "bild": "",
+          "bild_alt": "",
+          "bild_seite": "links",
+          "bild_hoehe": "format"
+        }
+      ]
     }
   ]
 }
