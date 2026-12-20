@@ -407,6 +407,54 @@
         }
       ],
       "dateien": []
+    },
+    {
+      "typ": "abschnitt",
+      "id": "kiefer",
+      "aktiv": true,
+      "titel": "Kieferorthopädie in unserer Praxis",
+      "kicker": "Aus der Praxis",
+      "form": "kurz",
+      "banner": "",
+      "banner_alt": "",
+      "banner_titel": "im_bild",
+      "kurz": "An unsere Zahnarztpraxis ist eine kieferorthopädische Fachzahnarztpraxis angeschlossen. Neben der zahnärztlichen Versorgung führen wir daher auch kieferorthopädische Behandlungen durch – fachärztlich und mit langjähriger Erfahrung, bei Kindern und Jugendlichen ebenso wie bei Erwachsenen.\n\nDie Kieferorthopädie befasst sich mit der Erkennung, Vorbeugung und Behandlung von Zahn- und Kieferfehlstellungen. Wir nutzen dabei das breite Spektrum der modernen Kieferorthopädie: von der klassischen Funktionskieferorthopädie über nahezu unsichtbare Kunststoffschienen (Aligner) bis hin zu festsitzenden Apparaturen.",
+      "bild": "/bilder/bereiche/kieferorthopadie.png",
+      "bild_alt": "Blick auf Röntgenaufnahme",
+      "bild_ausschnitt": {
+        "links": 0,
+        "oben": 0,
+        "breite": 1,
+        "hoehe": 1,
+        "format": 1.3333
+      },
+      "bild_seite": "links",
+      "knoepfe_text": "Mehr zu den kieferorthopädischen Leistungen für Kinder, Jugendliche und Erwachsene:",
+      "knoepfe": [
+        {
+          "text": "Zu den kieferorthopädischen Leistungen",
+          "ziel": "/#leistungen-kieferorthopaedie"
+        },
+        {
+          "text": "Atmung & Schlaf",
+          "ziel": "/dentosophie/"
+        }
+      ],
+      "abschnitte": [
+        {
+          "art": "text",
+          "id": "einleitung",
+          "titel": "",
+          "im_menue": false,
+          "knoepfe_text": "",
+          "knoepfe": [],
+          "text": "",
+          "bild": "",
+          "bild_alt": "",
+          "bild_seite": "links",
+          "bild_hoehe": "format"
+        }
+      ]
     }
   ]
 }
