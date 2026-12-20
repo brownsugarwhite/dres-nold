@@ -56,6 +56,13 @@
       "ziel": ""
     },
     {
+      "id": "40-jaehriges-jubilaeum",
+      "art": "bereich",
+      "aktiv": true,
+      "menue": null,
+      "ziel": ""
+    },
+    {
       "id": "neuigkeiten",
       "art": "bereich",
       "aktiv": true,
