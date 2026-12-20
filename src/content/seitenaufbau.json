@@ -34,13 +34,6 @@
       "ziel": ""
     },
     {
-      "id": "kieferorthopaedie-unter-einem-dach",
-      "art": "bereich",
-      "aktiv": true,
-      "menue": null,
-      "ziel": ""
-    },
-    {
       "id": "leistungen",
       "art": "leistungen",
       "aktiv": true,

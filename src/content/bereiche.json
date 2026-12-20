@@ -124,47 +124,6 @@
       ]
     },
     {
-      "typ": "abschnitt",
-      "id": "kieferorthopaedie-unter-einem-dach",
-      "aktiv": true,
-      "titel": "Kieferorthopädie in unserer Praxis",
-      "kicker": "Aus der Praxis",
-      "form": "abschnitte",
-      "banner": "",
-      "banner_alt": "",
-      "banner_titel": "im_bild",
-      "kurz": "",
-      "bild": "",
-      "bild_alt": "",
-      "bild_seite": "links",
-      "knoepfe_text": "",
-      "knoepfe": [],
-      "abschnitte": [
-        {
-          "art": "text",
-          "id": "teil-1",
-          "titel": "",
-          "im_menue": false,
-          "knoepfe_text": "Mehr zu den kieferorthopädischen Leistungen für Kinder, Jugendliche und Erwachsene:",
-          "knoepfe": [
-            {
-              "text": "Zu den kieferorthopädischen Leistungen",
-              "ziel": "/#leistungen-kieferorthopaedie"
-            },
-            {
-              "text": "Atmung & Schlaf",
-              "ziel": "/dentosophie/"
-            }
-          ],
-          "text": "<p>An unsere Zahnarztpraxis ist eine kieferorthopädische Fachzahnarztpraxis angeschlossen. Neben der zahnärztlichen Versorgung führen wir daher auch kieferorthopädische Behandlungen durch – fachärztlich und mit langjähriger Erfahrung, bei Kindern und Jugendlichen ebenso wie bei Erwachsenen.</p><p>Die Kieferorthopädie befasst sich mit der Erkennung, Vorbeugung und Behandlung von Zahn- und Kieferfehlstellungen. Wir nutzen dabei das breite Spektrum der modernen Kieferorthopädie: von der klassischen Funktionskieferorthopädie über nahezu unsichtbare Kunststoffschienen (Aligner) bis hin zu festsitzenden Apparaturen.</p>",
-          "bild": "/bilder/bereiche/kieferorthopadie.png",
-          "bild_alt": "Bildschirm mit Röntgenaufnahmen eines Kiefers",
-          "bild_seite": "links",
-          "bild_hoehe": "format"
-        }
-      ]
-    },
-    {
       "typ": "seite",
       "id": "dentosophie",
       "aktiv": true,
@@ -422,11 +381,11 @@
       "bild": "/bilder/bereiche/kieferorthopadie.png",
       "bild_alt": "Blick auf Röntgenaufnahme",
       "bild_ausschnitt": {
-        "links": 0,
+        "links": 0.2909,
         "oben": 0,
-        "breite": 1,
+        "breite": 0.5625,
         "hoehe": 1,
-        "format": 1.3333
+        "format": 0.75
       },
       "bild_seite": "links",
       "knoepfe_text": "Mehr zu den kieferorthopädischen Leistungen für Kinder, Jugendliche und Erwachsene:",
