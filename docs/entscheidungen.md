@@ -4121,3 +4121,62 @@ ist versetzt und springt dann."
   auf der Unterseite und auf der Startseite, für „Atmung & Schlaf" und
   die Neuigkeit: vorher ab dem zweiten Rückweg 15–16 px, jetzt höchstens
   0,3 px. Der Morph selbst unverändert (Anfang und Ende ≤ 0,5 px).
+
+## Verlauf unten in allen Morphs; Anflug der Kontakt-Karte (20. Dezember 2026, abends)
+
+Florian:
+- „Bei den Leistungen wird der Verlauf unten erst nach dem Morph
+  eingeblendet. Der Verlauf soll unten immer korrekt sitzen, bei allen
+  Morphs, und nie in den Vordergrund oder Hintergrund springen."
+- „Die Karte bei Kontakt im Hintergrund soll schon beim Scrollen
+  skalieren, wenn sie unten ins Bild kommt. Momentan beginnt das
+  Skalieren erst mitten im Bild, und die volle Größe soll sie erreichen,
+  wenn man unten angekommen ist. Irgendwie fühlt sich das nicht smooth
+  an, es ist nicht so schön synchron zum Scroll wie andere Animationen
+  auf der Seite."
+
+**Verlauf unten** (`styles/uebergaenge.css`):
+- Ursache: Im Morph lag der untere Verlauf auf Ebene 79, die wachsende
+  Karte auf 90. Bei Leistungen und Neuigkeiten, wo die ganze Karte
+  morpht, verschwand er unter ihr — hin erschien er erst nach dem Morph,
+  zurück verschwand er gleich zu Beginn.
+- Jetzt gilt im Morph dieselbe Reihenfolge wie auf der fertigen Seite:
+  Karte (90) und ihre Teile (91) < beide Verläufe (95) < Symbolleiste
+  (99) < Kopfleiste (100).
+- Dafür liegt die Symbolleiste über der Karte (vorher 80: „die Karte
+  soll sich davor bewegen", September 2026). Sichtbar ändert das
+  nichts — bei jedem Morph aus einer Karte ist die Symbolleiste
+  eingefahren (Startseite gescrollt, Unterseiten immer).
+- Nachgemessen in Chromium bei 390 und 1440 px, Übergang im ersten und
+  letzten Bild angehalten, unterer Streifen gegen das Bild davor und
+  danach: Leistung hin (Ende) und zurück (Anfang) wichen vorher sichtbar
+  ab, jetzt nicht mehr. Neuigkeit, eigene Seite, Blättern und Klick aufs
+  Logo stimmen; dort liegt die Symbolleiste beim Hereinfahren über dem
+  Verlauf.
+- Nebenbei gesehen, nicht geändert: Beim Blättern („Nächste") tauscht
+  der Rest der Seite sofort. Steht man ganz unten, verschwindet der
+  Fußbereich auf einen Schlag, während die Karte gleitet.
+
+**Kontakt-Karte** (`components/Kontakt.astro`):
+- Der Anflug beginnt, wenn die Karte unten ins Fenster tritt, und ist
+  fertig, wenn die Seite ganz unten ankommt (1,0 → 1,5) — geradlinig
+  mit dem Scrollen. Vorher hing er an der Spitze der Marke (er begann
+  erst, als die Karte schon halb im Bild stand) und lief über eine
+  S-Kurve.
+- Nachlauf wie bei den Beitragsbildern und dem Gruppenfoto
+  (`nachziehen`, Grundwert 0,7) statt eigens träge (0,86): Die Karte
+  folgt dem Scrollen gut doppelt so eng.
+- Der Wert steht an der Zeichnung selbst statt am ganzen Bereich — der
+  Browser muss nicht mehr in jedem Bild den Kontaktbereich samt
+  Formular neu durchrechnen.
+- Die Marke fällt wie bisher, sobald ihre Spitze gut halb im Fenster
+  steht — und spätestens bei 85 % des Anflugs. Auf großen Bildschirmen
+  (1920 × 1080, 2560 × 1440) fiel sie bis heute nie herein, weil die
+  Seite endet, bevor die Spitze so hoch steigt.
+- Nachgemessen (Chromium, ruhend): Zoom 1,000 beim Eintritt, 1,050 nach
+  10 % des Wegs, 1,250 nach der Hälfte, 1,500 ganz unten — bei 390, 768,
+  1440, 1920 und 2560 px.
+- Geprüft und verworfen: die Zeichnung als eigene Ebene (`will-change`).
+  In Chromium wurde sie auf dem Desktop deutlich unschärfer, messbar
+  flüssiger wurde nichts; WebKit zeichnet sie ohnehin neu.
+

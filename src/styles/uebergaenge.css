@@ -147,8 +147,9 @@ html[data-rueckmorph]::view-transition-new(root) {
   animation-fill-mode: both;
 }
 
-/* Die wachsende Karte liegt über dem Seiteninhalt, aber unter der
-   Kopfleiste — sie soll sich VOR der Seite bewegen, nicht darin. */
+/* Die wachsende Karte liegt über dem Seiteninhalt, aber unter den
+   Randverläufen und den Leisten — sie soll sich VOR der Seite bewegen,
+   nicht darin, und die Seite läuft an ihren Kanten weiter weich aus. */
 ::view-transition-group(.karte) {
   z-index: 90;
 }
@@ -381,9 +382,17 @@ html::view-transition-new(.bild):only-child {
   animation: none;
 }
 
-/* Die Kopfleiste liegt über allem, auch über der wachsenden Karte.
-   Die Symbolleiste unten liegt darunter — die Karte soll sich davor
-   bewegen (Wunsch von Florian, September 2026).
+/* Beide Leisten liegen über allem — über der wachsenden Karte und über
+   den Randverläufen, genau wie auf der fertigen Seite (Kopfleiste 100,
+   Symbolleiste 99, Verläufe 95, Karte 90).
+
+   Bis zum 20. Dezember 2026 lag die Symbolleiste UNTER der Karte, die
+   sich vor ihr bewegen sollte (September 2026). Zu sehen war davon
+   nichts: Bei jedem Morph aus einer Karte ist die Symbolleiste
+   eingefahren — die Startseite ist dann gescrollt, auf Unterseiten
+   bleibt sie immer eingefahren (Navigation.astro, `data-gescrollt`).
+   Im Weg war es aber dem unteren Verlauf, der zwischen Karte und
+   Leiste liegen muss (siehe „Die Randverläufe" unten).
 
    Der milchige Grund wird hier mit einem festen Radius nachgebildet.
    Fest heißt: Der Browser kann das Ergebnis über den ganzen Wechsel
@@ -401,7 +410,7 @@ html::view-transition-new(.bild):only-child {
 }
 
 ::view-transition-group(nav-unten) {
-  z-index: 80;
+  z-index: 99;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   clip-path: var(--nav-unten-form, none);
@@ -438,21 +447,25 @@ html::view-transition-new(.bild):only-child {
   animation: none;
 }
 
-/* Oben über der wachsenden Karte (90), unter der Kopfleiste (100) */
-::view-transition-group(rand-oben) {
-  z-index: 95;
-}
+/* Beide über der wachsenden Karte (90) und ihren Teilen (91), unter den
+   Leisten (99, 100) — genau wie auf der fertigen Seite, wo die Verläufe
+   über allem Inhalt und eine Ebene unter den Leisten liegen
+   (global.css). So sitzt der Verlauf in jedem Morph, wie er vorher und
+   nachher sitzt, und springt weder nach vorn noch nach hinten.
 
-/* Unten UNTER der Symbolleiste (80) — wie auf der fertigen Seite, wo der
-   Verlauf eine Ebene unter den Leisten liegt (global.css). Bis zum
-   20. Dezember 2026 stand er wie der obere auf 95, also über der
-   Symbolleiste: Beim Wechsel, etwa per Logo von einer eigenen Seite
-   zurück zur Startseite, lag er sichtbar über ihr und sprang am Ende
-   dahinter („Die Icon-Bar unten muss immer über dem Verlauf liegen").
-   Die wachsende Karte (90) zieht damit auch über den unteren Verlauf —
-   sie soll sich ja vor der Symbolleiste bewegen (siehe oben). */
+   Der Weg dahin (beide 20. Dezember 2026): Zuerst stand der untere wie
+   der obere auf 95, aber die Symbolleiste auf 80 — beim Wechsel per Logo
+   zur Startseite lag er über ihr und sprang am Ende dahinter („Die
+   Icon-Bar unten muss immer über dem Verlauf liegen"). Dann stand er auf
+   79, unter der Leiste, aber damit auch unter der Karte: Bei Leistungen
+   und Neuigkeiten, wo die ganze Karte morpht, verschwand er unter ihr
+   und kam erst nach dem Morph wieder („Der Verlauf soll unten immer
+   korrekt sitzen, bei allen Morphs und nie in den Vordergrund oder
+   Hintergrund springen"). Richtig ist nur Karte < Verlauf < Leiste —
+   deshalb liegt jetzt die Symbolleiste höher (siehe oben). */
+::view-transition-group(rand-oben),
 ::view-transition-group(rand-unten) {
-  z-index: 79;
+  z-index: 95;
 }
 
 /* Nur EIN Abbild: Beide Seiten haben den Verlauf, und zwei stehende

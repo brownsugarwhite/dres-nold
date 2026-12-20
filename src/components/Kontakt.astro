@@ -594,23 +594,33 @@ const routenZiel = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
    *    (Florian, 18. September 2026).
    *
    * 2. Der Anflug
-   *    Die Karte hängt am Scrollweg, nicht an der Uhr: Tritt die Spitze
-   *    der Marke unten ins Fenster, steht die Zeichnung in ihrer
-   *    deckenden Größe — von weit draußen gesehen; bis die Spitze 15 %
-   *    unter der Oberkante angekommen ist, zoomt sie um die Marke auf
-   *    das Anderthalbfache heran (ZOOM_ENDE) — sanft an- und
-   *    auslaufend. Sie beginnt deckend und wird nur größer: So zeigt sie
-   *    in keiner Phase eine Kante (Florian, 27. September 2026). Der
-   *    gezeichnete Wert läuft dem Scrollwert träge nach (`nachziehen`
-   *    mit eigener Trägheit). Bei 60 % des Wegs fällt die Marke herein
-   *    (`data-da`), einmal und endgültig; die Ringe folgen ihr. Wer
-   *    zurückscrollt, sieht die Karte wieder wegfahren — die Marke
-   *    bleibt. Das ist die Choreografie des `flyTo` im Entwurf, nur
-   *    ohne Karten-Bibliothek und ohne Uhr. Bis zum 27. September 2026
-   *    kam sie von 125 % auf 100 % herunter, also von zu nah, über
-   *    einen kürzeren Weg.
+   *    Die Karte hängt am Scrollweg, nicht an der Uhr — geradlinig, im
+   *    selben Maß, wie gescrollt wird: Tritt die Karte (die Oberkante
+   *    des Bereichs) unten ins Fenster, steht die Zeichnung in ihrer
+   *    deckenden Größe — von weit draußen gesehen; ist die Seite ganz
+   *    unten angekommen, hat sie um die Marke auf das Anderthalbfache
+   *    herangezoomt (ZOOM_ENDE). Sie beginnt deckend und wird nur
+   *    größer: So zeigt sie in keiner Phase eine Kante (Florian,
+   *    27. September 2026). Der gezeichnete Wert läuft dem Scrollwert
+   *    mit demselben Nachlauf nach wie die Bilder der Beiträge und das
+   *    Gruppenfoto (`nachziehen`, Grundwert). Steht die Spitze der Marke
+   *    gut halb im Fenster — spätestens, wenn der Anflug fast vorbei ist
+   *    —, fällt sie herein (`data-da`), einmal und endgültig; die Ringe
+   *    folgen ihr. Wer zurückscrollt, sieht die
+   *    Karte wieder wegfahren — die Marke bleibt. Das ist die
+   *    Choreografie des `flyTo` im Entwurf, nur ohne Karten-Bibliothek
+   *    und ohne Uhr.
    *
-   *    Vorher lief der Anflug als Übergang von 2,2 s, ausgelöst, sobald
+   *    Bis zum 20. Dezember 2026 hing der Anflug an der Spitze der Marke
+   *    (von der Unterkante bis 15 % unter die Oberkante), lief über eine
+   *    S-Kurve und deutlich träger nach (0,86 statt 0,7): Er begann erst,
+   *    als die Karte schon bis zur Mitte im Bild stand, und wirkte vom
+   *    Scrollen abgekoppelt (Florian: „nicht so schön synchron zum
+   *    Scroll wie andere Animationen auf der Seite"). Bis zum
+   *    27. September 2026 kam sie von 125 % auf 100 % herunter, also
+   *    von zu nah, über einen kürzeren Weg.
+   *
+   *    Davor lief der Anflug als Übergang von 2,2 s, ausgelöst, sobald
    *    ein knappes Drittel des Bereichs im Bild war, und die Marke
    *    wartete noch 2,3 s länger. Wer flott herunterscrollte, sah davon
    *    nur den Rest (Florian, 26. September 2026).
@@ -806,34 +816,47 @@ const routenZiel = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
 
     /* ---------- 2. Der Anflug ---------- */
 
+    const karte = bereich.querySelector<HTMLElement>('.kontakt__karte');
+    const bild = bereich.querySelector<HTMLElement>('.kontakt__bild');
     const marke = bereich.querySelector<HTMLElement>('.kontakt__marke');
     const reduziert = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /** Ab diesem Anteil des Wegs fällt die Marke — die Zeichnung ist
-        dann fast da und rollt nur noch aus. */
-    const MARKE_BEI = 0.6;
+    /** Die Marke fällt herein, sobald ihre Spitze so weit über der
+        Unterkante des Fensters steht (Anteil der Fensterhöhe) — knapp
+        über der Mitte, wie bisher. */
+    const MARKE_HOEHE = 0.51;
 
-    /** Länge des Anflugs in Fensterhöhen: von der Unterkante bis
-        15 % unter der Oberkante (vorher bis 45 % — zu kurz). */
-    const ANFLUG_WEG = 0.85;
-
-    /** Trägheit des Nachlaufs: je näher an 1, desto weicher und länger
-        läuft die Zeichnung dem Scrollwert nach (Grundwert 0,7 in
-        scrollwege.ts; hier bewusst träger). */
-    const TRAEGHEIT = 0.86;
+    /** … und spätestens, wenn der Anflug so weit ist: Auf großen
+        Bildschirmen (etwa 1920 × 1080) endet die Seite, bevor die Spitze
+        so hoch steigt — dort fiel die Marke bis zum 20. Dezember 2026
+        nie herein. */
+    const MARKE_SPAETESTENS = 0.85;
 
     /**
-     * Wie weit der Anflug ist (0 … 1): 0, wenn die Spitze der Marke
-     * unten ins Fenster tritt; 1, wenn sie 15 % unter der Oberkante
-     * steht. Gemessen wird die Marke selbst, nicht der Bereich — der
-     * ist auf Handys so hoch, dass sein Anteil im Bild wenig über die
-     * Karte sagt.
+     * Wie weit der Anflug ist (0 … 1), geradlinig am Scrollweg: 0, wenn
+     * die Karte (die Oberkante des Bereichs) unten ins Fenster tritt;
+     * 1, wenn die Seite ganz unten angekommen ist. Gerechnet aus dem,
+     * was seit dem Eintritt gescrollt ist, und dem, was bis ganz unten
+     * noch fehlt — so stimmt es auch, wenn sich die Höhe der Seite oder
+     * des Fensters ändert (Leisten des Browsers auf dem Handy).
      */
     const fortschritt = (): number => {
-      if (!marke) return 1;
-      const spitze = marke.getBoundingClientRect().bottom;
+      if (!karte) return 1;
       const fenster = window.innerHeight;
-      return Math.min(1, Math.max(0, (fenster - spitze) / (ANFLUG_WEG * fenster)));
+      const drin = fenster - karte.getBoundingClientRect().top;
+      const rest = document.documentElement.scrollHeight - fenster - window.scrollY;
+      if (drin <= 0) return 0;
+      if (rest <= 0) return 1;
+      return Math.min(1, drin / (drin + rest));
+    };
+
+    /** Darf die Marke fallen? Ihre Spitze steht hoch genug — oder der
+        Anflug ist fast vorbei und sie ist wenigstens im Bild. */
+    const markeDa = (): boolean => {
+      if (!marke) return true;
+      const ueberUnterkante = window.innerHeight - marke.getBoundingClientRect().bottom;
+      return ueberUnterkante >= MARKE_HOEHE * window.innerHeight
+        || (wert >= MARKE_SPAETESTENS && ueberUnterkante > 0);
     };
 
     /* Der gezeichnete Wert läuft dem Scrollwert nach — wie beim
@@ -844,13 +867,13 @@ const routenZiel = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
     let zuletzt = 0;
 
     const zeichnen = () => {
-      /* Von der deckenden Größe (1) auf ZOOM_ENDE, sanft an- und
-         auslaufend (smoothstep) — die Trägheit des Nachlaufs rundet das
-         noch einmal ab */
-      const s = wert * wert * (3 - 2 * wert);
-      const zoom = 1 + (ZOOM_ENDE - 1) * s;
-      bereich.style.setProperty('--karte-zoom', zoom.toFixed(4));
-      if (wert >= MARKE_BEI && !bereich.dataset.da) bereich.dataset.da = 'ja';
+      /* Geradlinig von der deckenden Größe (1) auf ZOOM_ENDE. Der Wert
+         steht an der Zeichnung selbst, nicht am Bereich — sonst müsste
+         der Browser in jedem Bild den ganzen Kontaktbereich samt
+         Formular neu durchrechnen. */
+      const zoom = 1 + (ZOOM_ENDE - 1) * wert;
+      bild?.style.setProperty('--karte-zoom', zoom.toFixed(4));
+      if (!bereich.dataset.da && markeDa()) bereich.dataset.da = 'ja';
     };
 
     const schritt = (jetzt: number) => {
@@ -858,7 +881,7 @@ const routenZiel = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
       zuletzt = jetzt;
 
       const ziel = fortschritt();
-      wert = nachziehen(wert, ziel, dt, TRAEGHEIT);
+      wert = nachziehen(wert, ziel, dt);
       if (Math.abs(ziel - wert) < 0.0005) wert = ziel;
       zeichnen();
 
