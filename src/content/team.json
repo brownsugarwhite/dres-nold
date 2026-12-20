@@ -1,6 +1,6 @@
 {
   "_hinweis_fuer_die_redaktion": "Ärzte und Mitarbeitende. \"gruppe\" ist entweder \"aerzte\" oder \"team\". Reihenfolge über \"position\". \"taetigkeiten\" ist eine Liste — sie klappt beim Klick auf den Namen auf; bei Ärzten bleibt sie leer. Ausscheidende auf aktiv:false setzen statt löschen — so bleibt das Foto erhalten, falls sie zurückkommen. Ein Eintrag ohne Foto (foto leer) bekommt einen neutralen Platzhalter.",
-  "taetigkeiten_titel_aerzte": "",
+  "taetigkeiten_titel_aerzte": "Weiteres",
   "taetigkeiten_titel_team": "Tätigkeiten",
   "eintraege": [
     {
