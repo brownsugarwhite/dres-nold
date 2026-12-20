@@ -3972,3 +3972,46 @@ sein wie bei Stellenangeboten oder Hinweisen."
   - Kein Text nutzte dort ein Bild.
   - Die Leistungsseiten behalten „Bild …": Sie haben kein eigenes
     Bildfeld.
+
+### Nachtrag: Begrüßung nach Florians Durchsicht (20. Dezember 2026, später)
+
+Florian zur ersten Fassung (Satz in einer Zeile, oben bündig mit den
+Großbuchstaben): „Der Text rechts muss so umbrechen wie zuvor und so
+breit sein wie die Buttons darunter! Links und rechts sind immer noch
+nicht auf der gleichen Höhe — die rechte Spalte wirkt höher, die obere
+Zeile muss etwas runtergesetzt werden. Links wirkt die obere Zeile etwas
+breiter als die untere, Praxis Dres. Nold muss minimal größer sein. Beim
+Kleinskalieren die linke Seite bündig zur oberen Kante der rechten Seite."
+
+- **Rechte Spalte wieder so breit wie die Knöpfe.** Der Satz bricht darin
+  zweizeilig im Blocksatz um, wie vorher. Zwei Spalten wieder ab 992 px,
+  die mittlere Fassung gilt von 768 bis 991 px.
+- **Oben bündig an den Kleinbuchstaben:**
+  - Die Mittellinie des Satzes liegt auf der von „Willkommen in unserer".
+    Bündig an den Großbuchstaben wirkte der Satz zu hoch — die
+    Großbuchstaben und Oberlängen der großen Überschrift ragen weit über
+    ihre Kleinbuchstaben.
+  - Die Haarlinie beginnt an den Großbuchstaben des Satzes.
+- **Unten** enden die Knöpfe weiter auf der Grundlinie. Damit zwei Zeilen
+  Satz und die Knöpfe hineinpassen, hat der Satz Zeilenhöhe 1,4 statt 1,5
+  und 12 statt 16 px Luft zu den Knöpfen. Vorher standen sie 7 px unter
+  der Grundlinie.
+- **Beide Zeilen der Überschrift gleich breit von Buchstabenkante zu
+  Buchstabenkante,** nicht von Kasten zu Kasten:
+  - „P" und „d" haben seitlich mehr Fleisch als „W" und „r"; bei gleich
+    breiten Kästen endete „Praxis Dres. Nold" rund 5–6 px früher.
+  - Das Skript misst das Fleisch der ersten und letzten Buchstaben über
+    `canvas.measureText`. Die große Zeile wird so viel größer, dass ihre
+    Buchstaben genau so weit reichen (1440 px: 80 statt 78,4 px), und
+    rückt links um den Unterschied ein.
+  - Gilt auf allen Größen, also auch auf Handys (390 px: 50,9 statt
+    49,9 px).
+- **Beim Kleinerwerden** bleibt oben alles bündig. Unter etwa 1200 px ist
+  die rechte Spalte höher als die kleiner werdende Überschrift und reicht
+  nach unten weiter: bei 1100 px 7 px, bei 992 px 19 px unter die
+  Grundlinie.
+- **Nachgemessen** (`tests/verhalten.mjs`):
+  - von 1280 bis 1920 px enden die Knöpfe auf der Grundlinie
+    (0,0 px), die Mittellinien liegen 0,6 px auseinander;
+  - die Buchstabenkanten der Überschrift stehen auf allen Breiten
+    0,0 px auseinander.

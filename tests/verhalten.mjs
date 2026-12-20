@@ -213,42 +213,56 @@ for (const breite of [375, 600, 800]) {
   await seite.context().close();
 }
 
-/* ---------- Begrüßung: nichts läuft rechts hinaus; nebeneinander so hoch
-   wie die SCHRIFT der Überschrift (Florian, 20. Dezember 2026): Satz und
-   Haarlinie beginnen auf der Höhe der Großbuchstaben von „Willkommen",
-   Knöpfe und Haarlinie enden auf der Grundlinie von „Praxis Dres. Nold" ---------- */
-for (const breite of [768, 992, 1024, 1099, 1100, 1200, 1280, 1440, 1920]) {
+/* ---------- Begrüßung (Florian, 20. Dezember 2026): nichts läuft rechts
+   hinaus. Beide Zeilen der Überschrift reichen von Buchstabenkante zu
+   Buchstabenkante gleich weit. Nebeneinander (ab 992 px) ist der Satz so
+   breit wie die Knöpfe, seine Kleinbuchstaben stehen auf einer Linie mit
+   denen von „Willkommen", die Haarlinie beginnt an seinen Großbuchstaben,
+   und die Knöpfe enden auf der Grundlinie von „Praxis Dres. Nold" — wo der
+   Platz nicht reicht, darunter, nie darüber ---------- */
+for (const breite of [390, 768, 991, 992, 1024, 1100, 1200, 1280, 1440, 1920]) {
   const seite = await seiteOeffnen(browser, { width: breite, height: 900 });
   await seite.goto(`${adresse}/#praxis`, { waitUntil: 'networkidle' });
   await seite.waitForTimeout(1200);
   const w = await seite.evaluate(() => {
     const c = document.createElement('canvas').getContext('2d');
-    /* Lage von Versaloberkante und Grundlinie einer Zeile, aus den Maßen der Schrift */
+    /* Lage von Versalien, Mittellinie, Grundlinie und Buchstabenkanten einer Zeile, aus den Maßen der Schrift */
     const zeile = (el, letzte) => {
       const st = getComputedStyle(el);
       c.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
-      const m = c.measureText('H');
+      c.letterSpacing = '0px';
+      const h = c.measureText('H');
+      const x = c.measureText('x');
       const lh = parseFloat(st.lineHeight);
       const r = el.getBoundingClientRect();
-      const oben = (letzte ? r.bottom - lh : r.top) + (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2;
-      return { versal: oben + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent, grundlinie: oben + m.fontBoundingBoxAscent };
+      const oben = (letzte ? r.bottom - lh : r.top) + (lh - (h.fontBoundingBoxAscent + h.fontBoundingBoxDescent)) / 2;
+      const grund = oben + h.fontBoundingBoxAscent;
+      c.letterSpacing = st.letterSpacing;
+      const ganz = c.measureText(el.textContent.trim());
+      return { versal: grund - h.actualBoundingBoxAscent, mitte: grund - x.actualBoundingBoxAscent, grund, links: r.left - ganz.actualBoundingBoxLeft, rechts: r.left + ganz.actualBoundingBoxRight };
     };
     const i = document.querySelector('.willkommen__inhalt').getBoundingClientRect();
     const t = document.querySelector('.willkommen__titel').getBoundingClientRect();
     const r = document.querySelector('.willkommen__rechts').getBoundingClientRect();
     const k = document.querySelector('.willkommen__knoepfe').getBoundingClientRect();
+    const satzEl = document.querySelector('.willkommen__text');
     const klein = zeile(document.querySelector('.willkommen__klein'), false);
     const gross = zeile(document.querySelector('.willkommen__gross'), true);
-    const satz = zeile(document.querySelector('.willkommen__text'), false);
+    const satz = zeile(satzEl, false);
     return {
       ueber: Math.max(r.right, k.right) - i.right,
       nebeneinander: r.left > t.right,
-      abweichung: Math.max(Math.abs(satz.versal - klein.versal), Math.abs(r.top - klein.versal), Math.abs(k.bottom - gross.grundlinie), Math.abs(r.bottom - gross.grundlinie)),
+      kanten: Math.max(Math.abs(gross.links - klein.links), Math.abs(gross.rechts - klein.rechts)),
+      satzbreite: Math.abs(satzEl.getBoundingClientRect().width - k.width),
+      oben: Math.max(Math.abs(satz.mitte - klein.mitte), Math.abs(r.top - satz.versal)),
+      unten: k.bottom - gross.grund,
+      spalte: Math.abs(r.bottom - k.bottom),
     };
   });
-  pruefen(w.ueber <= 1 && (!w.nebeneinander || w.abweichung <= 1.5) && w.nebeneinander === breite >= 1100,
-    `Begrüßung bei ${breite} px: im Rahmen${w.nebeneinander ? ', bündig mit der Schrift' : ', untereinander'}`,
-    `${Math.round(w.ueber)} px${w.nebeneinander ? `, Abweichung ${w.abweichung.toFixed(1)} px` : ''}`);
+  const gut = w.ueber <= 1 && w.kanten <= 1 && w.nebeneinander === breite >= 992
+    && (!w.nebeneinander || (w.satzbreite <= 1 && w.oben <= 1.5 && w.spalte <= 1 && w.unten >= -1.5 && (breite < 1280 || Math.abs(w.unten) <= 1.5)));
+  pruefen(gut, `Begrüßung bei ${breite} px: ${w.nebeneinander ? 'nebeneinander, bündig mit der Schrift' : 'untereinander'}`,
+    `Kanten ${w.kanten.toFixed(1)} px${w.nebeneinander ? `, oben ${w.oben.toFixed(1)}, Knöpfe ${w.unten >= 0 ? '+' : ''}${w.unten.toFixed(1)} px zur Grundlinie` : ''}`);
   await seite.context().close();
 }
 

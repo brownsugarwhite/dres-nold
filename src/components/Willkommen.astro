@@ -3,23 +3,24 @@
  * Begrüßung — der erste Abschnitt nach der Einstiegskarte.
  *
  * Aufbau nach Florians Entwurf (27. September 2026), auf breiten
- * Fenstern (ab 1100 px) zwei Spalten: links die Überschrift in zwei
+ * Fenstern (ab 992 px) zwei Spalten: links die Überschrift in zwei
  * Zeilen — oben „Willkommen in unserer", darunter „Praxis Dres. Nold"
  * groß —, rechts, durch eine Haarlinie getrennt, der kurze Satz und
- * darunter die beiden Knöpfe. Der Block steht linksbündig in der
- * Inhaltsbreite.
+ * darunter die beiden Knöpfe. Die rechte Spalte ist genau so breit wie
+ * die Knöpfe; der Satz bricht darin im Blocksatz um. Der Block steht
+ * linksbündig in der Inhaltsbreite.
  *
- * Rechts und links sind gleich hoch — gemessen an der Schrift, nicht an
- * ihren Kästen (Florian, 20. Dezember 2026: „Text und Buttons sollten
- * zusammen die gleiche Höhe haben wie das ‚Willkommen in unserer Praxis
- * Dres. Nold' daneben"): Der Satz beginnt auf der Höhe der Großbuchstaben
- * von „Willkommen", die Knöpfe enden auf der Grundlinie von „Praxis Dres.
- * Nold", und die Haarlinie reicht genau so weit. Der Satz steht dafür in
- * einer Zeile neben der kleinen Zeile, die Knöpfe neben der großen; im
- * Blocksatz zweier schmaler Zeilen klafften vorher Lücken. Wird es eng,
- * verkleinert sich die große Zeile, bis beides nebeneinander passt.
+ * Rechts und links sind optisch gleich hoch, gemessen an der Schrift,
+ * nicht an ihren Kästen (Florian, 20. Dezember 2026): Oben stehen die
+ * Kleinbuchstaben auf beiden Seiten auf einer Linie, unten enden die
+ * Knöpfe auf der Grundlinie von „Praxis Dres. Nold"; die Haarlinie reicht
+ * von den Großbuchstaben des Satzes bis dorthin. Wird es eng, verkleinert
+ * sich die Überschrift, bis die Knöpfe daneben Platz haben; ist die rechte
+ * Spalte dann höher, reicht sie nach unten weiter, oben bleiben beide
+ * bündig. Die beiden Zeilen der Überschrift sind von Buchstabenkante zu
+ * Buchstabenkante gleich breit (Skript unten).
  *
- * Mittlere Fenster (768 bis 1099 px) wie Handys, nur größer: Beide
+ * Mittlere Fenster (768 bis 991 px) wie Handys, nur größer: Beide
  * Zeilen der Überschrift füllen die Breite — höchstens 46 rem —, darunter
  * eine waagerechte Haarlinie so breit wie die Überschrift, der Satz und
  * die Knöpfe. Bis zum 20. Dezember stand dort eine kleine Überschrift
@@ -94,9 +95,9 @@ const klein = zeilen.slice(0, -1).join(' ');
   }
 
   /* Zwei Spalten, linksbündig in der Inhaltsbreite. Die rechte ist so
-     breit wie ihr Inhalt — der Satz in einer Zeile, höchstens 36 rem —,
-     die Überschrift nimmt den Rest (`minmax(0, …)`); reicht er nicht,
-     verkleinert das Skript die große Zeile. */
+     breit wie die beiden Knöpfe, die Überschrift nimmt den Rest
+     (`minmax(0, …)`); reicht er nicht, verkleinert das Skript die große
+     Zeile. */
   .willkommen__inhalt {
     display: grid;
     grid-template-columns: minmax(0, max-content) max-content;
@@ -127,51 +128,66 @@ const klein = zeilen.slice(0, -1).join(' ');
 
   /* … die große eine Stufe darüber. Das Skript verkleinert sie, wenn
      neben ihr der Platz nicht reicht; bis es gelaufen ist, schätzt
-     `min()` den Platz neben dem Satz (rund 500 px samt Lücke). */
+     `min()` den Platz neben den Knöpfen (rund 400 px samt Lücke). */
   .willkommen__gross {
     display: block;
-    font-size: min(var(--text-willkommen), calc((100vw - 2 * var(--abstand-seitenrand) - 6vw - 500px) / 7.1));
+    font-size: min(var(--text-willkommen), calc((100vw - 2 * var(--abstand-seitenrand) - 6vw - 400px) / 7.1));
     font-weight: var(--gewicht-titel);
     letter-spacing: -0.012em;
     white-space: nowrap;
   }
 
-  /* Rechts: der Satz oben, die Knöpfe unten — so hoch wie die SCHRIFT
-     der Überschrift, nicht wie ihr Kasten (Florian, 20. Dezember 2026).
-     Der Kasten hat über den Großbuchstaben und unter der Grundlinie noch
-     Luft; die Ränder ziehen sie ab. Oben die Versalhöhe der kleinen
-     Zeile, unten die Grundlinie der großen — gerechnet mit den Maßen der
-     Schrift (Source Sans 3: Oberkante 1,024 em, Unterkante 0,4 em über
-     und unter der Grundlinie, Großbuchstaben 0,654 em hoch) bei
-     Zeilenhöhe 1,05:
-       oben  = (1,05 − 1,424) / 2 + 1,024 − 0,654 = 0,183 × kleine Zeile
+  /* Rechts: der Satz oben, die Knöpfe unten — optisch so hoch wie die
+     Überschrift, gemessen an ihrer Schrift, nicht an ihrem Kasten
+     (Florian, 20. Dezember 2026). Der Kasten hat über den Buchstaben und
+     unter der Grundlinie noch Luft; die Ränder ziehen sie ab:
+     - oben stehen die Kleinbuchstaben auf beiden Seiten auf einer Linie
+       (Mittellinie); mit den Großbuchstaben bündig wirkte der Satz zu
+       hoch, die Großbuchstaben der Überschrift ragen viel weiter auf.
+       Die Spalte — und mit ihr die Haarlinie — beginnt an den
+       Großbuchstaben des Satzes;
+     - unten enden die Knöpfe auf der Grundlinie von „Praxis Dres. Nold".
+     Gerechnet mit den Maßen der Schrift Source Sans 3 (Oberkante 1,024 em,
+     Unterkante 0,4 em über und unter der Grundlinie; Kleinbuchstaben
+     0,491 em hoch bei Schnitt 580, 0,486 em bei 400; Großbuchstaben
+     0,656 em bei 400). Zeilenhöhen 1,05 (Überschrift) und 1,4 (Satz):
+       Mittellinie Überschrift = (1,05 − 1,424) / 2 + 1,024 − 0,491 = 0,346 × kleine Zeile
+       Mittellinie Satz        = (1,4 − 1,424) / 2 + 1,024 − 0,486  = 0,526 × Satz
+       Versalien Satz          = (1,4 − 1,424) / 2 + 1,024 − 0,656  = 0,356 × Satz
+       oben  = 0,346 × kleine Zeile − (0,526 − 0,356) × Satz
        unten = 1,05 − ((1,05 − 1,424) / 2 + 1,024) = 0,213 × große Zeile
-     Die beiden Schriftgrößen setzt das Skript (`--klein`, `--gross`);
-     ohne Skript gelten die Größen aus dem CSS. */
+     Satz (zwei Zeilen), 12 px Luft und Knöpfe passen so auf breiten
+     Fenstern genau in die Höhe der Überschrift; mit Zeilenhöhe 1,5 und
+     16 px standen die Knöpfe 7 px unter der Grundlinie.
+     Die beiden Größen der Überschrift setzt das Skript (`--klein`,
+     `--gross`); ohne Skript gelten die aus dem CSS. Ist die Spalte höher
+     als die Überschrift — beim Kleinerwerden —, reicht sie nach unten
+     über die Grundlinie hinaus; oben bleiben beide Seiten bündig. */
   .willkommen__rechts {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-self: stretch;
     width: max-content;
-    max-width: 36rem;
-    margin-block: calc(0.183 * var(--klein, var(--text-titel))) calc(0.213 * var(--gross, var(--text-willkommen)));
+    margin-block: calc(0.346 * var(--klein, var(--text-titel)) - 0.170 * var(--text-lead)) calc(0.213 * var(--gross, var(--text-willkommen)));
     margin-left: clamp(24px, 3vw, 48px);
     padding-left: clamp(24px, 3vw, 48px);
     border-left: 1px solid var(--farbe-linie);
   }
 
-  /* Der Satz beginnt bündig mit den Großbuchstaben: Über ihnen hat seine
-     Zeile (Zeilenhöhe 1,5) 0,406 em Luft — (1,5 − 1,424) / 2 + 1,024 −
-     0,656 bei Schnitt 400 —, der Rand oben zieht sie ab. Er steht in
-     einer Zeile; nur ein längerer Satz bricht um, dann im Blocksatz wie
-     die Lesetexte (Trennstellen aus dem Build, src/lib/silben.ts). */
+  /* Der Satz bricht in der Breite der Knöpfe um (`width: 0; min-width:
+     100%` — er zählt für die Breite nicht mit) und steht im Blocksatz wie
+     die Lesetexte (Trennstellen aus dem Build, src/lib/silben.ts). Über
+     seinen Großbuchstaben hat seine Zeile 0,356 em Luft; der Rand oben
+     zieht sie ab. */
   .willkommen__text {
-    margin: -0.406em 0 var(--abstand-s);
+    width: 0;
+    min-width: 100%;
+    margin: -0.356em 0 var(--abstand-xs);
     color: var(--farbe-text);
     font-size: var(--text-lead);
     font-weight: var(--gewicht-normal);
-    line-height: 1.5;
+    line-height: 1.4;
     text-align: justify;
     text-align-last: left;
     -webkit-hyphens: auto;
@@ -189,7 +205,7 @@ const klein = zeilen.slice(0, -1).join(' ');
   /* Mittlere Fenster: untereinander. Beide Zeilen der Überschrift füllen
      die Breite, höchstens 46 rem (Skript, `--titelbreite`); darunter eine
      waagerechte Haarlinie genau so breit, dann Satz und Knöpfe. */
-  @media (max-width: 1099px) {
+  @media (max-width: 991px) {
     .willkommen__inhalt { grid-template-columns: minmax(0, 1fr); }
 
     .willkommen__gross { font-size: var(--text-willkommen); }
@@ -203,7 +219,12 @@ const klein = zeilen.slice(0, -1).join(' ');
       border-top: 1px solid var(--farbe-linie);
     }
 
-    .willkommen__text { margin: 0 0 20px; }
+    .willkommen__text {
+      width: auto;
+      min-width: 0;
+      margin: 0 0 20px;
+      line-height: 1.5;
+    }
   }
 
   /* Handys: untereinander. Beide Zeilen der Überschrift füllen die
@@ -254,76 +275,104 @@ const klein = zeilen.slice(0, -1).join(' ');
    *   Mittlere  — ebenso, aber höchstens 46 rem breit (20. Dezember 2026);
    *               die Haarlinie darunter bekommt dieselbe Breite.
    *   Breite    — die große Zeile behält ihre Größe aus dem CSS, solange
-   *               rechts der Satz daneben passt, sonst wird sie kleiner;
-   *               die kleine wird genau so breit wie die große.
+   *               rechts die Knöpfe daneben passen, sonst wird sie kleiner;
+   *               die kleine ist genau so breit.
    *
-   * Eine Zeile wird bei 100 px gemessen und dann auf die Breite
-   * verkleinert, die sie füllen soll. Auf breiten Fenstern ist die
-   * Überschrift so breit wie ihre breiteste Zeile — die kleine wird
-   * deshalb vorher winzig gestellt, damit die Messung allein die große
-   * sieht. Zuletzt stehen die beiden Größen als `--klein` und `--gross`
-   * am Block: Daran richtet das CSS die rechte Spalte an der Schrift aus.
-   * Läuft beim Aufbau, bei Größenänderung, nach dem Laden der Schrift und
-   * nach jedem Seitenwechsel.
+   * „Genau so breit" heißt: von Buchstabenkante zu Buchstabenkante, nicht
+   * von Kasten zu Kasten (Florian, 20. Dezember 2026: „die obere Zeile
+   * wirkt etwas breiter als die untere"). „P" und „d" haben seitlich mehr
+   * Fleisch als „W" und „r" — gleich breite Kästen ließen „Praxis Dres.
+   * Nold" schmaler wirken. Die kleine Zeile bleibt, wie sie war; die große
+   * wird so viel größer, dass ihre Buchstaben genau so weit reichen, und
+   * rückt um ihr Fleisch nach links, bis beide links bündig stehen.
+   *
+   * Gemessen wird jede Zeile einmal bei 100 px; alle Breiten wachsen mit
+   * der Schriftgröße, der Rest ist Dreisatz. Zuletzt stehen die beiden
+   * Größen als `--klein` und `--gross` am Block: Daran richtet das CSS die
+   * rechte Spalte an der Schrift aus. Läuft beim Aufbau, bei
+   * Größenänderung, nach dem Laden der Schrift und nach jedem
+   * Seitenwechsel.
    */
+  const zeichner = document.createElement('canvas').getContext('2d');
+
   function titelFuellen() {
     const titel = document.querySelector<HTMLElement>('[data-willkommentitel]');
     const inhalt = titel?.parentElement;
-    if (!titel || !inhalt) return;
-    const zeilen = [...titel.querySelectorAll<HTMLElement>('[data-zeile]')];
-    zeilen.forEach((z) => z.style.removeProperty('font-size'));
+    const gross = titel?.querySelector<HTMLElement>('.willkommen__gross');
+    const klein = titel?.querySelector<HTMLElement>('.willkommen__klein');
+    if (!titel || !inhalt || !gross) return;
+    for (const z of [klein, gross]) {
+      z?.style.removeProperty('font-size');
+      z?.style.removeProperty('margin-left');
+    }
     const handy = window.matchMedia('(max-width: 767px)').matches;
-    const gestapelt = window.matchMedia('(max-width: 1099px)').matches;
+    const gestapelt = window.matchMedia('(max-width: 991px)').matches;
 
-    /* Wie breit die Schrift einer Zeile ist — nicht ihr Kasten, der auf
-       mittleren Fenstern breiter sein kann als die Zeile */
-    const schriftbreite = (z: HTMLElement) => {
-      z.style.width = 'max-content';
-      const breite = z.getBoundingClientRect().width;
-      z.style.removeProperty('width');
-      return breite;
-    };
-
-    const einpassen = (z: HTMLElement, platz: number) => {
+    /** Maße einer Zeile je Pixel Schriftgröße: Kasten, Buchstaben und
+        das Fleisch links und rechts davon. Gemessen bei 100 px. */
+    const masse = (z: HTMLElement) => {
       z.style.fontSize = '100px';
-      const noetig = schriftbreite(z);
-      z.style.fontSize = noetig > 0 ? `${Math.floor(((100 * platz) / noetig) * 100) / 100}px` : '';
+      z.style.width = 'max-content';
+      const kasten = z.getBoundingClientRect().width;
+      z.style.removeProperty('width');
+      const st = getComputedStyle(z);
+      const text = (z.textContent ?? '').trim();
+      let links = 0;
+      let rechts = 0;
+      if (zeichner && text) {
+        zeichner.font = `${st.fontWeight} 100px ${st.fontFamily}`;
+        const erstes = zeichner.measureText(text[0]);
+        const letztes = zeichner.measureText(text[text.length - 1]);
+        links = -erstes.actualBoundingBoxLeft;
+        /* Die Sperrung steht auch hinter dem letzten Zeichen im Kasten */
+        rechts = letztes.width - letztes.actualBoundingBoxRight + (parseFloat(st.letterSpacing) || 0);
+      }
+      return { kasten: kasten / 100, links: links / 100, rechts: rechts / 100, zeichen: (kasten - links - rechts) / 100 };
     };
 
-    const gross = titel.querySelector<HTMLElement>('.willkommen__gross');
-    const klein = titel.querySelector<HTMLElement>('.willkommen__klein');
+    const g = masse(gross);
+    const k = klein ? masse(klein) : g;
 
+    let groesseKlein: number;
     if (gestapelt) {
-      /* Untereinander: beide Zeilen auf die volle Breite, auf mittleren
-         Fenstern höchstens 46 rem */
+      /* Untereinander: die kleine Zeile über die volle Breite, auf
+         mittleren Fenstern höchstens 46 rem */
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const platz = Math.floor(handy ? titel.clientWidth : Math.min(titel.clientWidth, 46 * rem));
-      if (platz) zeilen.forEach((z) => einpassen(z, platz));
+      groesseKlein = platz / k.kasten;
       inhalt.style.setProperty('--titelbreite', `${platz}px`);
     } else {
-      /* Nebeneinander: Wird es eng, verkleinert sich die große Zeile, bis
-         die rechte Spalte daneben Platz hat */
-      const rechts = inhalt.querySelector<HTMLElement>('.willkommen__rechts');
+      /* Nebeneinander: die große Zeile in ihrer Größe aus dem Token, die
+         kleine mit gleich breitem Kasten */
       inhalt.style.removeProperty('--titelbreite');
-      if (gross) {
-        if (klein) klein.style.fontSize = '1px';
-        /* Gemessen wird ab der Größe aus dem Token, nicht ab der Schätzung im CSS */
-        gross.style.fontSize = 'var(--text-willkommen)';
-        const daneben = rechts ? rechts.getBoundingClientRect().width + (parseFloat(getComputedStyle(rechts).marginLeft) || 0) : 0;
-        const frei = Math.floor(inhalt.clientWidth - daneben);
-        if (schriftbreite(gross) > frei && frei > 0) einpassen(gross, frei);
-      }
-      /* Die kleine Zeile genau so breit wie die große */
-      if (klein) {
-        const platz = gross ? schriftbreite(gross) : titel.clientWidth;
-        if (platz) einpassen(klein, platz);
-        else klein.style.removeProperty('font-size');
+      gross.style.fontSize = 'var(--text-willkommen)';
+      groesseKlein = (parseFloat(getComputedStyle(gross).fontSize) * g.kasten) / k.kasten;
+    }
+
+    /* Die große so groß, dass ihre Buchstaben so weit reichen wie die der
+       kleinen; links rückt sie um den Unterschied im Fleisch */
+    let groesseGross = (groesseKlein * k.zeichen) / g.zeichen;
+
+    if (!gestapelt) {
+      /* Wird es eng, werden beide kleiner, bis die Knöpfe daneben Platz haben */
+      const rechts = inhalt.querySelector<HTMLElement>('.willkommen__rechts');
+      const daneben = rechts ? rechts.getBoundingClientRect().width + (parseFloat(getComputedStyle(rechts).marginLeft) || 0) : 0;
+      const frei = inhalt.clientWidth - daneben;
+      const breite = groesseKlein * (k.links + k.zeichen) + Math.max(groesseKlein * k.rechts, groesseGross * g.rechts);
+      if (frei > 0 && breite > frei) {
+        groesseKlein *= frei / breite;
+        groesseGross *= frei / breite;
       }
     }
 
+    const px = (n: number) => `${Math.floor(n * 100) / 100}px`;
+    if (klein) klein.style.fontSize = px(groesseKlein);
+    gross.style.fontSize = px(groesseGross);
+    gross.style.marginLeft = px(groesseKlein * k.links - groesseGross * g.links);
+
     /* Die Größen für die Ausrichtung der rechten Spalte (CSS) */
     if (klein) inhalt.style.setProperty('--klein', getComputedStyle(klein).fontSize);
-    if (gross) inhalt.style.setProperty('--gross', getComputedStyle(gross).fontSize);
+    inhalt.style.setProperty('--gross', getComputedStyle(gross).fontSize);
   }
 
   let angemeldet = false;
