@@ -1,6 +1,6 @@
 {
   "_hinweis_fuer_die_redaktion": "Offene Stellen. Ist keine Stelle aktiv, blendet sich der gesamte Bereich auf der Seite automatisch aus.",
-  "titel": "Wir suchen Verstärkung",
+  "titel": "Wir suchen zahnärztliche Verstärkung!",
   "einleitung": "Sie möchten Teil unseres Teams werden? Wir freuen uns auf Ihre Bewerbung.",
   "eintraege": [
     {
@@ -21,6 +21,16 @@
       "umfang": "Teilzeit ab 20 Stunden · nach Vereinbarung",
       "beschreibung": "<p>Die Prophylaxe ist bei uns kein Nebenschauplatz, sondern das Herz der Behandlung: Wir wollen die eigenen Zähne unserer Patientinnen und Patienten so lange wie möglich erhalten. Dafür suchen wir Verstärkung in unserem Prophylaxezimmer.</p><h3>Ihre Aufgaben</h3><ul><li>Professionelle Zahnreinigung und häusliche Mundhygieneberatung</li><li>Individualprophylaxe bei Kindern und Jugendlichen</li><li>Begleitende Behandlung bei Parodontitis in Abstimmung mit den Behandlerinnen und Behandlern</li><li>Eigene Terminplanung in Ihrem Zimmer</li></ul><h3>Was Sie mitbringen</h3><ul><li>Eine Weiterbildung zur ZMP oder Dentalhygienikerin (m/w/d)</li><li>Alternativ: Sie sind ZFA und möchten die Weiterbildung machen — wir unterstützen Sie dabei</li><li>Geduld und ein gutes Gespür für Menschen, die Angst vor der Behandlung haben</li></ul><h3>Was wir bieten</h3><ul><li>Teilzeit ab zwanzig Stunden, die Tage legen wir gemeinsam fest</li><li>Ein eigenes, vollständig ausgestattetes Prophylaxezimmer</li><li>Ausreichend Zeit pro Termin — wir takten bewusst nicht eng</li><li>Übernahme der Kosten für die Weiterbildung zur ZMP</li><li>Parkplätze direkt vor der Praxis</li></ul><p>Rufen Sie uns gern an, bevor Sie schreiben — dann klären sich die meisten Fragen schon am Telefon.</p>",
       "ansprechpartner": "Dr. Sarah Buchgeister-Nold · 07245 7171 · info@dres-nold.de",
+      "pdf_datei": ""
+    },
+    {
+      "id": "a",
+      "aktiv": true,
+      "position": 3,
+      "titel": "Angestellte/r Zahnärztin/arzt",
+      "umfang": "Teil- oder Vollzeit",
+      "beschreibung": "",
+      "ansprechpartner": "",
       "pdf_datei": ""
     }
   ]
