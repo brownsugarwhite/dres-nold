@@ -5,7 +5,7 @@
   "eintraege": [
     {
       "id": "zahnmedizinische-fachangestellte",
-      "aktiv": true,
+      "aktiv": false,
       "position": 1,
       "titel": "Zahnmedizinische Fachangestellte (m/w/d)",
       "umfang": "Vollzeit oder Teilzeit · ab sofort",
@@ -15,7 +15,7 @@
     },
     {
       "id": "prophylaxe-zmp",
-      "aktiv": true,
+      "aktiv": false,
       "position": 2,
       "titel": "Prophylaxeassistentin / Dentalhygienikerin (m/w/d)",
       "umfang": "Teilzeit ab 20 Stunden · nach Vereinbarung",

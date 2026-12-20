@@ -106,7 +106,7 @@
       "name": "Elif",
       "funktion": "Auszubildende",
       "taetigkeiten": [
-        "Zahnärztliche & Kieferorthopädische Assistenz"
+        "Zahnärztliche & kieferorthopädische Assistenz"
       ],
       "foto": "/bilder/team/elif.webp",
       "foto_alt": "",
@@ -155,8 +155,7 @@
       "funktion": "Zahnmedizinische Fachangestellte",
       "taetigkeiten": [
         "Zahnärztliche Assistenz",
-        "Prophylaxe",
-        "Qualitätsmanagement"
+        "Prophylaxe"
       ],
       "foto": "/bilder/team/karolin.webp",
       "foto_alt": "",
@@ -272,8 +271,7 @@
       "name": "Rebecca",
       "funktion": "Rezeption & Verwaltung",
       "taetigkeiten": [
-        "Zahnmedizinische und kieferorthopädische Verwaltung",
-        "Zahnärztliche Abrechnung"
+        "Zahnmedizinische und kieferorthopädische Verwaltung"
       ],
       "foto": "/bilder/team/rebecca.jpg",
       "foto_alt": ""
