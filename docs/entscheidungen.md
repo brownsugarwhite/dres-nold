@@ -4055,3 +4055,44 @@ Breite ausfüllen; aktuell springt es vor und nach dem Morph leicht."
     Karte, im letzten höchstens 0,4 px neben dem Bild auf der Seite.
   - Auf einem echten iPhone ist das nicht geprüft; dort bitte einmal
     anschauen.
+
+## Morph auf dem iPhone: Bild im Rahmen versetzt, Sprung am Ende (20. Dezember 2026, Nachtrag)
+
+Florian: „Es springt immer noch auf Mobile Safari, nach dem Morph hin
+und zurück. Der Rahmen des Bildes selbst morpht korrekt, nur der Inhalt
+ist versetzt und springt dann."
+
+- **Ursache:** Die Vergrößerung der Aufnahme (`--morph-zoom`) lief als
+  `transform`-Animation, die Aufnahme stand mit `top: 50%` und
+  `translate: 0 -50%` senkrecht mittig. Eine `transform`-Animation spielt
+  Safari auf dem iPhone selbst ab (beschleunigt) und rechnet das
+  `translate` dafür **einmal zu Beginn in Pixel** um. Die Aufnahme wächst
+  und schrumpft aber mit ihrer Hülle — das umgerechnete Maß stimmte am
+  Ende nicht mehr. Hin stand das Bild im richtigen Rahmen 8 bis 10 px zu
+  tief, zurück 10 px zu hoch; oben bzw. unten schaute die Karte darunter
+  hervor (auf Florians Bildschirmfoto die Haare des Jungen). Nach dem
+  Übergang sprang das echte Bild an seinen Platz.
+- **Nicht** zu sehen in Chromium, im WebKit von Playwright auf dem Mac
+  und auch nicht im iOS-Simulator, solange der Übergang angehalten wird
+  — angehaltene Animationen rechnet Safari selbst, Bild für Bild. Erst
+  eine Bildschirmaufnahme des laufenden Übergangs im iOS-Simulator zeigte
+  den Versatz, genau wie auf dem iPhone.
+- **Lösung:** Die Vergrößerung läuft über Breite und Lage der Aufnahme
+  (`width`, `left`), nicht über `transform` (`styles/uebergaenge.css`,
+  `uebergang-bild-heran` / `-nach`). Die Wirkung ist dieselbe — um die
+  Mitte vergrößert —, aber Breite und Lage rechnet der Browser in jedem
+  Bild neu, genau wie die Größe der Hülle. Die Mittigstellung mit
+  `translate` bleibt; ohne `transform`-Animation wird nichts mehr
+  vorab umgerechnet.
+- **Nachgemessen:**
+  - iOS-Simulator (iPhone 17, Safari 27), Bild für Bild aus der
+    Bildschirmaufnahme: vorher am Ende +7,7 px (hin) und −10,0 px
+    (zurück), jetzt über den ganzen Weg höchstens 1 px, am Ende 0.
+  - Chromium und WebKit bei 390, 900 und 1440 px, hin und zurück, für
+    „Atmung & Schlaf" und die Neuigkeit: Rahmen und Bild im ersten und
+    letzten Bild des Übergangs höchstens 0,5 px neben Karte bzw. Seite,
+    Vergrößerung wie auf der Karte (Abweichung ≤ 0,1 px).
+- Verworfen: mittig stellen über `margin-block: auto` statt `translate`
+  (behob es ebenfalls). Ist die Aufnahme höher als ihr Rahmen, hängt
+  das Ergebnis davon ab, wie der Browser negative automatische Ränder
+  auslegt — `translate` zentriert überall gleich.

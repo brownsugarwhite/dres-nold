@@ -254,7 +254,8 @@ html[data-rueckmorph]::view-transition-old(.symbol) { animation: none; opacity: 
       über den Scrollweg vergrößert (bis etwa 1,13), auf der
       Beitragsseite nicht. Wie weit, misst scripts/uebergaenge.ts;
       der Wert ist immer ≥ 1, verkleinert wird nie — sonst träte unter
-      der Aufnahme die Hülle hervor.
+      der Aufnahme die Hülle hervor. Vergrößert wird über Breite und
+      Lage, nicht über `transform` (siehe bei den Keyframes unten).
 
    Beides zusammen heißt: Das erste Bild des Übergangs ist genau das
    letzte davor, das letzte genau das erste danach. Dazwischen bewegt
@@ -281,14 +282,41 @@ html[data-rueckmorph]::view-transition-old(.symbol) { animation: none; opacity: 
   translate: 0 -50%;
 }
 
+/* Die Vergrößerung läuft über Breite und Lage, NICHT über `transform`
+   (Florian, 20. Dezember 2026): Eine `transform`-Animation spielt
+   Safari auf dem iPhone selbst ab und rechnet dafür das `translate: 0
+   -50%` von oben ein einziges Mal, zu Beginn, in Pixel um. Die Aufnahme
+   wächst und schrumpft aber mit der Hülle — am Ende stand das Bild im
+   richtigen Rahmen um 8 bis 10 px zu tief (hin) bzw. zu hoch (zurück)
+   und sprang danach an seinen Platz. Breite und Lage rechnet der
+   Browser dagegen in jedem Bild neu, genau wie die Größe der Hülle.
+   Wirkung wie vorher: um die Mitte vergrößert, `--morph-zoom` zu
+   Beginn bzw. am Ende. Nachgemessen im iOS-Simulator (Bild für Bild aus
+   einer Bildschirmaufnahme), in Chromium und in WebKit. */
 @keyframes uebergang-bild-heran {
-  from { transform: scale(var(--morph-zoom, 1)); }
-  to { transform: scale(1); }
+  from {
+    width: calc(var(--morph-zoom, 1) * 100%);
+    inline-size: calc(var(--morph-zoom, 1) * 100%);
+    left: calc((1 - var(--morph-zoom, 1)) * 50%);
+  }
+  to {
+    width: 100%;
+    inline-size: 100%;
+    left: 0;
+  }
 }
 
 @keyframes uebergang-bild-nach {
-  from { transform: scale(1); }
-  to { transform: scale(var(--morph-zoom, 1)); }
+  from {
+    width: 100%;
+    inline-size: 100%;
+    left: 0;
+  }
+  to {
+    width: calc(var(--morph-zoom, 1) * 100%);
+    inline-size: calc(var(--morph-zoom, 1) * 100%);
+    left: calc((1 - var(--morph-zoom, 1)) * 50%);
+  }
 }
 
 /* Hinweg: Die Aufnahme der Beitragsseite beginnt im Rahmen der Karte
