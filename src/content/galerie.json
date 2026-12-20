@@ -15,11 +15,11 @@
       "bild": "/bilder/galerie/01.png",
       "alt": "Blick in die Praxisräume",
       "bild_ausschnitt": {
-        "links": 0.1273,
+        "links": 0,
         "oben": 0,
-        "breite": 0.75,
+        "breite": 1,
         "hoehe": 1,
-        "format": 1.3333
+        "format": 1.7778
       }
     },
     {
