@@ -3645,15 +3645,22 @@ einer Komponente, sondern `@media (scripting: none)` in ihrem Stil.**
 die ganze Seite: vorher 86 bzw. 118 Stellen, an denen Logo oder Hinweis
 einen Inhaltskasten überdecken, nachher keine. Ohne JavaScript ebenso
 keine. Mit normaler Bewegung sind die Vergleichsaufnahmen
-(`tests/aufnahmen.mjs`: Desktop, Tablet, Handy, 42 Bilder) und
+(`tests/aufnahmen.mjs`: Desktop, Tablet, Handy, 38 Bilder) und
 20 Zwischenstellen der Logo-Auflösung pixelgleich. Der Clip am Verlauf
 ist unberührt.
 
-**Offen:** Bei reduzierter Bewegung führt „Sprechstunden" (Symbolleiste
-und Menü) ins Leere. `zielTiefe('#oz_anchor')` in `scripts/anker.ts`
-rechnet immer mit der Fahrt der Karte (2354 px bei 1440 × 900), auch
-wenn sie ruhig im Fluss steht (jetzt bei 900 px). Der Fehler ist älter
-als diese Änderung.
+**„Sprechstunden" führte ins Leere** (älter, am selben Tag behoben): Bei
+reduzierter Bewegung landeten Symbolleiste, Menü und `/#oz_anchor` weit
+hinter der Karte. `zielTiefe('#oz_anchor')` in `scripts/anker.ts`
+rechnete immer mit der Ruhelage ihrer Fahrt (2354 px bei 1440 × 900),
+auch wenn sie ruhig im Fluss steht (bei 900 px).
+- Jetzt wird die Karte dort gemessen wie jede andere Marke. Sie steht
+  nach dem Sprung 96 px unter dem Fensterrand (Kopfleiste plus Luft), auf
+  Desktop und Handy, auch von einer Unterseite aus.
+- Mit Bewegung bleibt der Sprung, wie er war.
+- `tests/verhalten.mjs` prüft jetzt bei reduzierter Bewegung beides: das
+  Logo über die ganze Seite und den Sprung. Gegen den alten Stand
+  schlagen beide Prüfungen an.
 
 ## Pfade mit Leerzeichen (20. Dezember 2026)
 

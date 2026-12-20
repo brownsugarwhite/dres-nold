@@ -10,6 +10,8 @@
  *               zwei Fensterhöhen still, mit voll ausgefahrenem Zipfel.
  *               Genau dorthin wird gescrollt: knapp vor den Punkt, an
  *               dem er sich wieder einzieht und die Leisten tauschen.
+ *               Bei reduzierter Bewegung steht die Karte ruhig im Fluss
+ *               und wird gemessen wie jede andere Marke.
  *   #praxis     Begrüßung und Bilderband liegen auf dem Desktop ebenfalls
  *   #galerie    in dieser Karte — dort werden sie in eine Scrolltiefe
  *               umgerechnet (siehe `tiefeInKarte`), statt gemessen zu
@@ -115,7 +117,14 @@ export function zielTiefe(hash: string): number | null {
   if (!id || id === 'start') return 0;
 
   if (id === 'oz_anchor') {
-    return document.getElementById('oz_anchor') ? ozRuhe() : null;
+    const karte = document.getElementById('oz_anchor');
+    if (!karte) return null;
+    /* Ohne Bewegung fährt die Karte nicht herein, sondern steht ruhig im
+       Fluss unter dem Logo — dann wird sie gemessen wie jede andere
+       Marke. Bis zum 20. Dezember 2026 galt auch dort die Ruhelage der
+       Fahrt, gut zweieinhalb Fensterhöhen tief: „Sprechstunden" landete
+       weit hinter der Karte. */
+    return wenigerBewegung() ? tiefeVon(karte) : ozRuhe();
   }
 
   const element = document.getElementById(id);

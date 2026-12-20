@@ -270,6 +270,52 @@ for (const breite of [360, 414, 600, 768, 991, 992, 1024, 1280, 1920]) {
   await seite.context().close();
 }
 
+/* ---------- Bewegung reduzieren ----------
+   Logo und Sprechstunden stehen ruhig untereinander (docs/entscheidungen.md,
+   20. Dezember 2026): Das Logo ist der erste Bildschirm, scrollt mit weg
+   und liegt nie über dem Inhalt; „Sprechstunden" führt zur Karte. */
+for (const groesse of ['desktop', 'handy']) {
+  const seite = await seiteOeffnen(browser, groesse, { reducedMotion: 'reduce' });
+  await seite.goto(`${adresse}/`, { waitUntil: 'networkidle' });
+  await seite.waitForTimeout(500);
+  // Die ganze Seite in Viertel-Fensterhöhen: Wo das Logo steht, steht kein Inhalt
+  const ueber = await seite.evaluate(() => {
+    const bereich = document.querySelector('[data-startbereich]');
+    const logo = document.querySelector('.logo__kontur');
+    const inhalt = [...document.querySelectorAll('.ozblase__flaeche, main > .startblock > *, .fuss')];
+    const funde = [];
+    for (let y = 0; y <= document.documentElement.scrollHeight; y += innerHeight / 4) {
+      window.scrollTo(0, y);
+      const l = logo.getBoundingClientRect();
+      if (getComputedStyle(bereich).visibility === 'hidden' || l.bottom <= 0 || l.top >= innerHeight) continue;
+      for (const e of inhalt) {
+        const r = e.getBoundingClientRect();
+        const schnitt = Math.min(r.bottom, l.bottom) - Math.max(r.top, l.top) > 1 && Math.min(r.right, l.right) - Math.max(r.left, l.left) > 1;
+        if (schnitt) funde.push(`${Math.round(scrollY)} px: ${e.id || e.className.split(' ')[0]}`);
+      }
+    }
+    return funde;
+  });
+  pruefen(ueber.length === 0, `Bewegung reduzieren (${groesse}): Das Logo liegt nie über dem Inhalt`, ueber.slice(0, 3).join(', '));
+
+  await seite.evaluate(() => window.scrollTo(0, 0));
+  await seite.locator('.fussknopf[data-punkt="zeiten"]:visible').first().click();
+  await seite.waitForTimeout(400);
+  const lage = await markenLage(seite, 'oz_anchor');
+  pruefen(lage !== null && lage > 60 && lage < 140, `Bewegung reduzieren (${groesse}): „Sprechstunden" führt zur Karte`, `${lage} px`);
+
+  if (groesse === 'desktop') {
+    // Von einer Unterseite aus: Seitenwechsel, dann an die Karte
+    await seite.goto(`${adresse}/leistungen/prophylaxe/`, { waitUntil: 'networkidle' });
+    await seite.locator('.kopfleiste a.menuepunkt', { hasText: 'Sprechstunden' }).click();
+    await seite.waitForURL(/\/#oz_anchor$/);
+    await seite.waitForTimeout(800);
+    const lage2 = await markenLage(seite, 'oz_anchor');
+    pruefen(lage2 !== null && lage2 > 60 && lage2 < 140, 'Bewegung reduzieren: Von einer Leistungsseite zu den Sprechstunden', `${lage2} px`);
+  }
+  await seite.context().close();
+}
+
 await browser.close();
 schliessen();
 console.log(fehler ? `\n${fehler} Prüfung(en) fehlgeschlagen` : '\nAlles in Ordnung.');
