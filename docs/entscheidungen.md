@@ -4096,3 +4096,28 @@ ist versetzt und springt dann."
   (behob es ebenfalls). Ist die Aufnahme höher als ihr Rahmen, hängt
   das Ergebnis davon ab, wie der Browser negative automatische Ränder
   auslegt — `translate` zentriert überall gleich.
+
+### Nachtrag: Rückweg — Karte landete 16 px zu tief
+
+- Aus dem Protokoll von Florians iPhone (Testseite im WLAN, Safari 26.3):
+  Auf dem Rückweg setzte der Morph die Karte richtig ab, die echte Karte
+  stand danach aber 16 px tiefer und sprang — ab dem zweiten Rückweg,
+  wenn man auf einer Unterseite eingestiegen war (drei von vier Malen).
+- **Ursache:** Auf dem iPhone kommt `astro:page-load` erst nach der
+  Aufnahme der neuen Seite. Dann passt die Begrüßung ihre Überschrift an
+  (`titelFuellen`) und wird auf Handys etwa 15 px höher; alles darunter
+  rückt nach, auch die Karte. `scripts/uebergaenge.ts` prüfte in
+  `astro:page-load`, ob die Karte noch mittig steht — ob vor oder nach
+  der Begrüßung, hing an der Seite, auf der man eingestiegen war. Safari
+  26 gleicht solche Verschiebungen nicht von selbst aus (kein
+  Scroll-Anchoring).
+- **Lösung:** `karteFesthalten()` hält die Karte bis zum Ende des Morphs
+  an dem Platz, an dem sie aufgenommen wurde: Bild für Bild nachsehen und
+  die Seite um den Versatz nachschieben. Zu sehen ist davon nichts, denn
+  während des Übergangs zeigt der Browser nur Aufnahmen. Greift der
+  Besucher ein (Finger, Rad, Taste, Maus), hört es sofort auf.
+- **Nachgemessen** in Chromium und WebKit unter den Bedingungen des
+  iPhones (page-load nach der Aufnahme, ohne Scroll-Anchoring), Einstieg
+  auf der Unterseite und auf der Startseite, für „Atmung & Schlaf" und
+  die Neuigkeit: vorher ab dem zweiten Rückweg 15–16 px, jetzt höchstens
+  0,3 px. Der Morph selbst unverändert (Anfang und Ende ≤ 0,5 px).

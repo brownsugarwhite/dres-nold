@@ -47,11 +47,12 @@ type VorTausch = Event & { newDocument: Document; viewTransition?: ViewTransitio
  *
  *   1. altes Bild aufnehmen
  *   2. Seite austauschen  → hier meldet Astro `astro:after-swap`,
- *                           gleich darauf `astro:page-load`
+ *                           meist gleich darauf `astro:page-load`
  *   3. neues Bild aufnehmen
  *   4. bewegen
  *
- * `astro:page-load` kommt also noch VOR Schritt 3. Wer dort aufräumt,
+ * `astro:page-load` kommt also oft noch VOR Schritt 3 (auf dem iPhone
+ * erst danach, siehe `karteFesthalten`). Wer dort aufräumt,
  * nimmt der Zielkachel ihren Übergangsnamen, bevor das neue Bild
  * aufgenommen ist — dann gibt es kein Gegenstück mehr und der Rückweg
  * bricht mitten in der Bewegung ab. Deshalb wird erst aufgeräumt, wenn
@@ -221,6 +222,62 @@ document.addEventListener('astro:before-preparation', (ereignis) => {
 /** Soll die Zielkarte des Rückwegs mittig gestellt werden? (Schließen-Kreuz) */
 let zielMittig = false;
 
+/** Der laufende Übergang (aus `astro:before-swap`), solange er läuft */
+let laufenderWechsel: ViewTransition | null = null;
+
+/** Ein Schritt von `karteFesthalten` — außerhalb eines Rückwegs ohne Wirkung */
+let nachschieben = () => {};
+
+/**
+ * Die Zielkarte des Rückwegs festhalten, bis der Morph vorbei ist.
+ *
+ * Der Morph setzt die Karte dort ab, wo sie stand, als der Browser die
+ * neue Seite aufnahm. Auf dem iPhone kommt `astro:page-load` aber erst
+ * NACH dieser Aufnahme, und was die Komponenten dann noch einrichten,
+ * verschiebt die Seite unter der stehenden Aufnahme: Die Begrüßung passt
+ * ihre Überschrift an und wird auf Handys etwa 15 px höher. Die echte
+ * Karte stand danach um so viel tiefer, als der Morph sie absetzte, und
+ * sprang (Florian, 20. Dezember 2026 — vor allem, wer auf einer Unterseite
+ * eingestiegen war: Dann prüfte `astro:page-load` hier, bevor die
+ * Begrüßung gewachsen war). Safari gleicht so etwas nicht von selbst aus.
+ *
+ * Darum wird bis zum Ende des Übergangs Bild für Bild nachgesehen und
+ * die Seite um den Versatz nachgeschoben. Zu sehen ist davon nichts:
+ * Während des Übergangs zeigt der Browser nur die Aufnahmen. Greift der
+ * Besucher selbst ein (Finger, Rad, Taste, Maus), hört es sofort auf —
+ * wie beim sanften Scrollen zu einer Sprungmarke (scripts/anker.ts).
+ */
+function karteFesthalten(karte: HTMLElement) {
+  const wechsel = laufenderWechsel;
+  if (!wechsel) return;
+  const ziel = karte.getBoundingClientRect().top;
+  let aktiv = true;
+  const eingriffe = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+  const aufhoeren = () => {
+    aktiv = false;
+    for (const art of eingriffe) window.removeEventListener(art, aufhoeren);
+  };
+  for (const art of eingriffe) window.addEventListener(art, aufhoeren, { passive: true });
+
+  nachschieben = () => {
+    if (!aktiv || !karte.isConnected) return;
+    const versatz = karte.getBoundingClientRect().top - ziel;
+    if (Math.abs(versatz) > 0.5) window.scrollBy({ top: versatz, behavior: 'instant' as ScrollBehavior });
+  };
+  const schritt = () => {
+    if (!aktiv) return;
+    nachschieben();
+    requestAnimationFrame(schritt);
+  };
+  requestAnimationFrame(schritt);
+
+  wechsel.finished.catch(() => undefined).finally(() => {
+    nachschieben();
+    aufhoeren();
+    nachschieben = () => {};
+  });
+}
+
 /* Nach dem Tausch: die Karte der zuletzt offenen Leistung mittig
    stellen — noch bevor der Browser das neue Bild aufnimmt, damit der
    Morph dort endet, wo die Karte dann steht. */
@@ -254,6 +311,7 @@ document.addEventListener('astro:after-swap', () => {
 
   if (!zielMittig) {
     zoomMerken(document.documentElement, Math.max(1, bildZoomDanach(karte)));
+    karteFesthalten(karte);
     return;
   }
 
@@ -270,6 +328,9 @@ document.addEventListener('astro:after-swap', () => {
      folgt in `astro:page-load` — dann steht das Bild an seinem Platz
      und die Seite hat sich gesetzt. */
   zoomMerken(document.documentElement, Math.max(1, bildZoomDanach(karte)));
+  /* Hier steht die Karte so, wie sie gleich aufgenommen wird — und so
+     bleibt sie stehen, bis der Morph vorbei ist */
+  karteFesthalten(karte);
 });
 
 /* Astro tauscht beim Wechsel das ganze Dokument aus — die Richtung des
@@ -303,26 +364,26 @@ document.addEventListener('astro:before-swap', (ereignis) => {
   const wechsel = e.viewTransition;
   if (!wechsel) return;
   uebergangLaeuft = true;
+  laufenderWechsel = wechsel;
   wechsel.finished.catch(() => { /* abgebrochen: trotzdem aufräumen */ }).finally(() => {
     uebergangLaeuft = false;
+    laufenderWechsel = null;
     kennzeichenAbraeumen();
   });
 });
 
 document.addEventListener('astro:page-load', () => {
-  /* Letzter Moment vor der neuen Momentaufnahme: Jetzt steht die Seite,
-     und die Vergrößerung des Bildes lässt sich genau bestimmen. Auf
-     dem Rückweg ist das der Wert, der den Sprung verhindert. */
+  /* Jetzt steht die Seite, und die Vergrößerung des Bildes lässt sich
+     genau bestimmen — auf dem Rückweg der Wert, der den Sprung
+     verhindert. In Chromium kommt page-load meist noch vor der Aufnahme
+     der neuen Seite, auf dem iPhone erst danach. Hat ein
+     Komponentenskript die Seite schon verschoben, holt `nachschieben()`
+     die Karte vorher an ihren Platz zurück (siehe `karteFesthalten`). */
   if (uebergangLaeuft && document.documentElement.dataset.rueckmorph) {
     const karte = document.querySelector<HTMLElement>('[data-karte][data-morph]');
     if (karte) {
+      nachschieben();
       zoomMerken(document.documentElement, Math.max(1, bildZoomDanach(karte)));
-      /* Hat ein Komponentenskript die Seite seither noch verschoben
-         (Schriften, Nachmessen), sitzt die Kachel nicht mehr mittig —
-         dann nachstellen, aber nur bei echtem Versatz */
-      const r = karte.getBoundingClientRect();
-      const mitte = (window.innerHeight - r.height) / 2;
-      if (zielMittig && Math.abs(r.top - mitte) > 4) karteMittigStellen(karte);
     }
   }
 
