@@ -210,7 +210,7 @@ src/
   server/       Gemeinsamer Code der Functions (GitHub-API, Access-Prüfung)
   lib/          Gemeinsame Logik: Seitenaufbau und Menü (aufbau.ts), Verweise, Textprüfung, Silbentrennung, Plätze und Formate der Bilder (zuschnitt.ts)
   styles/       tokens.css (Gestaltungswerte) + globale Stile + Übergänge
-  scripts/      Animationen, Übergänge, sanftes Scrollen, Bildlauf — ohne Bibliotheken
+  scripts/      Animationen, Übergänge, sanftes Scrollen, Bildlauf, Vorladen der Bilder — ohne Bibliotheken
 public/
   bilder/       Fotos (werden beim Build automatisch optimiert)
   dokumente/    Dateien zum Download

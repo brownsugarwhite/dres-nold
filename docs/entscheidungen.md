@@ -4180,3 +4180,59 @@ Florian:
   In Chromium wurde sie auf dem Desktop deutlich unschärfer, messbar
   flüssiger wurde nichts; WebKit zeichnet sie ohnehin neu.
 
+## Bilderband, erster Aufruf, Sprechstunden auf dem Desktop (20. Dezember 2026, abends)
+
+Florian:
+- „Auf Mobile beim Slider blitzt es immer bei genau diesem Bild kurz
+  weiß auf, wenn ich den Slider anschubse." (Bildschirmfoto: Zähler
+  06 / 06, im Rahmen die Kopie von Bild 1, links noch Bild 6.)
+- „Kannst du nochmal alles durchgehen und dafür sorgen, dass alle
+  Animationen vom ersten Aufruf an smooth laufen."
+- „Auf Desktop kommen die Öffnungszeiten etwas zu spät hoch. Sie könnten
+  100 px früher erscheinen, dass weniger Weiß zwischen dem Verschwinden
+  des Logos und den Öffnungszeiten entsteht."
+
+**Bilderband** (`components/Galerie.astro`):
+- Das Bild auf dem Foto ist nicht Bild 6, sondern die Kopie von Bild 1
+  dahinter — genau dort endet eine Runde. Beim Anschubsen über das
+  Rundenende springt das Band von der Kopie zurück auf das Original.
+- Alle Bilder trugen `loading="lazy"`; der Browser holte jedes erst
+  kurz bevor es ins Bild kam. Wer erst später zum Band scrollte, hatte
+  die Originale 1–4 nie geladen (nachgemessen in WebKit: 8 von 12
+  geladen). Das Original von Bild 1 kam beim Schubs schlagartig ins
+  Bild und war auf dem iPhone noch leer.
+- Jetzt lädt und dekodiert die Seite alle Bilder des Bands zusammen,
+  sobald der Bereich naht (`data-vorladen`, siehe unten): 12 von 12,
+  in Chromium und WebKit.
+- Im iOS-Simulator ließ sich das Aufblitzen nicht nachstellen — dort
+  lädt alles schnell genug. Bitte auf dem iPhone prüfen.
+
+**Erster Aufruf** (`scripts/vorladen.ts`, eingebunden in
+`layouts/Basis.astro`):
+- Jedes Bild mit `loading="lazy"` wird zwei Fensterhöhen im Voraus
+  geholt und nebenher dekodiert (`decode()`); Bereiche mit
+  `data-vorladen` kommen als Ganzes dran. Ohne JavaScript bleibt es beim
+  gewöhnlichen Nachladen.
+- Grund: Die Karten der Beiträge dekodieren ihr Bild synchron
+  (`decoding="sync"`, damit es im Morph nie weiß ist). Beim ersten
+  Aufruf geschah das genau dann, wenn sie beim Scrollen ins Bild kamen —
+  mitten in den Animationen.
+- Nachgemessen im iOS-Simulator (Safari 27, ohne Cache), die ganze
+  Startseite mit 1500 px/s herunter, je dreimal: ohne Vorladen 3–7
+  Bilder über 25 ms (zusammen 112–563 ms, einmal ein Hänger von 317 ms
+  beim Team), mit Vorladen 1–2 (zusammen 37–68 ms).
+- Geprüft und verworfen: `decoding="sync"` auch am Bilderband. Damit
+  stockte Safari einmal für gut 40 ms, wenn das Band ins Bild kam.
+- Der Leistenwechsel ist es nicht: Stil und Layout kosten dort 1 ms.
+- Bleibt: Kommt eine Beitragskarte zum ersten Mal ins Bild, fällt im
+  Simulator noch ein Bild aus (um 30 ms) — der Preis von `decoding="sync"`
+  für den Morph.
+
+**Sprechstunden auf dem Desktop** (`scripts/scrollwege.ts`,
+`components/Oeffnungszeiten.astro`):
+- Der ganze Ablauf läuft auf dem Desktop (ab 992 px) jetzt 450 statt
+  350 px früher (`ozVorlauf()`, `--oz-vorlauf`); Handys und Tablets
+  bleiben bei 150. Die Karte kommt damit, während das Logo seine letzten
+  Striche auflöst.
+- Nachgesehen bei 1280 × 720 und 1440 × 900: Sie schiebt sich nicht
+  über das Logo.

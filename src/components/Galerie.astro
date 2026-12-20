@@ -24,6 +24,15 @@
  * bewegte Inhalte verlangt.
  *
  * Die Bilder werden doppelt ausgegeben, damit der Übergang nahtlos ist.
+ *
+ * Geladen und dekodiert werden alle Bilder des Bands zusammen, sobald der
+ * Bereich naht (`data-vorladen`, scripts/vorladen.ts). Vorher lud der
+ * Browser jedes einzeln, kurz bevor es ins Bild kam — wer erst später zum
+ * Band scrollte, hatte das Original des ersten Bildes nie geladen. Beim
+ * Anschubsen über das Rundenende sprang das Band genau dorthin, und auf
+ * dem iPhone blitzte es weiß auf (Florian, 20. Dezember 2026).
+ * Bewusst ohne `decoding="sync"`: Damit stockte Safari einmal für gut
+ * 40 ms, wenn das Band ins Bild kam (gemessen im iOS-Simulator).
  */
 import sharp from 'sharp';
 import galerie from '../content/galerie.json';
@@ -52,7 +61,7 @@ const zweistellig = (n: number) => String(n).padStart(2, '0');
 ---
 
 {bilder.length > 0 && (
-  <section class="galerie" id="galerie" aria-label="Einblicke in unsere Praxis" data-galerie>
+  <section class="galerie" id="galerie" aria-label="Einblicke in unsere Praxis" data-galerie data-vorladen>
     <div class="galerie__fenster" data-galeriefenster>
       <div class="galerie__band" data-galerieband>
         {[...bilder, ...bilder].map((b, i) => (

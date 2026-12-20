@@ -31,10 +31,11 @@ import { ausStuetzstellen, type Stuetzstelle } from './easing';
  * kommen früher").
  *
  * Seit dem 27. September 2026 läuft der ganze Ablauf zusätzlich
- * `ozVorlauf()` (150 px, auf dem Desktop seit Oktober 350) früher. Gemessen erreicht die Karte die
- * Unterkante des Logos dann 30 px (375 × 667) bis 330 px (1440 × 900)
- * Scrollweg, nachdem es ganz fort ist — sie schiebt sich also weiter
- * nie darüber.
+ * `ozVorlauf()` (150 px, auf dem Desktop seit Dezember 450) früher. Gemessen erreichte
+ * die Karte die Unterkante des Logos mit 350 px Vorlauf 30 px (375 × 667)
+ * bis 330 px (1440 × 900) Scrollweg, nachdem es ganz fort ist; mit 450 px
+ * sind es auf dem Desktop 100 px weniger — sie schiebt sich also weiter
+ * nie darüber (nachgemessen 20. Dezember 2026, docs/entscheidungen.md).
  */
 export function ozWeg(): number {
   return window.matchMedia('(max-width: 991px)').matches ? 3.6 : 4.2;
@@ -49,12 +50,15 @@ export function ozWeg(): number {
  *
  * Auf dem Desktop seit dem 17. Oktober 2026 weitere 200 px, also 350
  * (Florian: „Das Logo ist schon ganz ausgefadet, wenn die Karte von
- * unten hereinscrollt"). Handys bleiben bei 150 — dort steht die Karte
- * schon heute knapp hinter dem Logo.
+ * unten hereinscrollt"), seit dem 20. Dezember 2026 noch einmal 100 px,
+ * also 450 (Florian: „Sie könnten 100 px früher erscheinen, dass weniger
+ * Weiß zwischen dem Verschwinden des Logos und den Öffnungszeiten
+ * entsteht"). Handys bleiben bei 150 — dort steht die Karte schon knapp
+ * hinter dem Logo.
  * Muss zu `--oz-vorlauf` in Oeffnungszeiten.astro passen.
  */
 export function ozVorlauf(): number {
-  return window.matchMedia('(max-width: 991px)').matches ? 150 : 350;
+  return window.matchMedia('(max-width: 991px)').matches ? 150 : 450;
 }
 
 /** Fortschritt von Ablauf a-19 für einen Bereich, dessen Oberkante
