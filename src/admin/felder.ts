@@ -593,7 +593,7 @@ const ARTEN = [
   { wert: 'kapitel', titel: 'Kapitel', text: 'Eine große Überschrift mit Linie, die ein neues Kapitel beginnt.', skizze: SKIZZEN.kapitel },
 ];
 
-const KNOEPFE: Feld = {
+export const KNOEPFE: Feld = {
   typ: 'eintraege', name: 'knoepfe', label: 'Knöpfe unter dem Abschnitt', einzahl: 'Knopf', titelfeld: 'text', hoechstens: 3,
   felder: [
     { typ: 'text', name: 'text', label: 'Beschriftung', platzhalter: 'z. B. „Termin vereinbaren"' },
@@ -601,7 +601,7 @@ const KNOEPFE: Feld = {
   ],
 };
 
-const SATZ: Feld = { typ: 'text', name: 'knoepfe_text', label: 'Satz über den Knöpfen (freiwillig)', platzhalter: 'z. B. „Mehr dazu erfahren Sie hier:"' };
+export const SATZ: Feld = { typ: 'text', name: 'knoepfe_text', label: 'Satz über den Knöpfen (freiwillig)', platzhalter: 'z. B. „Mehr dazu erfahren Sie hier:"' };
 
 const IM_MENUE: Feld = { typ: 'schalter', name: 'im_menue', label: 'Als Unterpunkt im Menü zeigen', hilfe: 'Braucht eine Überschrift. Ein Klick darauf führt genau hierher.' };
 

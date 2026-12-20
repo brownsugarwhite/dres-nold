@@ -398,12 +398,11 @@ html::view-transition-new(.bild):only-child {
   animation: none;
 }
 
-/* --- Die Randverläufe: stehen still, über der Karte ----------------
+/* --- Die Randverläufe: stehen still, unter den Leisten -------------
    Beide Seiten haben sie (layouts/Basis.astro); als eigene Ebenen
-   bleiben sie während des Wechsels einfach stehen, über der wachsenden
-   Karte (90) und unter den Leisten (Florian, 27. September 2026 —
-   vorher blendeten sie mit dem Rest der Seite aus und erst nach dem
-   Morph wieder ein). */
+   bleiben sie während des Wechsels einfach stehen (Florian,
+   27. September 2026 — vorher blendeten sie mit dem Rest der Seite aus
+   und erst nach dem Morph wieder ein). */
 ::view-transition-group(rand-oben),
 ::view-transition-group(rand-unten),
 ::view-transition-new(rand-oben),
@@ -411,9 +410,21 @@ html::view-transition-new(.bild):only-child {
   animation: none;
 }
 
-::view-transition-group(rand-oben),
-::view-transition-group(rand-unten) {
+/* Oben über der wachsenden Karte (90), unter der Kopfleiste (100) */
+::view-transition-group(rand-oben) {
   z-index: 95;
+}
+
+/* Unten UNTER der Symbolleiste (80) — wie auf der fertigen Seite, wo der
+   Verlauf eine Ebene unter den Leisten liegt (global.css). Bis zum
+   20. Dezember 2026 stand er wie der obere auf 95, also über der
+   Symbolleiste: Beim Wechsel, etwa per Logo von einer eigenen Seite
+   zurück zur Startseite, lag er sichtbar über ihr und sprang am Ende
+   dahinter („Die Icon-Bar unten muss immer über dem Verlauf liegen").
+   Die wachsende Karte (90) zieht damit auch über den unteren Verlauf —
+   sie soll sich ja vor der Symbolleiste bewegen (siehe oben). */
+::view-transition-group(rand-unten) {
+  z-index: 79;
 }
 
 /* Nur EIN Abbild: Beide Seiten haben den Verlauf, und zwei stehende

@@ -3559,3 +3559,47 @@ reduzieren" (etwa iPhone, Bedienungshilfen) bleibt das große Startlogo
 fest in der Fenstermitte stehen und liegt beim Scrollen über dem Inhalt,
 etwa über der Karte „Atmung & Schlaf" (geprüft auf
 dres-nold.pages.dev, Chromium mit `reducedMotion: 'reduce'`).
+
+### Nachtrag am selben Tag: Formate, Knöpfe, Verlauf im Seitenwechsel
+
+Florian:
+- „Auch beim kurzen Abschnitt sollte man mehr Formate wählen können, und
+  16 : 9 sollte auch immer auswählbar sein."
+- „Kurze Abschnitte sollen auch echte Knöpfe haben. Der Verweis ist nur,
+  wenn es auf sich selbst führt, wie bei Leistung oder Neuigkeiten oder
+  der Vorschau einer eigenen Seite."
+- „Wenn ich von einer eigenen Seite über Klick auf das Logo zurück zur
+  Startseite gehe, liegt der Verlauf unten kurz über der Seite und
+  springt erst nach kurzer Zeit dahinter. Die Icon-Bar unten muss immer
+  über dem Verlauf liegen."
+
+**Formate:**
+- Wo ein Format wählbar ist, ist 16 : 9 dabei: beim Bild neben einem
+  Text, bei den Praxisbildern und beim kurzen Abschnitt. Ein Einzeltest
+  hält das fest.
+- Der kurze Abschnitt hat dieselbe Auswahl wie das Bild neben einem
+  Text, Ausgangslage 16 : 9.
+- Ohne Ausschnitt bleibt seine Fassung die der breiten Ankündigung
+  (`karteBreit`). Mit Ausschnitt nimmt sie den Platz `kurz` (Format des
+  Ausschnitts), und `--bildformat` gibt dem Bild dieses Format.
+
+**Knöpfe statt Verweis:**
+- Der kurze Abschnitt trägt `knoepfe_text` und bis zu drei `knoepfe`
+  (Knopfzeile.astro) wie jeder Abschnitt. `ziel` und `mehr` entfallen.
+- Die Karte ist damit kein Verweis mehr: kein Anheben beim Zeigen,
+  kein Zoom.
+- Der Textverweis „Mehr erfahren ›" bleibt Karten vorbehalten, die zu
+  ihrem eigenen Inhalt führen (Leistung, Beitrag, Ankündigung einer
+  Seite).
+- Der Testabschnitt `noch-ein-test` hatte schon einen Verweis. Er fällt
+  beim nächsten Speichern weg und muss als Knopf neu angelegt werden.
+
+**Verlauf unten im Seitenwechsel:**
+- `rand-unten` stand wie `rand-oben` auf Stufe 95, die Symbolleiste
+  (`nav-unten`) auf 80. Im Übergang lag der Verlauf deshalb über der
+  Leiste und sprang am Ende dahinter, weil er auf der fertigen Seite
+  eine Ebene unter den Leisten liegt.
+- Jetzt liegt er auf 79, unter der Leiste wie auf der Seite. Der obere
+  bleibt auf 95.
+- Die wachsende Karte (90) zieht damit auch über den unteren Verlauf.
+  Sie soll sich ohnehin vor der Symbolleiste bewegen (September).

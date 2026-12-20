@@ -412,7 +412,10 @@ const blogBereich = z.object({
  *               (weiß) oder darunter
  *   kurz        „Kurzer Abschnitt": eine Karte im Format der Ankündigung
  *               einer eigenen Seite — Bild gut über die Hälfte, links
- *               oder rechts, daneben Überschrift, kurzer Text, Verweis
+ *               oder rechts, daneben Überschrift, kurzer Text und bis zu
+ *               drei Knöpfe wie unter jedem Abschnitt. Der Textverweis
+ *               „Mehr erfahren ›" bleibt Karten vorbehalten, die zu
+ *               ihrem eigenen Inhalt führen (Leistung, Beitrag, Seite).
  *
  * Die Felder der jeweils anderen Form bleiben beim Wechsel erhalten.
  */
@@ -429,10 +432,8 @@ const abschnittBereich = z.object({
   bild_alt: text.default(''),
   bild_ausschnitt: ausschnitt.optional(),
   bild_seite: z.enum(['links', 'rechts']).default('links'),
-  /** Wohin die Karte führt; leer: Sie steht nur da */
-  ziel: ziel.default(''),
-  /** Text des Verweises; leer: „Mehr erfahren" */
-  mehr: text.default(''),
+  knoepfe_text: text.default(''),
+  knoepfe,
   abschnitte,
 });
 

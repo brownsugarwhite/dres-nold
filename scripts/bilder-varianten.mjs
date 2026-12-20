@@ -79,7 +79,7 @@ for (const b of bereiche.eintraege) {
     auftraege.push([b.titelbild, b.titelbild_ausschnitt, 'karteBreit'], [b.titelbild, b.titelbild_ausschnitt, 'titelBreit']);
   }
   /* Eigener Abschnitt: die Karte eines kurzen Abschnitts, das Bannerbild */
-  if (b.typ === 'abschnitt' && b.bild) auftraege.push([b.bild, b.bild_ausschnitt, 'karteBreit']);
+  if (b.typ === 'abschnitt' && b.bild) auftraege.push([b.bild, b.bild_ausschnitt, b.bild_ausschnitt ? 'kurz' : 'karteBreit']);
   if (b.typ === 'abschnitt' && b.banner) auftraege.push([b.banner, b.banner_ausschnitt, 'banner']);
   textbilder(b.abschnitte);
 }

@@ -93,6 +93,10 @@ export const PLAETZE = {
   galerie: { format: 0, breite: 1500, hoehe: 1125, mittig: false },
   /** Porträt im Team (Team.astro) */
   team: { format: 3 / 4, breite: 820, mittig: false },
+  /** Bild eines kurzen Abschnitts MIT Ausschnitt (KurzerAbschnitt.astro):
+      im Format, das die Redaktion gewählt hat. Ohne Ausschnitt nimmt die
+      Karte `karteBreit` — 16 : 9 wie die Ankündigung. */
+  kurz: { format: 0, breite: 1600, mittig: false },
   /** Bannerbild über einem eigenen Abschnitt (Banner.astro), über die
       ganze Fensterbreite wie das Gruppenfoto im Team — auf breiten
       Schirmen etwa 5 : 2, auf Handys 1,55 : 1 aus der Mitte */
@@ -139,6 +143,7 @@ export const ZUSCHNITTE = {
     formate: [
       { format: 4 / 3, label: 'Quer 4 : 3' },
       { format: 3 / 2, label: 'Quer 3 : 2' },
+      { format: 16 / 9, label: 'Quer 16 : 9' },
       { format: 1, label: 'Quadrat' },
       { format: 3 / 4, label: 'Hoch 3 : 4' },
       { format: 0, label: 'Wie das Foto' },
@@ -150,17 +155,26 @@ export const ZUSCHNITTE = {
   galerie: {
     formate: [
       { format: 0, label: 'Wie das Foto' },
-      { format: 4 / 3, label: '4 : 3' },
+      { format: 16 / 9, label: 'Quer 16 : 9' },
+      { format: 4 / 3, label: 'Quer 4 : 3' },
     ],
     hinweis: 'Im Band steht das Bild in voller Höhe und wandert beim Durchlaufen von seiner rechten bis zur linken Kante '
       + 'durch den Rahmen (4 : 3, auf Handys quadratisch). Je breiter der Ausschnitt, desto mehr Bewegung — '
       + 'bei 4 : 3 steht es auf großen Bildschirmen fast still.',
     breite: PLAETZE.galerie.breite,
   },
-  /** Bild eines kurzen Abschnitts — dieselbe Karte wie die Ankündigung einer Seite, aber ohne Seite dahinter */
+  /** Bild eines kurzen Abschnitts — die Karte der Ankündigung, aber im
+      Format frei wählbar (Florian, 20. Dezember 2026); ohne Ausschnitt 16 : 9 */
   karte: {
-    formate: [{ format: 16 / 9, label: '16 : 9' }],
-    hinweis: 'Die Karte auf der Startseite zeigt den ganzen Rahmen.',
+    formate: [
+      { format: 16 / 9, label: 'Quer 16 : 9' },
+      { format: 4 / 3, label: 'Quer 4 : 3' },
+      { format: 3 / 2, label: 'Quer 3 : 2' },
+      { format: 1, label: 'Quadrat' },
+      { format: 3 / 4, label: 'Hoch 3 : 4' },
+      { format: 0, label: 'Wie das Foto' },
+    ],
+    hinweis: 'Die Karte zeigt den ganzen Rahmen, gut über die halbe Breite. Ein hohes Format macht die Karte höher.',
     breite: PLAETZE.karteBreit.breite,
   },
   /** Bannerbild über einem eigenen Abschnitt: breit, auf Handys der mittlere Teil */

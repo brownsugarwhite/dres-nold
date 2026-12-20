@@ -385,11 +385,30 @@ test('Kurzer Abschnitt: steht ohne Abschnitte auf der Seite und bringt keine Spr
   assert.ok(!m.sichtbareBloecke(daten).some((s) => s.block.id === 'probe-kurz'), 'ohne Abschnitte und nicht kurz: ausgeblendet wie bisher');
 });
 
-test('Bildfassungen: Banner 5 : 2, Karte des kurzen Abschnitts 16 : 9', () => {
+test('Bildfassungen: Banner 5 : 2, Karte des kurzen Abschnitts 16 : 9 oder im Format des Ausschnitts', () => {
   const a = { links: 0, oben: 0.1, breite: 1, hoehe: 0.5, format: 2.5 };
   assert.equal(m.zuschnittBild('/bilder/x.jpg', a, 'banner').hoehe, Math.round(2400 / 2.5));
   assert.equal(m.ZUSCHNITTE.banner.formate[0].format, 5 / 2);
-  assert.equal(m.ZUSCHNITTE.karte.formate[0].format, 16 / 9);
+  assert.equal(m.ZUSCHNITTE.karte.formate[0].format, 16 / 9, 'ohne Ausschnitt 16 : 9');
+  const quadrat = m.zuschnittBild('/bilder/x.jpg', { links: 0.2, oben: 0, breite: 0.5625, hoehe: 1, format: 1 }, 'kurz');
+  assert.equal(quadrat.hoehe, quadrat.breite, 'mit Ausschnitt in dessen Format');
+});
+
+test('Formate: 16 : 9 ist überall wählbar, wo ein Format wählbar ist', () => {
+  for (const [art, z] of Object.entries(m.ZUSCHNITTE)) {
+    if (z.formate.length < 2) continue;
+    assert.ok(z.formate.some((f) => Math.abs(f.format - 16 / 9) < 0.001), art);
+  }
+  assert.ok(m.ZUSCHNITTE.karte.formate.length >= 5, 'kurzer Abschnitt: Auswahl wie beim Bild neben einem Text');
+});
+
+test('Kurzer Abschnitt: Knöpfe statt Verweis, höchstens drei', () => {
+  const basis = { typ: 'abschnitt', id: 'probe', titel: 'Probe', form: 'kurz', abschnitte: [] };
+  const r = m.pruefen('bereiche', { eintraege: [{ ...basis, knoepfe: [{ text: 'Termin', ziel: '/#contact' }] }] });
+  assert.ok(r.ok, r.fehler?.join(' | '));
+  assert.deepEqual(r.daten.eintraege[0].knoepfe, [{ text: 'Termin', ziel: '/#contact' }]);
+  const zuViele = Array.from({ length: 4 }, (_, i) => ({ text: `K${i}`, ziel: '/#contact' }));
+  assert.ok(!m.pruefen('bereiche', { eintraege: [{ ...basis, knoepfe: zuViele }] }).ok);
 });
 
 test.after(() => rm(ordner, { recursive: true, force: true }));

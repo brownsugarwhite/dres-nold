@@ -227,8 +227,9 @@ unserer Praxis".
      **darunter** steht.
    - **„Kurzer Abschnitt"**: eine einzelne Karte, genau wie die
      Ankündigung einer eigenen Seite — Bild, kleine Zeile, Überschrift,
-     **„Kurzer Text"** und ein **„Verweis"**. Das Bild steht links oder
-     rechts. Gut für kleine Hinweise und Teaser.
+     **„Kurzer Text"** und bis zu drei **Knöpfe**. Das Bild steht links
+     oder rechts, sein Format wählen Sie mit „Ausschnitt wählen …"
+     (ohne Ausschnitt 16 : 9). Gut für kleine Hinweise und Teaser.
 4. **„Veröffentlichen"**.
 
 > **Tipp:** Steht die Überschrift im Bannerbild, wirkt ein Foto mit
@@ -296,11 +297,12 @@ wählen …"** unter dem Bild:
 3. **„Übernehmen"** — die kleine Vorschau zeigt jetzt genau diesen
    Ausschnitt. Online ist er nach dem Veröffentlichen.
 
-- Beim **Bild neben einem Text** wählen Sie oben im Fenster außerdem das
-  Format: quer, quadratisch, hochkant oder so, wie das Foto ist.
-- Bei den **Praxisbildern** gibt es „Wie das Foto" und „4 : 3". Je
-  breiter der Ausschnitt, desto mehr wandert das Bild; bei 4 : 3 steht es
-  auf großen Bildschirmen fast still.
+- Beim **Bild neben einem Text** und beim **kurzen Abschnitt** wählen
+  Sie oben im Fenster außerdem das Format: quer (4 : 3, 3 : 2 oder
+  16 : 9), quadratisch, hochkant oder so, wie das Foto ist.
+- Bei den **Praxisbildern** gibt es „Wie das Foto", „Quer 16 : 9" und
+  „Quer 4 : 3". Je breiter der Ausschnitt, desto mehr wandert das Bild;
+  bei 4 : 3 steht es auf großen Bildschirmen fast still.
 - Die **gestrichelte Linie** zeigt, was ein zweiter Platz davon zeigt:
   beim Titelbild den Streifen oben auf der Seite selbst, beim Bannerbild
   den Teil, den Handys zeigen.

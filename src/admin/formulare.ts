@@ -12,7 +12,7 @@
  * Speichern aber erhalten). Die Feldarten stehen in felder.ts.
  */
 import type { Datei } from '../content/schema';
-import type { Feld, Eintrag } from './felder';
+import { KNOEPFE, SATZ, type Feld, type Eintrag } from './felder';
 import { BLOCKNAMEN } from './ziele';
 import { SKIZZEN } from './skizzen';
 
@@ -402,7 +402,7 @@ function eigenerBereich(id: string, typ: string, inhalte: () => Inhalte): Ansich
               { wert: 'abschnitte', label: 'Abschnitte', skizze: SKIZZEN.abschnitt },
               { wert: 'kurz', label: 'Kurzer Abschnitt', skizze: SKIZZEN.seite },
             ],
-            hilfe: 'Kurzer Abschnitt: eine Karte wie die Ankündigung einer eigenen Seite — Bild, Überschrift, kurzer Text und ein Verweis. Gut für kleine Hinweise und Teaser.',
+            hilfe: 'Kurzer Abschnitt: eine Karte wie die Ankündigung einer eigenen Seite — Bild, Überschrift, kurzer Text und bis zu drei Knöpfe. Gut für kleine Hinweise und Teaser.',
           },
           ...kopf,
           {
@@ -418,8 +418,8 @@ function eigenerBereich(id: string, typ: string, inhalte: () => Inhalte): Ansich
           { typ: 'mehrzeilig', name: 'kurz', label: 'Kurzer Text', wenn: istKurz },
           { typ: 'bild', name: 'bild', label: 'Bild', ordner: 'bereiche', altName: 'bild_alt', zuschnitt: { name: 'bild_ausschnitt', art: 'karte' }, wenn: istKurz },
           { typ: 'segment', name: 'bild_seite', label: 'Wo steht das Bild?', optionen: BILDSEITE, wenn: istKurz },
-          { typ: 'ziel', name: 'ziel', label: 'Verweis (freiwillig)', hilfe: 'Mit Verweis ist die ganze Karte anklickbar.', wenn: istKurz },
-          { typ: 'text', name: 'mehr', label: 'Text des Verweises', platzhalter: 'Mehr erfahren', wenn: (e) => istKurz(e) && !!e.ziel },
+          { ...SATZ, wenn: istKurz } as Feld,
+          { ...KNOEPFE, label: 'Knöpfe (freiwillig)', wenn: istKurz } as Feld,
         ];
 
   const teile: Teil[] = [{ titel: 'Inhalt', datei: 'bereiche', pfad, felder: inhalt }];
@@ -478,6 +478,6 @@ export function neuerBereich(typ: string, id: string, titel: string): Eintrag {
   if (typ === 'seite') return { ...basis, auf_startseite: true, kurz: '', titelbild: '', titelbild_alt: '', titelbild_seite: 'links', abschnitte: [erster], dateien: [] };
   return {
     ...basis, form: 'abschnitte', banner: '', banner_alt: '', banner_titel: 'im_bild',
-    kurz: '', bild: '', bild_alt: '', bild_seite: 'links', ziel: '', mehr: '', abschnitte: [erster],
+    kurz: '', bild: '', bild_alt: '', bild_seite: 'links', knoepfe_text: '', knoepfe: [], abschnitte: [erster],
   };
 }
