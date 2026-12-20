@@ -89,7 +89,7 @@
           "aktiv": true,
           "datum": "2026-10-25",
           "titel": "4o jähriges Jubiläum Zahnarztpraxis Dres. Nold!",
-          "kurz": "40 Jahre gemeinsames Engagement und Leidenschaft! \n\nDabei gilt unser ganz besonderer Dank unserem Team:\nMit ihrer Loyalität, ihrem Engagement und ihrem täglichen Einsatz sind sie ein entscheidender Teil dessen, was unsere Praxis ausmacht – und ein wichtiger Grund für die Qualität und die Leistung, auf die wir heute zurückblicken können. Das ist keineswegs selbstverständlich und dafür sind wir sehr dankbar.\n\nDanke auch an unsere Patientinnen und Patienten für das Vertrauen, die Treue und die vielen gemeinsamen Jahre.\n\nAuf 40 Jahre – und auf alles, was noch kommt!",
+          "kurz": "Seit 40 Jahren sind wir für Sie da. Zum Jubiläum sagen wir Danke: unserem Team für seinen täglichen Einsatz und Ihnen für Ihr Vertrauen.",
           "bild": "/bilder/bereiche/team-40jahre-2.jpg",
           "bild_alt": "Jubiläum in Heidelberg",
           "bild_ausschnitt": {
@@ -99,7 +99,26 @@
             "hoehe": 0.8615,
             "format": 1.7778
           },
-          "abschnitte": [],
+          "abschnitte": [
+            {
+              "art": "text",
+              "id": "40-jahre-gemeinsames-engagement-und-leidenschaft",
+              "titel": "40 Jahre gemeinsames Engagement und Leidenschaft!",
+              "im_menue": false,
+              "knoepfe_text": "Erfahren Sie mehr über unser Team.",
+              "knoepfe": [
+                {
+                  "text": "Unser Team",
+                  "ziel": "/#team"
+                }
+              ],
+              "text": "<p></p><h3>Dabei gilt unser ganz besonderer Dank unserem Team:</h3>Mit ihrer Loyalität, ihrem Engagement und ihrem täglichen Einsatz sind sie ein entscheidender Teil dessen, was unsere Praxis ausmacht – und ein wichtiger Grund für die Qualität und die Leistung, auf die wir heute zurückblicken können. Das ist keineswegs selbstverständlich und dafür sind wir sehr dankbar.<p></p><p>Danke auch an unsere Patientinnen und Patienten für das Vertrauen, die Treue und die vielen gemeinsamen Jahre.</p><p><strong>Auf 40 Jahre – und auf alles, was noch kommt!</strong></p>",
+              "bild": "",
+              "bild_alt": "",
+              "bild_seite": "links",
+              "bild_hoehe": "format"
+            }
+          ],
           "dateien": []
         }
       ]
