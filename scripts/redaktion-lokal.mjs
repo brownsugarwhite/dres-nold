@@ -20,9 +20,11 @@ import http from 'node:http';
 import { readFile, writeFile, readdir, stat, mkdir, cp, mkdtemp } from 'node:fs/promises';
 import { join, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
-const WURZEL = new URL('..', import.meta.url).pathname;
+/* `fileURLToPath`, nicht `.pathname` — sonst `%20` statt Leerzeichen */
+const WURZEL = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(WURZEL, 'dist');
 const PORT = Number(process.env.PORT ?? 4400);
 

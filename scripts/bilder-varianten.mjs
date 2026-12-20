@@ -34,6 +34,7 @@
 import { readFile, stat, mkdir, readdir, rm, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { build } from 'esbuild';
 
@@ -41,7 +42,9 @@ import { build } from 'esbuild';
     Wer sie ändert, zählt AUFBEREITUNG in src/lib/zuschnitt.ts hoch. */
 const QUALITAET = 82;
 
-const wurzel = new URL('..', import.meta.url).pathname;
+/* `fileURLToPath`, nicht `.pathname`: Das ließe ein Leerzeichen im Pfad
+   als `%20` stehen, und keine Datei würde gefunden (20. Dezember 2026) */
+const wurzel = fileURLToPath(new URL('..', import.meta.url));
 const lesen = async (datei) => JSON.parse(await readFile(path.join(wurzel, 'src/content', datei), 'utf8'));
 const bereiche = await lesen('bereiche.json');
 const team = await lesen('team.json');

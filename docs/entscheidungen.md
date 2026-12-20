@@ -3654,3 +3654,24 @@ und Menü) ins Leere. `zielTiefe('#oz_anchor')` in `scripts/anker.ts`
 rechnet immer mit der Fahrt der Karte (2354 px bei 1440 × 900), auch
 wenn sie ruhig im Fluss steht (jetzt bei 900 px). Der Fehler ist älter
 als diese Änderung.
+
+## Pfade mit Leerzeichen (20. Dezember 2026)
+
+Die Claude-App legt Arbeitsbäume in einem Ordner mit Leerzeichen an
+(„ozzy forest"). Vier Skripte bildeten ihre Pfade mit
+`new URL(…, import.meta.url).pathname`, und das lässt ein Leerzeichen als
+`%20` stehen. `npm run build` brach deshalb schon im `prebuild` ab
+(ENOENT auf `src/content/bereiche.json`), die Tests und die lokale
+Redaktion ebenso.
+
+- Jetzt `fileURLToPath(…)` in `scripts/bilder-varianten.mjs`,
+  `scripts/pruefe-aufbau.mjs`, `scripts/redaktion-lokal.mjs` und
+  `tests/hilfen.mjs` (von dort holen alle Tests ihre Wurzel).
+- URL-Objekte, die direkt an `fs` gehen (`stand-schreiben.mjs`,
+  `umzug-seitenaufbau.mjs`), waren schon richtig.
+- Geprüft im Arbeitsbaum mit Leerzeichen: Build, `npm test`,
+  `npm run pruefen`, `tests/verhalten.mjs` und `tests/redaktion.mjs`
+  grün.
+
+**Regel:** Dateipfade aus `import.meta.url` immer mit `fileURLToPath`,
+nie mit `.pathname`.

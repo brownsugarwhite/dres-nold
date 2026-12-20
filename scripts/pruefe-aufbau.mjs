@@ -14,8 +14,10 @@
 */
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DIST = new URL('../dist/', import.meta.url).pathname;
+/* `fileURLToPath`, nicht `.pathname` — sonst `%20` statt Leerzeichen */
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const streng = process.argv.includes('--streng');
 
 async function* htmlDateien(ordner) {

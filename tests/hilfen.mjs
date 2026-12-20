@@ -9,9 +9,12 @@
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-export const WURZEL = new URL('..', import.meta.url).pathname;
+/* `fileURLToPath`, nicht `.pathname` — sonst `%20` statt Leerzeichen,
+   und in einem Ordner wie „ozzy forest" fände kein Test seine Dateien */
+export const WURZEL = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(WURZEL, 'dist');
 
 const TYPEN = {
