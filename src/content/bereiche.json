@@ -432,6 +432,45 @@
           "bild_hoehe": "format"
         }
       ]
+    },
+    {
+      "typ": "abschnitt",
+      "id": "noch-ein-test",
+      "aktiv": true,
+      "titel": "Eine Überschrift",
+      "kicker": "Hallo Text",
+      "form": "kurz",
+      "banner": "",
+      "banner_alt": "",
+      "banner_titel": "im_bild",
+      "kurz": "ein kurzer text",
+      "bild": "/bilder/bereiche/praxisbild-redish.png",
+      "bild_alt": "raum",
+      "bild_ausschnitt": {
+        "links": 0,
+        "oben": 0.125,
+        "breite": 1,
+        "hoehe": 0.75,
+        "format": 1.7778
+      },
+      "bild_seite": "rechts",
+      "ziel": "",
+      "mehr": "",
+      "abschnitte": [
+        {
+          "art": "text",
+          "id": "einleitung",
+          "titel": "",
+          "im_menue": false,
+          "knoepfe_text": "",
+          "knoepfe": [],
+          "text": "",
+          "bild": "",
+          "bild_alt": "",
+          "bild_seite": "links",
+          "bild_hoehe": "format"
+        }
+      ]
     }
   ]
 }

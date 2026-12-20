@@ -45,6 +45,13 @@
       "ziel": ""
     },
     {
+      "id": "noch-ein-test",
+      "art": "bereich",
+      "aktiv": true,
+      "menue": null,
+      "ziel": ""
+    },
+    {
       "id": "dentosophie",
       "art": "bereich",
       "aktiv": true,
