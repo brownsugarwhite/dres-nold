@@ -3682,3 +3682,30 @@ Redaktion ebenso.
 
 **Regel:** Dateipfade aus `import.meta.url` immer mit `fileURLToPath`,
 nie mit `.pathname`.
+
+### Anleitung: Bilder mit ChatGPT oder Gemini (20. Dezember 2026)
+
+Florian: „… einen kurzen Abschnitt, wie man anhand von Screenshots der
+Website am besten Bilder mit ChatGPT oder Gemini bearbeitet, um die
+optimalen Resultate für die Website zu erhalten."
+
+- Neuer Abschnitt unter **Werkzeuge**, nach **Bilder**: Bildschirmfoto
+  der Stelle machen, Foto und Bildschirmfoto hochladen, Auftrag mit
+  Format und „unverändert" beschreiben (Vorlage), prüfen, hochladen und
+  mit dem Ausschnitt fein einstellen.
+- Dazu die Formate je Platz mit Mindestbreite, aus `PLAETZE` abgeleitet
+  und für die Praxis gerundet (Bilderband 2000, Banner 2400, Titelbild
+  2200, kurzer Abschnitt 1600, Text 1500, Porträt 1000 Pixel).
+- **Wichtig**-Teil:
+  - keine Patienten, keine Röntgenbilder oder Befunde;
+  - Mitarbeitende nur mit Einverständnis;
+  - nichts vortäuschen, Vorher-nachher-Bilder nur nach Rücksprache;
+  - nur Bildschirmfotos der öffentlichen Website, nie aus der Redaktion.
+- Bei der Gelegenheit nachgezogen:
+  - das Bildschirmfoto „+ Neuer Bereich" (neuer Erklärtext, jetzt in
+    doppelter Auflösung);
+  - Bilder zum Herunterladen höchstens 8 MB (nicht 15);
+  - der kurze Abschnitt besteht nicht aus Abschnitten.
+- Seitenverhältnisse wie „16 : 9" stehen in der Anleitung mit
+  geschützten Leerzeichen (U+00A0): Sie sehen aus wie normale, brechen
+  aber nicht mehr mitten im Verhältnis um.

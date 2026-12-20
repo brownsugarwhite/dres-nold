@@ -153,7 +153,7 @@ das Praxisteam getrennt. Leer heißt er „Tätigkeiten".
 Die Bilder laufen in der Reihenfolge der Liste durch. Ein Bild lässt sich
 ausblenden, ohne es zu löschen.
 
-> **Tipp:** Am schönsten wirken Fotos im Querformat (etwa 16 : 9) und
+> **Tipp:** Am schönsten wirken Fotos im Querformat (etwa 16 : 9) und
 > mindestens 2000 Bildpunkte breit. Im Band steht jedes Bild in voller
 > Höhe und wandert beim Durchlaufen von seiner rechten bis zur linken
 > Kante durch den Rahmen — je breiter das Foto, desto mehr Bewegung.
@@ -229,7 +229,7 @@ unserer Praxis".
      Ankündigung einer eigenen Seite — Bild, kleine Zeile, Überschrift,
      **„Kurzer Text"** und bis zu drei **Knöpfe**. Das Bild steht links
      oder rechts, sein Format wählen Sie mit „Ausschnitt wählen …"
-     (ohne Ausschnitt 16 : 9). Gut für kleine Hinweise und Teaser.
+     (ohne Ausschnitt 16 : 9). Gut für kleine Hinweise und Teaser.
 4. **„Veröffentlichen"**.
 
 > **Tipp:** Steht die Überschrift im Bannerbild, wirkt ein Foto mit
@@ -250,9 +250,9 @@ Zum Beispiel einen Anamnesebogen als PDF.
 - **Als Knopf oder Verweis im Text:** als Ziel **„Datei"** wählen (siehe
   [Knöpfe und Verweise](#verweise)).
 
-Erlaubt sind PDF, Word, Excel, PowerPoint, OpenOffice, Text, CSV und
-Bilder bis 15 MB. Gibt es den Dateinamen schon, bekommt die neue Datei
-eine Nummer — überschrieben wird nichts.
+Erlaubt sind PDF, Word, Excel, PowerPoint, OpenOffice, Text und CSV bis
+15 MB, Bilder bis 8 MB. Gibt es den Dateinamen schon, bekommt die neue
+Datei eine Nummer — überschrieben wird nichts.
 
 ### Telefon, Adresse oder E-Mail ändern
 
@@ -279,12 +279,12 @@ können, und hilft bei Google. Kurz und sachlich, zum Beispiel
 „Behandlungszimmer mit großem Fenster".
 
 **Ausschnitt wählen:** Jedes Foto steht auf der Website in einem festen
-Format — Karten breit (16 : 9), das Titelbild oben auf einer Seite noch
-flacher (2 : 1), Bannerbilder sehr breit (5 : 2), Porträts im Team
-hochkant (3 : 4). Passt das Foto nicht genau, schneidet die Website von
+Format — Karten breit (16 : 9), das Titelbild oben auf einer Seite noch
+flacher (2 : 1), Bannerbilder sehr breit (5 : 2), Porträts im Team
+hochkant (3 : 4). Passt das Foto nicht genau, schneidet die Website von
 sich aus gleichmäßig an den Rändern ab.
 Die Praxisbilder im Band zeigt sie dagegen ganz: in voller Höhe, und beim
-Durchlaufen wandert das Foto durch den Rahmen (4 : 3, auf Handys
+Durchlaufen wandert das Foto durch den Rahmen (4 : 3, auf Handys
 quadratisch). Was zu sehen sein soll, bestimmen Sie mit **„Ausschnitt
 wählen …"** unter dem Bild:
 
@@ -298,11 +298,11 @@ wählen …"** unter dem Bild:
    Ausschnitt. Online ist er nach dem Veröffentlichen.
 
 - Beim **Bild neben einem Text** und beim **kurzen Abschnitt** wählen
-  Sie oben im Fenster außerdem das Format: quer (4 : 3, 3 : 2 oder
-  16 : 9), quadratisch, hochkant oder so, wie das Foto ist.
-- Bei den **Praxisbildern** gibt es „Wie das Foto", „Quer 16 : 9" und
-  „Quer 4 : 3". Je breiter der Ausschnitt, desto mehr wandert das Bild;
-  bei 4 : 3 steht es auf großen Bildschirmen fast still.
+  Sie oben im Fenster außerdem das Format: quer (4 : 3, 3 : 2 oder
+  16 : 9), quadratisch, hochkant oder so, wie das Foto ist.
+- Bei den **Praxisbildern** gibt es „Wie das Foto", „Quer 16 : 9" und
+  „Quer 4 : 3". Je breiter der Ausschnitt, desto mehr wandert das Bild;
+  bei 4 : 3 steht es auf großen Bildschirmen fast still.
 - Die **gestrichelte Linie** zeigt, was ein zweiter Platz davon zeigt:
   beim Titelbild den Streifen oben auf der Seite selbst, beim Bannerbild
   den Teil, den Handys zeigen.
@@ -313,6 +313,81 @@ wählen …"** unter dem Bild:
   großen Bildschirmen unscharf wirken würde. Dann etwas größer wählen.
 - Mit der Tastatur: Die Pfeiltasten verschieben den Rahmen (mit Umschalt
   in großen Schritten), Plus und Minus ändern die Größe.
+
+### Bilder mit ChatGPT oder Gemini anpassen
+
+Passt ein Foto nicht ganz — zu schmal für den Bilderband, zu unruhig für
+ein Banner, ein Kabel auf dem Tisch —, können KI-Programme wie ChatGPT
+oder Gemini es anpassen. Am besten gelingt das, wenn das Programm sieht,
+wo das Bild hinkommt: mit einem **Bildschirmfoto der Website**.
+
+1. Die Stelle der Website aufrufen, an der das Bild erscheinen soll —
+   etwa den Bilderband oder das Team — und ein **Bildschirmfoto**
+   machen: am Mac **Cmd + Umschalt + 4** und den Bereich aufziehen, unter
+   Windows **Windows-Taste + Umschalt + S**, am iPhone Seitentaste und
+   Lauter-Taste gleichzeitig.
+2. In ChatGPT oder Gemini **beide Bilder hochladen**: zuerst das Foto,
+   dann das Bildschirmfoto.
+3. Den **Auftrag genau beschreiben** — Format, Größe und was gleich
+   bleiben muss. Eine Vorlage zum Anpassen:
+
+   > Bearbeite das erste Bild so, dass es zur Website auf dem zweiten
+   > Bild passt. Format: 16 : 9 quer, mindestens 2000 Pixel breit.
+   > Setze den Raum links und rechts natürlich fort. Personen, Gesichter,
+   > Hände, Zähne und Geräte bleiben unverändert. Helles, freundliches
+   > Licht, natürliche Farben. Keine Schrift, kein Logo, kein Rahmen.
+
+4. Das **Ergebnis prüfen** (siehe unten) und in bester Qualität
+   herunterladen.
+5. In der Redaktion **hochladen**, beschreiben und mit **„Ausschnitt
+   wählen …"** fein einstellen.
+
+**Welches Format wofür:**
+
+| Platz | Format | Breite mindestens |
+|---|---|---|
+| Praxisbild im Bilderband | quer, am besten 16 : 9 | 2000 Pixel |
+| Bannerbild über einem Abschnitt | sehr breit, 5 : 2 | 2400 Pixel |
+| Titelbild einer Seite oder eines Beitrags | 16 : 9 | 2200 Pixel |
+| Bild eines kurzen Abschnitts | 16 : 9 oder frei | 1600 Pixel |
+| Bild neben einem Text | frei | 1500 Pixel |
+| Porträt im Team | hochkant 3 : 4, weißer Hintergrund | 1000 Pixel |
+
+**Bewährte Aufträge:**
+
+- **Zu schmal:** „Erweitere das Bild auf 16 : 9, indem du links und
+  rechts den Raum fortsetzt. Sonst nichts verändern."
+- **Störendes entfernen:** „Entferne nur das Kabel auf dem Tisch. Sonst
+  nichts verändern."
+- **Banner mit Überschrift im Bild:** „Mache das Bild 5 : 2 breit. Unten
+  links soll eine ruhige, etwas dunklere Fläche sein, auf der weiße
+  Schrift gut lesbar ist."
+- **Porträt fürs Team:** „Hochformat 3 : 4, Hintergrund rein weiß wie bei
+  den anderen Teamfotos auf dem Bildschirmfoto. Die Person nicht
+  verändern."
+
+**Vor dem Hochladen prüfen:**
+
+- **Gesichter, Hände, Zähne und Geräte** genau ansehen. KI verändert dort
+  gern Kleinigkeiten oder erfindet Details — einen Finger zu viel, falsche
+  Instrumente, unleserliche Schrift. Dann den Auftrag genauer wiederholen
+  oder beim Original bleiben.
+- **Größe:** Das Bild öffnen und die Informationen anzeigen (Mac: Cmd +
+  I, Windows: Rechtsklick → Eigenschaften → Details). Viele KI-Programme
+  liefern eher kleine Bilder. Ist es zu klein, zeigt „Ausschnitt
+  wählen …" einen roten Hinweis.
+
+**Wichtig:**
+
+- **Keine Patientinnen und Patienten, keine Röntgenbilder oder Befunde**
+  in ChatGPT oder Gemini — die Bilder gehen an die Server der Anbieter.
+  Fotos von Mitarbeitenden nur mit deren Einverständnis.
+- **Nichts vortäuschen:** keine erfundenen Behandlungsergebnisse.
+  Vorher-nachher-Bilder nur nach Rücksprache, denn für Werbung von
+  Heilberufen gelten dafür strenge Regeln. Echte Räume und Menschen
+  bleiben erkennbar echt.
+- Nur **Bildschirmfotos der öffentlichen Website** hochladen, nie solche
+  aus der Redaktion.
 
 ### Texte gestalten
 
@@ -331,8 +406,9 @@ Umschalt + V**, unter Windows mit **Strg + Umschalt + V**.
 
 ### Abschnitte
 
-Seiten, Beiträge und Abschnitte auf der Startseite bestehen aus
-**Abschnitten**. **„+ Neuer Abschnitt"** fragt, welche Art:
+Seiten, Beiträge und Abschnitte auf der Startseite (Form „Abschnitte")
+bestehen aus **Abschnitten** — nur der kurze Abschnitt ist eine einzelne
+Karte. **„+ Neuer Abschnitt"** fragt, welche Art:
 
 - **Text** — wahlweise mit einem Bild links oder rechts daneben. Unter
   **„Bildhöhe"** steht, ob das Bild sein Format behält („Im eigenen
