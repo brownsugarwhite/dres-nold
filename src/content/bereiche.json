@@ -110,6 +110,16 @@
       "aktiv": true,
       "titel": "Kieferorthopädie in unserer Praxis",
       "kicker": "Aus der Praxis",
+      "form": "abschnitte",
+      "banner": "",
+      "banner_alt": "",
+      "banner_titel": "im_bild",
+      "kurz": "",
+      "bild": "",
+      "bild_alt": "",
+      "bild_seite": "links",
+      "ziel": "",
+      "mehr": "",
       "abschnitte": [
         {
           "art": "text",
@@ -152,6 +162,7 @@
         "hoehe": 1,
         "format": 1.7778
       },
+      "titelbild_seite": "links",
       "abschnitte": [
         {
           "art": "text",
@@ -382,17 +393,39 @@
       "typ": "abschnitt",
       "id": "test",
       "aktiv": true,
-      "titel": "test",
+      "titel": "Kinder Atmen gerne Luft",
       "kicker": "",
+      "form": "abschnitte",
+      "banner": "/bilder/bereiche/atmungkids.jpg",
+      "banner_alt": "kids",
+      "banner_ausschnitt": {
+        "links": 0,
+        "oben": 0.0566,
+        "breite": 1,
+        "hoehe": 0.7111,
+        "format": 2.5
+      },
+      "banner_titel": "im_bild",
+      "kurz": "",
+      "bild": "",
+      "bild_alt": "",
+      "bild_seite": "links",
+      "ziel": "",
+      "mehr": "",
       "abschnitte": [
         {
           "art": "text",
           "id": "einleitung",
-          "titel": "",
+          "titel": "Test",
           "im_menue": false,
           "knoepfe_text": "",
-          "knoepfe": [],
-          "text": "",
+          "knoepfe": [
+            {
+              "text": "Hier gehts zu den Neuigkeiten",
+              "ziel": "/#neuigkeiten"
+            }
+          ],
+          "text": "<p>Hi wie gehts</p>",
           "bild": "",
           "bild_alt": "",
           "bild_seite": "links",
