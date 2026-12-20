@@ -277,4 +277,21 @@ const anhaenge = dateien.filter((d) => d.datei);
   }
 
   .anhaenge__liste { display: grid; gap: var(--abstand-xs); }
+  /* Auf Handys derselbe sichtbare Abstand zwischen Kicker und Überschrift
+     wie überall (global.css bei `.bereich__titel`). Den Abstand trägt dort
+     die Überschrift (Zeilenhöhe 1,2: 0,258 em Luft über den
+     Großbuchstaben), der Kicker nur noch seinen Ausgleich. */
+  @media (max-width: 767px) {
+    /* Auf Handys derselbe Seitenrand wie auf der Startseite (vorher 24
+       statt 19,5 px bei 390 px) — und das Titelbild randlos über die
+       ganze Breite (Florian, 20. Dezember 2026). Beim Morph wächst es so
+       aus der Karte auf die volle Breite, statt 4,5 px schmaler zu
+       werden und nach rechts zu rücken. */
+    .beitrag,
+    .beitrag--breit { width: calc(100% - 2 * var(--abstand-seitenrand)); }
+    .beitrag__ausschnitt { margin-inline: calc(-1 * var(--abstand-seitenrand)); }
+
+    .beitrag__kicker { margin-bottom: var(--kicker-ausgleich); }
+    .beitrag__kicker + .beitrag__titel { margin-top: calc(var(--abstand-kicker-handy) - 0.188 * var(--text-kicker) - 0.258em); }
+  }
 </style>

@@ -78,4 +78,10 @@ const { titel, beschreibung } = Astro.props;
     color: var(--farbe-text-gedeckt);
     font-size: var(--text-s);
   }
+  /* Auf Handys derselbe Seitenrand wie auf der Startseite (Florian,
+     20. Dezember 2026: Abstände auf Handys einheitlich; vorher 24 statt
+     19,5 px bei 390 px) */
+  @media (max-width: 767px) {
+    .textseite__inhalt { width: calc(100% - 2 * var(--abstand-seitenrand)); }
+  }
 </style>

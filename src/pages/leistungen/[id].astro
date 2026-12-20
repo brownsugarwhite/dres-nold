@@ -212,4 +212,10 @@ const naechste = alle[i + 1];
     .nachbar--vor { margin-left: 0; text-align: left; }
   }
 
+  /* Auf Handys derselbe Seitenrand wie auf der Startseite (Florian,
+     20. Dezember 2026: Abstände auf Handys einheitlich; vorher 24 statt
+     19,5 px bei 390 px) */
+  @media (max-width: 767px) {
+    .leistung { width: calc(100% - 2 * var(--abstand-seitenrand)); }
+  }
 </style>

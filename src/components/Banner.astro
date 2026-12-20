@@ -117,6 +117,12 @@ const src = bildFuer(bild, ausschnitt, 'banner').src;
   @media (prefers-reduced-motion: reduce) {
     .banner__lauf { transform: none; }
   }
+  /* Auf Handys derselbe sichtbare Abstand zwischen Kicker und Überschrift
+     wie überall (global.css bei `.bereich__titel`); Zeilenhöhe 1,02 wie
+     beim Team */
+  @media (max-width: 767px) {
+    .banner__kicker + .banner__titel { margin-top: calc(var(--abstand-kicker-handy) - 0.188 * var(--text-kicker) - 0.168em); }
+  }
 </style>
 
 <script>

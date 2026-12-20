@@ -135,6 +135,12 @@
      2026; vorher 1 — die gesperrten Versalien stießen fast aneinander).
      Einzeilig ändert er nichts, siehe `.kicker` in global.css. */
   --zeilenhoehe-kicker: 1.5;
+  /* Auf Handys überall derselbe sichtbare Abstand zwischen Kicker und
+     Überschrift: von der Grundlinie des Kickers bis zur Oberkante der
+     Großbuchstaben darunter (Florian, 20. Dezember 2026 — vorher je nach
+     Bereich 17 bis 29 px). Wie jeder Bereich daraus seinen Rand rechnet,
+     steht in global.css bei `.bereich__titel`. */
+  --abstand-kicker-handy: 20px;
 
   /* Nur noch die große Telefonnummer im Kontakt ist leicht gesetzt */
   --gewicht-leicht: 300;

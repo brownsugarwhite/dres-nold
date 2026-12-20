@@ -562,6 +562,14 @@ const routenZiel = 'https://www.google.com/maps/dir/?api=1&destination=' + encod
     .kontakt__aufsetzer { opacity: 0.9; transform: none; }
     .kontakt[data-da] .kontakt__halo { animation: none; opacity: 0.35; transform: scale(2.2); }
   }
+  /* Auf Handys derselbe sichtbare Abstand zwischen Kicker und Überschrift
+     wie überall (global.css bei `.bereich__titel`); über den
+     Großbuchstaben bringt die Überschrift bei Zeilenhöhe 1,08 0,198 em
+     Luft mit, die Formularüberschrift bei 1,22 0,268 em */
+  @media (max-width: 767px) {
+    .kontakt__titel { margin-top: calc(var(--abstand-kicker-handy) - 0.188 * var(--text-kicker) - 0.198em); }
+    .kontakt__formulartitel { margin-top: calc(var(--abstand-kicker-handy) - 0.188 * var(--text-kicker-klein) - 0.268em); }
+  }
 </style>
 
 <script>

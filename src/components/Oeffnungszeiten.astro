@@ -538,7 +538,14 @@ const texte = startseite.sprechstunden;
        Die Karte ist auf Handys nur noch die Sprechstunden und soll
        möglichst ganz ins Fenster passen. */
     .ozsprechstunden { padding: var(--abstand-m) var(--abstand-seitenrand) var(--abstand-l); }
-    .ozblase__kopf { row-gap: var(--abstand-2xs); }
+    /* Zwischen Kicker und Überschrift derselbe sichtbare Abstand wie
+       überall (global.css bei `.bereich__titel`; Zeilenhöhe 1,12). Die
+       Zeile der Überschrift muss hier nicht mehr 48 px hoch sein — das
+       Kreuz steht auf Handys in der Zeile des Kickers. Vorher stand die
+       Überschrift darin mittig, 27 statt 20 px unter dem Kicker
+       (Florian, 20. Dezember 2026). */
+    .ozblase__kopf { grid-template-rows: auto auto; row-gap: 0; }
+    .ozblase__titel { margin-top: calc(var(--abstand-kicker-handy) - 0.188 * var(--text-kicker) - 0.218em); }
     /* In einer Zeile (Florian, 26. September 2026): so groß, wie die
        Fensterbreite es zulässt — bei 375 px 21,8 px. */
     .ozblase__titel { font-size: min(1.5rem, 5.8vw); white-space: nowrap; }

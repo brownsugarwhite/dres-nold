@@ -472,6 +472,27 @@ a, button, [role="button"], summary, label { -webkit-tap-highlight-color: transp
   margin: 20px 0 0;
 }
 
+/* Auf Handys steht zwischen Kicker und Überschrift überall derselbe
+   SICHTBARE Abstand (`--abstand-kicker-handy`, Florian, 20. Dezember
+   2026): von der Grundlinie des Kickers bis zur Oberkante der
+   Großbuchstaben. Mit 20 px Rand waren es hier 29 px, bei den Karten 20.
+   Vom Wert ab geht, was beide selbst an Luft mitbringen — gerechnet mit
+   den Maßen der Schrift (Source Sans 3: Oberkante 1,024 em, Unterkante
+   0,4 em, Großbuchstaben 0,654 em):
+     unter der Grundlinie des Kickers (Zeilenkasten 1 em) 0,188 em
+     über den Großbuchstaben der Überschrift (Zeilenhöhe z)
+       (z − 1,424) / 2 + 1,024 − 0,654 em, bei z = 1,12 also 0,218 em
+   Dieselbe Rechnung steht bei Kontakt, Team, Banner, Sprechstunden und
+   der Seitenüberschrift (Inhaltsseite) — jeweils mit deren Zeilenhöhe.
+   Karten und kurzer Abschnitt haben die 20 px von selbst. Auf breiten
+   Fenstern bleibt alles, wie es war: Dort wachsen die Überschriften
+   mit, und es wirkt stimmig. */
+@media (max-width: 767px) {
+  .kicker + .bereich__titel {
+    margin-top: calc(var(--abstand-kicker-handy) - 0.188 * var(--text-kicker) - 0.218em);
+  }
+}
+
 .bereich__einleitung {
   margin: 20px 0 0;
   max-width: var(--breite-absatz);

@@ -4015,3 +4015,43 @@ Kleinskalieren die linke Seite bündig zur oberen Kante der rechten Seite."
     (0,0 px), die Mittellinien liegen 0,6 px auseinander;
   - die Buchstabenkanten der Überschrift stehen auf allen Breiten
     0,0 px auseinander.
+
+## Handys: Abstände Kicker → Überschrift, Seitenrand, randloses Titelbild (20. Dezember 2026, spät)
+
+Florian: „Bitte nochmal überprüfen, vor allem auf Mobile, dass die Abstände
+von kleinen Überschriften zu großen Überschriften und die Abstände an sich
+elegant und einheitlich sind. Auf Desktop sieht es stimmig aus. Außerdem
+sollen die Titelbilder beim Morph zur nächsten Seite auf Mobile die ganze
+Breite ausfüllen; aktuell springt es vor und nach dem Morph leicht."
+
+- **Kicker → Überschrift auf Handys einheitlich 20 px** (sichtbar: von
+  der Grundlinie des Kickers bis zur Oberkante der Großbuchstaben,
+  Token `--abstand-kicker-handy`).
+  - Vorher bei 390 px: Karten und kurzer Abschnitt 19,9; Abschnitts-
+    überschriften (Leistungen, Neuigkeiten, Stellen) 29,1; Kontakt 22,5;
+    Sprechstunden 26,7; Team-Banner 16,9; Seitenüberschrift 25,2 px.
+    Jetzt überall 19,7–21,2 px, von 390 bis 767 px.
+  - Jeder Bereich rechnet seinen Rand aus dem Token und den Maßen der
+    Schrift: Abzug von 0,188 em unter der Grundlinie des Kickers und
+    (Zeilenhöhe − 1,424) / 2 + 0,370 em über den Großbuchstaben der
+    Überschrift. Rechenweg in global.css bei `.bereich__titel`.
+  - Die Sprechstunden-Karte: Die Zeile der Überschrift muss auf Handys
+    nicht mehr 48 px hoch sein (das Kreuz steht dort in der Zeile des
+    Kickers). Die Überschrift stand darin mittig, 27 statt 20 px unter
+    dem Kicker; die Karte ist dadurch 7 px kürzer.
+  - Desktop und Tablet (ab 768 px; die Sprechstunden-Karte ab 769 px)
+    unverändert: nachgemessen auf fünf Seiten in vier Breiten, keine
+    Abweichung.
+- **Seitenrand der Unterseiten auf Handys wie auf der Startseite**
+  (`--abstand-seitenrand`, bei 390 px 19,5 statt 24 px): Seiten und
+  Beiträge, Leistungen, Impressum und Datenschutz.
+- **Titelbild auf Handys randlos** über die ganze Breite.
+  - Der Morph aus der Karte wächst damit auf die volle Breite. Vorher
+    wurde das Bild dabei 4,5 px schmaler (351 → 342 px) und rückte nach
+    rechts (19,5 → 24 px) — das wirkte als leichtes Springen.
+  - Nachgemessen in Chromium und WebKit (Safari 26) bei 390 px, hin und
+    zurück, für „Atmung & Schlaf" und die Neuigkeit: Hülle und Aufnahme
+    stehen im ersten Bild des Übergangs höchstens 0,5 px neben der
+    Karte, im letzten höchstens 0,4 px neben dem Bild auf der Seite.
+  - Auf einem echten iPhone ist das nicht geprüft; dort bitte einmal
+    anschauen.

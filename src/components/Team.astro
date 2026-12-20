@@ -672,6 +672,12 @@ const foto = (p: { foto?: string; foto_ausschnitt?: Ausschnitt }) =>
     .taetigkeiten,
     .taetigkeiten__liste { transition: none; }
   }
+  /* Auf Handys derselbe sichtbare Abstand zwischen Kicker und Überschrift
+     wie überall (global.css bei `.bereich__titel`); bei Zeilenhöhe 1,02
+     bringt die Überschrift 0,168 em Luft über den Großbuchstaben mit */
+  @media (max-width: 767px) {
+    .team__kicker + .team__titel { margin-top: calc(var(--abstand-kicker-handy) - 0.188 * var(--text-kicker) - 0.168em); }
+  }
 </style>
 
 <script>
